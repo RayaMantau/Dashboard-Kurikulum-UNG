@@ -91,6 +91,7 @@ class DashboardService
                 'Total Kurikulum' => array_sum($counts),
                 'Dipublikasikan' => $counts['published'],
                 'Menunggu Review' => $counts['submitted'],
+                'Menunggu Publikasi' => $counts['approved'],
                 'Pengguna Internal Aktif' => User::query()->where('is_active', true)
                     ->whereIn('role', array_column(UserRole::cases(), 'value'))->count(),
             ],
@@ -140,12 +141,12 @@ class DashboardService
      */
     private function studyProgram(User $user, Builder $curricula, array $counts, bool $missingScope): array
     {
-        $latest = (clone $curricula)->orderByDesc('created_at')->orderByDesc('id')->first();
+        $latest = (clone $curricula)->with('latestRevision')->orderByDesc('created_at')->orderByDesc('id')->first();
         $workflowMessage = match ($latest?->status) {
             CurriculumStatus::DRAFT => 'Draft dapat dilengkapi sebelum diajukan untuk review.',
             CurriculumStatus::REVISION => 'Kurikulum memerlukan perbaikan sesuai catatan review.',
             CurriculumStatus::SUBMITTED => 'Kurikulum sedang menunggu review Ketua Program Studi.',
-            CurriculumStatus::APPROVED => 'Kurikulum disetujui dan siap dipublikasikan oleh Ketua Program Studi.',
+            CurriculumStatus::APPROVED => 'Kurikulum disetujui dan menunggu publikasi oleh Admin Universitas.',
             CurriculumStatus::PUBLISHED => 'Kurikulum aktif telah dipublikasikan.',
             CurriculumStatus::ARCHIVED => 'Versi ini tersimpan sebagai riwayat kurikulum.',
             null => 'Belum ada versi kurikulum.',
@@ -176,7 +177,8 @@ class DashboardService
         return [
             'metrics' => [
                 'Menunggu Review' => $counts['submitted'],
-                'Disetujui' => $counts['approved'],
+                'Menunggu Publikasi' => $counts['approved'],
+                'Perlu Revisi' => $counts['revision'],
                 'Dipublikasikan' => $counts['published'],
             ],
             'content' => [

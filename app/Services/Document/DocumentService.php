@@ -103,6 +103,15 @@ class DocumentService
         return $this->streamDocument($document);
     }
 
+    public function downloadForPublication(User $actor, Curriculum $curriculum, Document $document): StreamedResponse
+    {
+        Gate::forUser($actor)->authorize('access-role', UserRole::UNIVERSITY_ADMIN->value);
+        Gate::forUser($actor)->authorize('view', $curriculum);
+        abort_unless($document->curriculum_id === $curriculum->id, 403);
+
+        return $this->streamDocument($document);
+    }
+
     public function downloadForReview(User $actor, Curriculum $curriculum, Document $document): StreamedResponse
     {
         Gate::forUser($actor)->authorize('access-role', UserRole::HEAD_OF_STUDY_PROGRAM->value);

@@ -76,7 +76,7 @@ class InternalShellTest extends TestCase
         $program = StudyProgram::factory()->create();
         $user = User::factory()->create(['role' => $role, 'is_active' => true, 'faculty_id' => $program->faculty_id, 'study_program_id' => $program->id]);
         $expected = ['Dashboard' => 'dashboard'] + match ($role) {
-            UserRole::UNIVERSITY_ADMIN => ['Monitoring Kurikulum' => 'monitoring', 'Fakultas' => 'faculty', 'Program Studi' => 'study-program', 'Pengguna' => 'users'],
+            UserRole::UNIVERSITY_ADMIN => ['Monitoring Kurikulum' => 'monitoring', 'Publikasi Kurikulum' => 'curriculum', 'Fakultas' => 'faculty', 'Program Studi' => 'study-program', 'Pengguna' => 'users'],
             UserRole::FACULTY_ADMIN => ['Monitoring Kurikulum' => 'monitoring'],
             UserRole::STUDY_PROGRAM_ADMIN => ['Kurikulum' => 'curriculum', 'Mata Kuliah' => 'courses'],
             UserRole::HEAD_OF_STUDY_PROGRAM => ['Review Kurikulum' => 'review'],
@@ -111,7 +111,7 @@ class InternalShellTest extends TestCase
             $user = User::factory()->create(['role' => $role, 'is_active' => true, 'faculty_id' => $program->faculty_id]);
             $routes = $role === UserRole::FACULTY_ADMIN
                 ? ['dashboard', 'faculty-admin.monitoring.index']
-                : ['dashboard', 'university-admin.monitoring.index', 'university-admin.faculties.index', 'university-admin.study-programs.index', 'university-admin.users.index'];
+                : ['dashboard', 'university-admin.publications.index', 'university-admin.monitoring.index', 'university-admin.faculties.index', 'university-admin.study-programs.index', 'university-admin.users.index'];
             $response = $this->actingAs($user)->get(route($routes[1]))->assertOk()
                 ->assertDontSee('Monitoring Fakultas')->assertDontSee('Administrasi Universitas');
             $dom = new \DOMDocument;

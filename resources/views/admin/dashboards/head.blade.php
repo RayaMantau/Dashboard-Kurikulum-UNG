@@ -1,6 +1,3 @@
-@if(!$missingScope)
-    <p><a class="primary-button action-button secondary-button" href="{{ route('kaprodi.submissions.approved') }}">Menunggu publikasi: {{ $metrics['Disetujui'] }} kurikulum</a></p>
-@endif
 <section class="portal-card dashboard-section">
     <h2>Kurikulum Aktif</h2>
     @if($content['published'])

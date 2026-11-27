@@ -1,3 +1,4 @@
+<p><a class="primary-button action-button" href="{{ route('university-admin.publications.index') }}">Publikasi Kurikulum</a></p>
 <p><a href="{{ route('monitoring.index') }}">Monitoring Kurikulum Publik</a> — jadwal Monev kurikulum aktif seluruh Program Studi.</p>
 <div class="dashboard-columns">
     <section class="portal-card dashboard-section">

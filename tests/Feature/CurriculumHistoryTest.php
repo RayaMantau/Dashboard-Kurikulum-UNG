@@ -57,7 +57,7 @@ class CurriculumHistoryTest extends TestCase
             app(CurriculumSubmissionService::class)->submit($admin, $curriculum);
         }
         app(CurriculumReviewService::class)->approve($head, $curriculum, 'Catatan persetujuan');
-        app(CurriculumPublicationService::class)->publish($head, $curriculum);
+        app(CurriculumPublicationService::class)->publish(User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true, 'name' => 'Penerbit Universitas']), $curriculum);
     }
 
     /** @return array<string, array{int}> */
@@ -88,15 +88,15 @@ class CurriculumHistoryTest extends TestCase
             $response->assertSee('Catatan revisi '.$i);
         }
         $this->assertSame([$admin->name, $admin->name], $response->viewData('events')->take(2)->pluck('actor_name')->all());
-        $this->assertSame($head->name, $response->viewData('events')->last()['actor_name']);
+        $this->assertSame('Penerbit Universitas', $response->viewData('events')->last()['actor_name']);
     }
 
     public function test_archival_is_part_of_old_version_only(): void
     {
         [$admin, $head, $old] = $this->context();
         $this->publish($admin, $head, $old);
-        $new = Curriculum::factory()->create(['study_program_id' => $admin->study_program_id, 'year' => $old->year, 'status' => CurriculumStatus::APPROVED]);
-        app(CurriculumPublicationService::class)->publish($head, $new);
+        $new = Curriculum::factory()->readyForReview()->create(['study_program_id' => $admin->study_program_id, 'year' => $old->year, 'status' => CurriculumStatus::APPROVED]);
+        app(CurriculumPublicationService::class)->publish(User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]), $new);
         $oldResponse = $this->actingAs($head)->get(route('internal.curricula.history', $old))->assertOk();
         $this->assertSame(['Kurikulum dibuat', 'Kurikulum diajukan untuk review', 'Kurikulum disetujui', 'Kurikulum dipublikasikan', 'Kurikulum diarsipkan'], $oldResponse->viewData('events')->pluck('title')->all());
         $newResponse = $this->get(route('internal.curricula.history', $new))->assertOk();
@@ -241,7 +241,8 @@ class CurriculumHistoryTest extends TestCase
         app(CurriculumSubmissionService::class)->submit($admin, $curriculum);
         $this->actingAs($head)->get(route('kaprodi.submissions.show', $curriculum))->assertOk()->assertSee($link, false);
         app(CurriculumReviewService::class)->approve($head, $curriculum);
-        $this->get(route('kaprodi.submissions.approved'))->assertOk()->assertSee($link, false);
+        $publisher = User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]);
+        $this->actingAs($publisher)->get(route('university-admin.publications.show', $curriculum))->assertOk()->assertSee($link, false);
         foreach ([UserRole::FACULTY_ADMIN, UserRole::UNIVERSITY_ADMIN] as $role) {
             $actor = User::factory()->create(['role' => $role, 'is_active' => true, 'faculty_id' => $curriculum->studyProgram->faculty_id]);
             $route = $role === UserRole::FACULTY_ADMIN ? 'faculty-admin.curricula.show' : 'university-admin.curricula.show';

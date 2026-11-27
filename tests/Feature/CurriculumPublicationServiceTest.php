@@ -16,17 +16,17 @@ class CurriculumPublicationServiceTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_kaprodi_can_publish_approved_curriculum_from_own_study_program(): void
+    public function test_university_admin_can_publish_approved_curriculum(): void
     {
         $studyProgram = StudyProgram::factory()->create();
 
         $kaprodi = User::factory()->create([
-            'role' => UserRole::HEAD_OF_STUDY_PROGRAM,
+            'role' => UserRole::UNIVERSITY_ADMIN,
             'study_program_id' => $studyProgram->id,
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::APPROVED,
             'approved_at' => now(),
@@ -51,18 +51,18 @@ class CurriculumPublicationServiceTest extends TestCase
         $studyProgram = StudyProgram::factory()->create();
 
         $kaprodi = User::factory()->create([
-            'role' => UserRole::HEAD_OF_STUDY_PROGRAM,
+            'role' => UserRole::UNIVERSITY_ADMIN,
             'study_program_id' => $studyProgram->id,
             'is_active' => true,
         ]);
 
-        $oldCurriculum = Curriculum::factory()->create([
+        $oldCurriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::PUBLISHED,
             'published_at' => now()->subYear(),
         ]);
 
-        $newCurriculum = Curriculum::factory()->create([
+        $newCurriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::APPROVED,
             'approved_at' => now(),
@@ -93,17 +93,17 @@ class CurriculumPublicationServiceTest extends TestCase
         $studyProgram = StudyProgram::factory()->create();
 
         $kaprodi = User::factory()->create([
-            'role' => UserRole::HEAD_OF_STUDY_PROGRAM,
+            'role' => UserRole::UNIVERSITY_ADMIN,
             'study_program_id' => $studyProgram->id,
             'is_active' => true,
         ]);
 
-        Curriculum::factory()->create([
+        Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::PUBLISHED,
         ]);
 
-        $newCurriculum = Curriculum::factory()->create([
+        $newCurriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::APPROVED,
         ]);
@@ -170,12 +170,12 @@ class CurriculumPublicationServiceTest extends TestCase
         $studyProgram = StudyProgram::factory()->create();
 
         $kaprodi = User::factory()->create([
-            'role' => UserRole::HEAD_OF_STUDY_PROGRAM,
+            'role' => UserRole::UNIVERSITY_ADMIN,
             'study_program_id' => $studyProgram->id,
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::DRAFT,
         ]);

@@ -3,8 +3,11 @@
 namespace Database\Factories;
 
 use App\Enums\CurriculumStatus;
+use App\Models\Course;
 use App\Models\Curriculum;
+use App\Models\CurriculumCourse;
 use App\Models\Document;
+use App\Models\Semester;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,6 +21,19 @@ class CurriculumFactory extends Factory
     {
         return $this->state(['ratified_at' => '2026-01-01', 'external_document_url' => 'https://example.test/kurikulum.pdf'])
             ->has(Document::factory()->state(['document_type' => Document::RATIFICATION_DECREE]), 'documents');
+    }
+
+    public function readyForReview(): static
+    {
+        return $this->withRatification()->state(['total_semesters' => 1])
+            ->afterCreating(function (Curriculum $curriculum): void {
+                $semester = Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 1]);
+                CurriculumCourse::factory()->create([
+                    'curriculum_id' => $curriculum->id, 'semester_id' => $semester->id,
+                    'course_id' => Course::factory()->create(['study_program_id' => $curriculum->study_program_id])->id,
+                ]);
+                Document::factory()->create(['curriculum_id' => $curriculum->id]);
+            });
     }
 
     public function definition(): array

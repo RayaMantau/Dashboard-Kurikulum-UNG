@@ -183,10 +183,10 @@ class UiPolishTest extends TestCase
         $dom = new \DOMDocument;
         @$dom->loadHTML($response->getContent());
         $xpath = new \DOMXPath($dom);
-        $this->assertSame(6, $xpath->query('//table[contains(@class,"review-information")]/tbody/tr')->length);
+        $this->assertSame(9, $xpath->query('//table[contains(@class,"review-information")]/tbody/tr')->length);
         $actions = '//div[@class="review-actions"]';
         $this->assertSame(0, $xpath->query($actions.'/ancestor::form | '.$actions.'/ancestor::section[contains(@class,"portal-card")]')->length);
-        $this->assertSame(['Setujui Kurikulum', 'Minta Revisi', 'Batal'], array_map(fn ($node) => trim($node->textContent), iterator_to_array($xpath->query($actions.'/*'))));
+        $this->assertSame(['Setujui dan Ajukan Publikasi', 'Minta Revisi', 'Batal'], array_map(fn ($node) => trim($node->textContent), iterator_to_array($xpath->query($actions.'/*'))));
         foreach (['approve-curriculum' => 'approve', 'revise-curriculum' => 'revision'] as $id => $action) {
             $this->assertSame(1, $xpath->query($actions.'/button[@form="'.$id.'" and @type="submit"]')->length);
             $form = '//form[@id="'.$id.'" and @method="POST" and @action="'.route('kaprodi.submissions.'.$action, $curriculum).'"]';
@@ -201,7 +201,6 @@ class UiPolishTest extends TestCase
             @$dom->loadHTML($page->getContent());
             $xpath = new \DOMXPath($dom);
             $this->assertSame(1, $xpath->query('//a[@href="'.route('kaprodi.submissions.show', $curriculum).'" and contains(@class,"action-button")]')->length);
-            $this->assertSame(1, $xpath->query('//main//a[@href="'.route('kaprodi.submissions.approved').'" and contains(@class,"secondary-button")]')->length);
         }
     }
 

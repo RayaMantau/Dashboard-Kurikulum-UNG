@@ -125,7 +125,7 @@ class NotificationCenterTest extends TestCase
         $curriculum = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::SUBMITTED]);
         $notification = $this->notification($user, ['data' => ['curriculum_id' => $curriculum->id, 'url' => 'https://evil.test']]);
         $this->actingAs($user);
-        foreach ([CurriculumStatus::SUBMITTED->value => 'kaprodi.submissions.show', CurriculumStatus::APPROVED->value => 'kaprodi.submissions.publish.confirm', CurriculumStatus::PUBLISHED->value => 'internal.curricula.history'] as $status => $route) {
+        foreach ([CurriculumStatus::SUBMITTED->value => 'kaprodi.submissions.show', CurriculumStatus::APPROVED->value => 'internal.curricula.history', CurriculumStatus::PUBLISHED->value => 'internal.curricula.history'] as $status => $route) {
             $curriculum->update(['status' => $status]);
             $response = $this->get(route('notifications.index'))->assertOk()->assertSee('>Buka</a>', false)->assertDontSee('evil.test');
             $target = $response->viewData('targets')[$notification->id];

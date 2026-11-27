@@ -14,7 +14,7 @@
         @if($content['latest'])
             <h3>{{ $content['latest']->name }}</h3>
             <p>Tahun {{ $content['latest']->year }}</p>
-            <x-internal.status-badge :status="$content['latest']->status" />
+            <x-internal.status-badge :status="$content['latest']->status" /><x-internal.revision-note :curriculum="$content['latest']" />
         @endif
         <p class="dashboard-empty">{{ $content['workflowMessage'] }}</p>
     </section>

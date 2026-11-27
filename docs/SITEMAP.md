@@ -1,5 +1,21 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Phase 12A - Kontrak aktif
+
+- GET `/university-admin/publikasi-kurikulum`: `university-admin.publications.index`.
+- GET `/university-admin/publikasi-kurikulum/{curriculum}`: `university-admin.publications.show`.
+- POST `/university-admin/publikasi-kurikulum/{curriculum}/publish`: `university-admin.publications.store`.
+- GET `/university-admin/publikasi-kurikulum/{curriculum}/dokumen/{document}/download`:
+  `university-admin.publications.documents.download` (privat, termasuk SK).
+
+Route `kaprodi.submissions.approved` dan `kaprodi.submissions.publish.*` dihapus.
+Sidebar Publikasi Kurikulum hanya untuk Admin Universitas. Review tetap pada
+`kaprodi.submissions.*`. Referensi Phase 7H di bawah adalah riwayat, bukan route aktif.
+
+Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
+
+
+
 ## Public — production Phase 8A–8H
 
 Tambahan Phase 11: `GET /monitoring-kurikulum` (`monitoring.index`), tanpa auth,

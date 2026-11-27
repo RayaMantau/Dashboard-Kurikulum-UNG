@@ -39,13 +39,15 @@ class CurriculumReviewManagementTest extends TestCase
         $program = StudyProgram::factory()->create();
         $admin = User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'study_program_id' => $program->id, 'is_active' => true]);
         $head = User::factory()->create(['role' => UserRole::HEAD_OF_STUDY_PROGRAM, 'study_program_id' => $program->id, 'is_active' => true]);
-        $curriculum = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => now(), 'total_semesters' => 2, 'created_by' => $admin->id]);
+        $curriculum = Curriculum::factory()->withRatification()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => now(), 'total_semesters' => 2, 'created_by' => $admin->id]);
         $semester = Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 1]);
         Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 2]);
         $course = Course::factory()->create(['study_program_id' => $program->id, 'code' => 'SNAP101', 'name' => 'Identitas Snapshot']);
         $attachment = CurriculumCourse::factory()->create(['curriculum_id' => $curriculum->id, 'semester_id' => $semester->id, 'course_id' => $course->id]);
         $document = Document::factory()->create(['curriculum_id' => $curriculum->id, 'uploaded_by' => $admin->id, 'file_path' => 'curricula/'.$curriculum->id.'/documents/'.Str::uuid().'.pdf']);
         Storage::disk('documents')->put($document->file_path, '%PDF-1.7 review');
+
+        User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]);
 
         return [$admin, $head, $curriculum, $semester, $attachment, $document];
     }
@@ -159,7 +161,7 @@ class CurriculumReviewManagementTest extends TestCase
     public function test_decision_is_atomic_scoped_ignores_forged_fields_and_preserves_children(string $action, CurriculumStatus $status, string $event, string $notification): void
     {
         [$admin, $head, $curriculum, $semester, $attachment, $document] = $this->fixture();
-        $second = User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'study_program_id' => $admin->study_program_id, 'is_active' => true]);
+        $second = User::factory()->create(['role' => $action === 'approve' ? UserRole::UNIVERSITY_ADMIN : UserRole::STUDY_PROGRAM_ADMIN, 'study_program_id' => $admin->study_program_id, 'is_active' => true]);
         User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'study_program_id' => $admin->study_program_id, 'is_active' => false]);
         User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'study_program_id' => StudyProgram::factory(), 'is_active' => true]);
         $published = Curriculum::factory()->create(['study_program_id' => $admin->study_program_id, 'status' => CurriculumStatus::PUBLISHED]);
@@ -181,7 +183,7 @@ class CurriculumReviewManagementTest extends TestCase
         $this->assertSame('submitted', $audit->old_values['status']);
         $this->assertSame($status->value, $audit->new_values['status']);
         $this->assertNotNull($curriculum->reviews()->sole()->reviewed_at);
-        $this->assertEqualsCanonicalizing([$admin->id, $second->id], Notification::where('type', $notification)->pluck('user_id')->all());
+        $this->assertEqualsCanonicalizing([$action === 'approve' ? User::where('role', UserRole::UNIVERSITY_ADMIN)->orderBy('id')->value('id') : $admin->id, $second->id], Notification::where('type', $notification)->pluck('user_id')->all());
         $this->assertSame($before, [$semester->fresh()->getAttributes(), $attachment->fresh()->getAttributes(), $document->fresh()->getAttributes()]);
         Storage::disk('documents')->assertExists($document->file_path);
         $this->get(route('kaprodi.submissions.index'))->assertDontSee($curriculum->name);
@@ -337,7 +339,7 @@ class CurriculumReviewManagementTest extends TestCase
     {
         [$admin, $head, $curriculum, $semester, $attachment, $document] = $this->fixture();
         Document::factory()->create(['curriculum_id' => $curriculum->id, 'document_type' => Document::RATIFICATION_DECREE]);
-        $this->actingAs($head)->get(route('dashboard'))->assertOk()->assertViewHas('metrics', ['Menunggu Review' => 1, 'Disetujui' => 0, 'Dipublikasikan' => 0]);
+        $this->actingAs($head)->get(route('dashboard'))->assertOk()->assertViewHas('metrics', ['Menunggu Review' => 1, 'Menunggu Publikasi' => 0, 'Perlu Revisi' => 0, 'Dipublikasikan' => 0]);
         $this->actingAs($head)->post(route('kaprodi.submissions.revision', $curriculum), ['notes' => 'Perbaiki metadata.'])->assertRedirect();
         $this->actingAs($admin)->get(route('admin.curricula.edit', $curriculum))->assertOk();
         $this->get(route('admin.curricula.semesters.edit', [$curriculum, $semester]))->assertOk();
@@ -360,7 +362,7 @@ class CurriculumReviewManagementTest extends TestCase
         $this->actingAs($head)->post(route('kaprodi.submissions.approve', $curriculum))->assertRedirect();
         $this->assertSame(CurriculumStatus::APPROVED, $curriculum->fresh()->status);
         $this->assertDatabaseCount('curriculum_reviews', 2);
-        $this->get(route('dashboard'))->assertOk()->assertViewHas('metrics', ['Menunggu Review' => 0, 'Disetujui' => 1, 'Dipublikasikan' => 0]);
+        $this->get(route('dashboard'))->assertOk()->assertViewHas('metrics', ['Menunggu Review' => 0, 'Menunggu Publikasi' => 1, 'Perlu Revisi' => 0, 'Dipublikasikan' => 0]);
         $this->assertDatabaseHas('curriculum_reviews', ['curriculum_id' => $curriculum->id, 'notes' => 'Perbaiki metadata.']);
         $this->actingAs($admin)->put(route('admin.curricula.update', $curriculum), [])->assertForbidden();
         $this->put(route('admin.curricula.semesters.update', [$curriculum, $semester]), [])->assertForbidden();

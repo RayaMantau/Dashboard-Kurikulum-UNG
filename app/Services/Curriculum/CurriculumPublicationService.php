@@ -19,12 +19,13 @@ class CurriculumPublicationService
     {
         return DB::transaction(function () use ($user, $curriculum) {
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
-            if (! $user->is_active || $user->role !== UserRole::HEAD_OF_STUDY_PROGRAM || $user->study_program_id === null) {
-                throw new DomainException('Hanya Kaprodi aktif dengan penugasan Program Studi yang dapat mempublikasikan kurikulum.');
+            if (! $user->is_active || $user->role !== UserRole::UNIVERSITY_ADMIN) {
+                throw new DomainException('Hanya Admin Universitas aktif yang dapat mempublikasikan kurikulum.');
             }
 
             // A stable parent lock also serializes first publications when no published row exists.
-            $program = StudyProgram::query()->lockForUpdate()->find($user->study_program_id);
+            $programId = Curriculum::query()->whereKey($curriculum->id)->value('study_program_id');
+            $program = StudyProgram::query()->lockForUpdate()->find($programId);
             if ($program === null) {
                 throw new DomainException('Penugasan Program Studi tidak tersedia.');
             }
@@ -39,8 +40,8 @@ class CurriculumPublicationService
             if ($curriculum === null) {
                 throw new DomainException('Anda tidak memiliki akses untuk mempublikasikan kurikulum ini.');
             }
-            $this->authorize($user, $curriculum);
             $this->validateStatus($curriculum);
+            app(CurriculumSubmissionService::class)->validateCompleteness($curriculum);
 
             $previousPublishedCurricula = $relatedCurricula->where('id', '!=', $curriculum->id);
 
@@ -81,27 +82,6 @@ class CurriculumPublicationService
         });
     }
 
-    private function authorize(User $user, Curriculum $curriculum): void
-    {
-        if (! $user->is_active) {
-            throw new DomainException(
-                'Pengguna tidak aktif dan tidak dapat mempublikasikan kurikulum.'
-            );
-        }
-
-        if ($user->role !== UserRole::HEAD_OF_STUDY_PROGRAM) {
-            throw new DomainException(
-                'Hanya Kaprodi yang dapat mempublikasikan kurikulum.'
-            );
-        }
-
-        if ($user->study_program_id !== $curriculum->study_program_id) {
-            throw new DomainException(
-                'Anda tidak memiliki akses untuk mempublikasikan kurikulum ini.'
-            );
-        }
-    }
-
     private function validateStatus(Curriculum $curriculum): void
     {
         if ($curriculum->status !== CurriculumStatus::APPROVED) {
@@ -133,7 +113,7 @@ class CurriculumPublicationService
     private function notifyStudyProgramAdmins(Curriculum $curriculum): void
     {
         $admins = User::query()
-            ->where('role', UserRole::STUDY_PROGRAM_ADMIN)
+            ->whereIn('role', [UserRole::STUDY_PROGRAM_ADMIN, UserRole::HEAD_OF_STUDY_PROGRAM])
             ->where('study_program_id', $curriculum->study_program_id)
             ->where('is_active', true)
             ->get();

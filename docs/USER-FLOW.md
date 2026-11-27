@@ -1,5 +1,20 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 12A - Kontrak aktif
+
+Admin Prodi: lengkapi -> ajukan -> baca Catatan Kaprodi di bawah badge Perlu
+Revisi -> perbaiki -> ajukan ulang. Catatan lama tetap di Riwayat; tidak tampil
+sebagai catatan aktif setelah status berubah.
+Kaprodi: buka review -> Setujui dan Ajukan Publikasi atau Minta Revisi (catatan
+wajib), Batal menuju antrean review. Tidak ada aksi publikasi langsung.
+Admin Universitas: Publikasi Kurikulum -> filter fakultas/cari Prodi -> Lihat
+Detail -> inspeksi metadata, struktur snapshot, dokumen/SK privat dan review ->
+centang konfirmasi -> Publikasikan Kurikulum. Versi aktif sebelumnya diarsipkan.
+
+Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
+
+
+
 ## 1. Public Flow
 
 ### Monitoring Kurikulum — Phase 11

@@ -14,6 +14,7 @@
         <ul class="sidebar-menu">
             <li><a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif><x-internal.nav-icon name="dashboard" />Dashboard</a></li>
             @can('access-role', 'university_admin')
+                <li><a href="{{ route('university-admin.publications.index') }}" @if(request()->routeIs('university-admin.publications.*')) aria-current="page" @endif><x-internal.nav-icon name="curriculum" />Publikasi Kurikulum</a></li>
                 <li><a href="{{ route('university-admin.monitoring.index') }}" @if(request()->routeIs('university-admin.monitoring.*')) aria-current="page" @endif><x-internal.nav-icon name="monitoring" />Monitoring Kurikulum</a></li>
             @endcan
             @can('viewAny', \App\Models\Faculty::class)

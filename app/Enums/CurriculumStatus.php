@@ -15,9 +15,9 @@ enum CurriculumStatus: string
     {
         return match ($this) {
             self::DRAFT => 'Draft',
-            self::SUBMITTED => 'Menunggu Review',
+            self::SUBMITTED => 'Menunggu Review Kaprodi',
             self::REVISION => 'Perlu Revisi',
-            self::APPROVED => 'Disetujui',
+            self::APPROVED => 'Menunggu Publikasi',
             self::PUBLISHED => 'Dipublikasikan',
             self::ARCHIVED => 'Diarsipkan',
         };

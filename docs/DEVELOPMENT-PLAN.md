@@ -1,5 +1,19 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 12A - Kontrak aktif
+
+Phase 12A memindahkan publikasi dari Kaprodi ke Admin Universitas, menambah
+antrean/detail read-only, revision notes, status labels dan notifikasi terkait.
+Reuse status/schema, readiness, transaction, mutex StudyProgram dan DocumentService.
+Approved lama masuk antrean, subject to readiness; published/archived dan aktor
+historis tidak direwrite. Tidak ada migration atau publikasi otomatis. Data legacy
+incomplete memerlukan tindak lanjut terpisah; tidak ada unlock baru dalam fase ini.
+Phase 12B/12C (monitoring completeness dan manual reminder) belum diimplementasikan.
+
+Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
+
+
+
 ## Phase 11 — Curriculum Monitoring Revision — COMPLETE
 
 Revisi dosen diizinkan setelah engineering completion Phase 1–10. Branch kerja:
@@ -114,7 +128,7 @@ detail 8. search 9. document download 10. history
 2.  submission list
 3.  review detail
 4.  revision
-5.  approve & publish
+5.  approve & request publication (publikasi oleh Admin Universitas sejak Phase 12A)
 6.  history
 7.  notifications
 

@@ -19,7 +19,7 @@ Can access only data belonging to their assigned study program.
 
 ### Kaprodi
 
-Can review curriculum only for their assigned study program.
+Can review curriculum only for their assigned study program. Cannot publish.
 
 ### Admin Fakultas
 
@@ -30,6 +30,8 @@ Can view and monitor study programs and curricula within their assigned faculty.
 Has global administrative access according to the approved permission matrix.
 
 Global access does not automatically mean permission to edit curriculum content.
+Phase 12A: only active University Admin may publish approved curricula, after
+readiness validation. Read-only publication inspection includes private SK download.
 
 ## Security Order
 

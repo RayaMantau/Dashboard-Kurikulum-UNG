@@ -34,7 +34,7 @@ class CurriculumReviewController extends Controller
     {
         $this->requireScope($request);
         $curriculum->load([
-            'studyProgram',
+            'studyProgram.faculty',
             'semesters' => fn (HasMany $query): HasMany => $query->orderBy('semester_number'),
             'semesters.curriculumCourses' => fn (HasMany $query): HasMany => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id'),
             'documents' => fn (HasMany $query): HasMany => $query->orderByDesc('id'),

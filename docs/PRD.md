@@ -1,5 +1,17 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 12A - Kontrak aktif
+
+Admin Prodi mengajukan draft/revision; Kaprodi Prodi terkait meminta revisi
+(catatan wajib) atau menyetujui dan mengajukan publikasi. Hanya Admin Universitas
+aktif yang mempublikasikan approved; tetap tidak boleh mengedit isi kurikulum.
+Approved berarti Menunggu Publikasi, submitted berarti Menunggu Review Kaprodi.
+Readiness wajib dipenuhi saat approval dan publication. Status/schema tetap.
+
+Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
+
+
+
 ## 1. Ringkasan Produk
 
 ### Revisi dosen — Phase 11
@@ -119,7 +131,7 @@ archived
 -   Dashboard
 -   Daftar pengajuan
 -   Review curriculum
--   Approve/publish
+-   Setujui dan ajukan publikasi kepada Admin Universitas
 -   Return for revision
 -   History
 -   Notifikasi

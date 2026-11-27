@@ -74,7 +74,7 @@
                                     @endcan</a>
                                     <small class="table-support">{{ $curriculum->documents_count ? $curriculum->documents_count.' dokumen' : 'Belum ada dokumen' }}</small>
                                 </td>
-                                <td><x-internal.status-badge :status="$curriculum->status" /></td>
+                                <td><x-internal.status-badge :status="$curriculum->status" /><x-internal.revision-note :curriculum="$curriculum" /></td>
                                 <td>{{ $curriculum->updated_at?->format('d/m/Y H:i') ?? '-' }}</td>
                                 <td><div class="table-actions">
                                     @can('update', $curriculum)<a class="primary-button action-button table-button secondary-button" href="{{ route('admin.curricula.edit', $curriculum) }}" aria-label="Edit {{ $curriculum->name }}">Edit</a>@else<span class="dashboard-muted">Terkunci</span>@endcan

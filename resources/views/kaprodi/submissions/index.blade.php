@@ -8,7 +8,6 @@
         <h1>Pengajuan Kurikulum</h1>
         <p>Program Studi {{ $studyProgram->name }}</p>
         <p>Review pengajuan yang menunggu keputusan, dimulai dari yang paling lama.</p>
-        <p><a class="primary-button action-button secondary-button" href="{{ route('kaprodi.submissions.approved') }}">Kurikulum disetujui &mdash; menunggu publikasi</a></p>
     </header>
     <section class="portal-card">
         @if($curricula->isEmpty())

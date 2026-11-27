@@ -47,7 +47,7 @@ class NotificationTargetResolver
 
             $route = match (true) {
                 Gate::forUser($user)->allows('review', $curriculum) => 'kaprodi.submissions.show',
-                Gate::forUser($user)->allows('publish', $curriculum) => 'kaprodi.submissions.publish.confirm',
+                Gate::forUser($user)->allows('publish', $curriculum) => 'university-admin.publications.show',
                 Gate::forUser($user)->allows('update', $curriculum) => 'admin.curricula.edit',
                 default => 'internal.curricula.history',
             };

@@ -83,6 +83,7 @@ class RoleDashboardTest extends TestCase
                 'Dipublikasikan' => 1,
                 'Menunggu Review' => 1,
                 'Pengguna Internal Aktif' => 2,
+                'Menunggu Publikasi' => 0,
             ]);
         $this->get(route('admin.curricula.index'))->assertForbidden();
     }
@@ -167,7 +168,7 @@ class RoleDashboardTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('dashboard', ['study_program_id' => $other->id]))
             ->assertOk()->assertSee($pending->name)->assertSee($approved->name)->assertSee($published->name)->assertDontSee($foreign->name)
-            ->assertViewHas('metrics', ['Menunggu Review' => 1, 'Disetujui' => 1, 'Dipublikasikan' => 1]);
+            ->assertViewHas('metrics', ['Menunggu Review' => 1, 'Menunggu Publikasi' => 1, 'Perlu Revisi' => 0, 'Dipublikasikan' => 1]);
         $this->assertSame([$pending->id], $response->viewData('content')['queue']->pluck('id')->all());
         $this->assertSame([$approved->id], $response->viewData('content')['reviews']->pluck('curriculum_id')->all());
         $response->assertSee('href="'.route('kaprodi.submissions.show', $pending).'"', false);
@@ -196,9 +197,9 @@ class RoleDashboardTest extends TestCase
     {
         return [
             'draft' => [CurriculumStatus::DRAFT, 'Draft'],
-            'submitted' => [CurriculumStatus::SUBMITTED, 'Menunggu Review'],
+            'submitted' => [CurriculumStatus::SUBMITTED, 'Menunggu Review Kaprodi'],
             'revision' => [CurriculumStatus::REVISION, 'Perlu Revisi'],
-            'approved' => [CurriculumStatus::APPROVED, 'Disetujui'],
+            'approved' => [CurriculumStatus::APPROVED, 'Menunggu Publikasi'],
             'published' => [CurriculumStatus::PUBLISHED, 'Dipublikasikan'],
             'archived' => [CurriculumStatus::ARCHIVED, 'Diarsipkan'],
         ];

@@ -1,5 +1,34 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 12A - Kontrak aktif
+
+Tests\TestCase memverifikasi environment testing dan koneksi SQLite :memory:
+sesudah LoadConfiguration, sebelum provider dan RefreshDatabase. Parser URL Laravel
+memeriksa konfigurasi efektif tanpa membuka koneksi; hanya koneksi sqlite tersedia
+pada default suite. Config cache development harus dibersihkan sebelum tes;
+konfigurasi tidak terisolasi dihentikan sebelum migration.
+
+CurriculumPolicy::publish hanya active University Admin + approved. Service
+reload/lock actor, baca study_program_id target dari DB (bukan request/stale model),
+lock StudyProgram sebagai mutex, lalu target/versi published berurutan ID.
+Periksa readiness existing ulang sebelum archival/publish. Audit, status dan
+notifikasi satu transaksi. Approval juga memeriksa readiness setelah lock.
+Approval curriculum_approved dikirim ke active University Admin; publication
+curriculum_published ke active Admin Prodi/Kaprodi terkait. Target notifikasi
+mengikuti Policy/status sekarang; Monev tetap memakai resolver existing.
+LatestRevision adalah constrained one-of-many relasi ID terbaru, eager-loaded
+pada index/dashboard. Tidak ada salinan notes di Curriculum.
+Dokumen publication memakai DocumentService streaming/path validation existing,
+role University Admin, Policy view, dan kecocokan document.curriculum_id.
+Legacy approved masuk antrean tanpa rewrite; incomplete tetap readable tetapi
+publication gagal readiness. Tidak ada unlock otomatis atau perubahan aktor historis.
+SQLite tests memeriksa stale state, rollback dan serial publication; tidak
+membuktikan concurrency multi-connection MySQL di production.
+
+Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
+
+
+
 ## 1. Stack
 
 ### Monitoring revision — Phase 11

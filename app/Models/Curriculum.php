@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Curriculum extends Model
 {
@@ -81,6 +82,11 @@ class Curriculum extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);
+    }
+
+    public function latestRevision(): HasOne
+    {
+        return $this->hasOne(CurriculumReview::class)->ofMany(['id' => 'max'], fn ($query) => $query->where('status', CurriculumStatus::REVISION->value));
     }
 
     public function reviews(): HasMany

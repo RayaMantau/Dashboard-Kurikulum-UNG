@@ -101,7 +101,7 @@ class CurriculumService
         }
 
         return [
-            'curricula' => $query->withCount('documents')->orderByDesc('year')->orderByDesc('id')->paginate(15)->appends($filters),
+            'curricula' => $query->with('latestRevision')->withCount('documents')->orderByDesc('year')->orderByDesc('id')->paginate(15)->appends($filters),
             'years' => $years,
         ];
     }

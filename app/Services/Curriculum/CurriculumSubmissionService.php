@@ -156,7 +156,7 @@ class CurriculumSubmissionService
         return ['is_ready' => $errors === [], 'checks' => $checks, 'errors' => $errors];
     }
 
-    private function validateCompleteness(Curriculum $curriculum): void
+    public function validateCompleteness(Curriculum $curriculum): void
     {
         $readiness = $this->readiness($curriculum);
         if (! $readiness['is_ready']) {

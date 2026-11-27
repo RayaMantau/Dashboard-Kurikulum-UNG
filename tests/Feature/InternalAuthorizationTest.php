@@ -206,7 +206,7 @@ class InternalAuthorizationTest extends TestCase
             'patch' => ['PATCH', 'update', UserRole::STUDY_PROGRAM_ADMIN, CurriculumStatus::REVISION],
             'delete' => ['DELETE', 'delete', UserRole::STUDY_PROGRAM_ADMIN, CurriculumStatus::DRAFT],
             'review' => ['POST', 'review', UserRole::HEAD_OF_STUDY_PROGRAM, CurriculumStatus::SUBMITTED],
-            'publish' => ['POST', 'publish', UserRole::HEAD_OF_STUDY_PROGRAM, CurriculumStatus::APPROVED],
+            'publish' => ['POST', 'publish', UserRole::UNIVERSITY_ADMIN, CurriculumStatus::APPROVED],
         ];
     }
 
@@ -232,7 +232,7 @@ class InternalAuthorizationTest extends TestCase
                 ->assertStatus($candidate === $role ? 204 : 403);
         }
         $user = $this->userFor($role, $own);
-        $this->actingAs($user)->call($method, '/authorization-test/'.$foreign->id, $payload)->assertForbidden();
+        $this->actingAs($user)->call($method, '/authorization-test/'.$foreign->id, $payload)->assertStatus($ability === 'publish' ? 204 : 403);
         $user->update(['is_active' => false]);
         $this->call($method, '/authorization-test/'.$curriculum->id, $payload)->assertForbidden();
         $user->update(['is_active' => true]);

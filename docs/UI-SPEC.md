@@ -1,5 +1,22 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 12A - Kontrak aktif
+
+Badge submitted: Menunggu Review Kaprodi; approved: Menunggu Publikasi.
+Catatan Kaprodi terbaru tampil escaped di bawah badge revision, multiline dan
+wrap untuk teks panjang, dengan waktu jika tersedia. Riwayat menyimpan catatan lama.
+Review: Setujui dan Ajukan Publikasi, Minta Revisi, Batal. Admin Universitas memiliki
+menu Publikasi Kurikulum, antrean dengan filter Fakultas/search Prodi, 15/page,
+Lihat Detail dan konfirmasi checkbox wajib sebelum Publikasikan Kurikulum.
+Detail read-only memakai komponen curriculum-detail bersama review, snapshot
+kode/nama, safe external link, controlled private download untuk SK/dokumen.
+Dashboard Universitas menampilkan count/shortcut Menunggu Publikasi; Kaprodi
+menampilkan count tanpa link publikasi; Admin Prodi melihat catatan revisi terbaru.
+
+Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
+
+
+
 ## 1. Design Direction
 
 ### Monitoring — Phase 11
@@ -243,7 +260,7 @@ Review page: - informasi curriculum - semester - mata kuliah - dokumen -
 notes - review history
 
 Actions: - Kembalikan untuk Revisi - Setujui Kurikulum (Phase 7G)
-- Publikasikan Kurikulum melalui konfirmasi terpisah setelah approved (Phase 7H).
+- Setujui dan Ajukan Publikasi; publikasi dilakukan Admin Universitas (Phase 12A).
 Approval tidak otomatis mempublikasikan. Antrean review submitted dipisahkan dari
 antrean approved yang menunggu publikasi.
 

@@ -41,20 +41,17 @@ Seeder tidak idempotent; pengulangan dapat gagal karena unique constraints.
 Kedua entry seeder menolak environment selain local/testing, termasuk --force.
 Jangan mengganti APP_ENV di production untuk melewati guard.
 
-DashboardKurikulumSeeder membuat Fakultas Teknik, Prodi Teknik Sipil, kurikulum
-draft, semester dan mata kuliah; tidak menyediakan PDF siap submission.
-Akun contoh berikut semuanya memakai password `password` dan **hanya untuk demo**:
+DashboardKurikulumSeeder menyediakan dataset **DATA SIMULASI** Phase 12A:
+2 fakultas, 7 Prodi, 17 akun, seluruh status workflow, PDF privat/SK, dan Monev.
+Jalankan `php artisan db:seed --class=DashboardKurikulumSeeder --no-interaction`
+hanya pada environment local/testing. Rerun setelah sukses tidak mengubah data.
+Seeder menolak collision identitas existing dan tidak menjalankan migrate:fresh.
+Akun, batasan, pemulihan insiden dan verifikasi: [Demo dan validasi Phase 12A](docs/PHASE-12A-VALIDATION.md).
+Password demo existing `password` hanya untuk lingkungan lokal; bukan provisioning production.
 
-| Email | Tujuan |
-|---|---|
-| admin.universitas@example.test | Master data dan pengguna |
-| admin.fakultas@example.test | Monitoring Fakultas |
-| admin.prodi@example.test | Pengelolaan kurikulum Prodi |
-| kaprodi@example.test | Review dan publikasi Prodi |
-
-DatabaseSeeder juga membuat Test User (`test@example.com`) melalui factory.
-Jangan mengirim database demo ke production. Admin production pertama dibuat
-melalui prosedur terminal terkontrol di [deployment guide](docs/DEPLOYMENT.md).
+Sebelum PHPUnit: `php artisan config:clear`. TestCase memvalidasi konfigurasi efektif
+sebelum provider/RefreshDatabase: testing, SQLite :memory:, tanpa config cache.
+Koneksi production bernama tidak tersedia pada default test suite.
 
 ## Role dan keamanan
 

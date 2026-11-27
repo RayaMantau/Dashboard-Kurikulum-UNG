@@ -26,7 +26,7 @@ class CurriculumReviewServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::SUBMITTED,
             'submitted_at' => now(),
@@ -66,7 +66,7 @@ class CurriculumReviewServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::SUBMITTED,
             'submitted_at' => now(),
@@ -105,7 +105,7 @@ class CurriculumReviewServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::SUBMITTED,
         ]);
@@ -132,7 +132,7 @@ class CurriculumReviewServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $otherStudyProgram->id,
             'status' => CurriculumStatus::SUBMITTED,
         ]);
@@ -158,7 +158,7 @@ class CurriculumReviewServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::SUBMITTED,
         ]);
@@ -184,7 +184,7 @@ class CurriculumReviewServiceTest extends TestCase
             'is_active' => true,
         ]);
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'status' => CurriculumStatus::DRAFT,
         ]);

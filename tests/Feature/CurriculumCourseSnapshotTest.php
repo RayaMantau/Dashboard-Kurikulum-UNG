@@ -8,7 +8,9 @@ use App\Models\CurriculumCourse;
 use App\Models\Semester;
 use Database\Seeders\DatabaseSeeder;
 use DomainException;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -110,9 +112,10 @@ class CurriculumCourseSnapshotTest extends TestCase
 
     public function test_database_seeder_captures_snapshots_with_model_events_disabled(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        Storage::fake('documents');
+        Model::withoutEvents(fn () => $this->seed(DatabaseSeeder::class));
         $attachments = CurriculumCourse::with('course')->get();
-        $this->assertCount(8, $attachments);
+        $this->assertCount(360, $attachments);
         foreach ($attachments as $attachment) {
             $this->assertSame($attachment->course->code, $attachment->course_code);
             $this->assertSame($attachment->course->name, $attachment->course_name);

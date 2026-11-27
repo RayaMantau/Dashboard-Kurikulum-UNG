@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Enums\CourseType;
-use App\Enums\CurriculumStatus;
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\Curriculum;
 use App\Models\CurriculumCourse;
@@ -12,139 +12,182 @@ use App\Models\Faculty;
 use App\Models\Semester;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\Curriculum\CurriculumPublicationService;
+use App\Services\Curriculum\CurriculumReviewService;
+use App\Services\Curriculum\CurriculumService;
+use App\Services\Curriculum\CurriculumSubmissionService;
+use App\Services\Curriculum\MonevReminderService;
+use App\Services\Document\DocumentService;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class DashboardKurikulumSeeder extends Seeder
 {
+    private const DATASET = 'simkur-phase12a-demo-v1';
+
     public function run(): void
     {
         if (! app()->environment(['local', 'testing'])) {
-            throw new \RuntimeException('Seeder demo hanya boleh dijalankan pada lingkungan local atau testing.');
+            throw new RuntimeException('Seeder demo hanya boleh dijalankan pada lingkungan local atau testing.');
+        }
+        if (AuditLog::query()->where('action', 'demo.seeded')->where('new_values->dataset', self::DATASET)->exists()) {
+            $this->command?->info('Dataset demo sudah tersedia; tidak ada data yang diubah.');
+
+            return;
         }
 
-        $faculty = Faculty::query()->create([
-            'name' => 'Fakultas Teknik',
-            'code' => 'FT',
-            'slug' => 'fakultas-teknik',
-            'description' => 'Fakultas Teknik Universitas Negeri Gorontalo.',
-            'is_active' => true,
-        ]);
-
-        $studyProgram = StudyProgram::query()->create([
-            'faculty_id' => $faculty->id,
-            'name' => 'Teknik Sipil',
-            'code' => 'TS',
-            'degree' => 'S1',
-            'slug' => 'teknik-sipil',
-            'description' => 'Program Studi Teknik Sipil.',
-            'accreditation' => 'Baik Sekali',
-            'website' => null,
-            'is_active' => true,
-        ]);
-
-        $universityAdmin = User::query()->create([
-            'name' => 'Admin Universitas',
-            'email' => 'admin.universitas@example.test',
-            'password' => Hash::make('password'),
-            'role' => UserRole::UNIVERSITY_ADMIN,
-            'is_active' => true,
-        ]);
-
-        $facultyAdmin = User::query()->create([
-            'name' => 'Admin Fakultas Teknik',
-            'email' => 'admin.fakultas@example.test',
-            'password' => Hash::make('password'),
-            'role' => UserRole::FACULTY_ADMIN,
-            'faculty_id' => $faculty->id,
-            'is_active' => true,
-        ]);
-
-        $studyProgramAdmin = User::query()->create([
-            'name' => 'Admin Prodi Teknik Sipil',
-            'email' => 'admin.prodi@example.test',
-            'password' => Hash::make('password'),
-            'role' => UserRole::STUDY_PROGRAM_ADMIN,
-            'faculty_id' => $faculty->id,
-            'study_program_id' => $studyProgram->id,
-            'is_active' => true,
-        ]);
-
-        $headOfStudyProgram = User::query()->create([
-            'name' => 'Kaprodi Teknik Sipil',
-            'email' => 'kaprodi@example.test',
-            'password' => Hash::make('password'),
-            'role' => UserRole::HEAD_OF_STUDY_PROGRAM,
-            'faculty_id' => $faculty->id,
-            'study_program_id' => $studyProgram->id,
-            'is_active' => true,
-        ]);
-
-        $curriculum = Curriculum::query()->create([
-            'study_program_id' => $studyProgram->id,
-            'name' => 'Kurikulum 2024',
-            'year' => 2024,
-            'effective_year' => 2024,
-            'total_sks' => 144,
-            'total_semesters' => 8,
-            'description' => 'Kurikulum Program Studi Teknik Sipil Tahun 2024.',
-            'status' => CurriculumStatus::DRAFT,
-            'created_by' => $studyProgramAdmin->id,
-            'updated_by' => $studyProgramAdmin->id,
-        ]);
-
-        $semesterData = [
-            1 => 20,
-            2 => 20,
-            3 => 18,
-            4 => 18,
-            5 => 18,
-            6 => 18,
-            7 => 16,
-            8 => 16,
+        $units = [
+            'FT' => ['Fakultas Teknik', ['TS' => 'Teknik Sipil', 'SI' => 'Sistem Informasi', 'TI' => 'Teknik Informatika', 'TE' => 'Teknik Elektro', 'TIN' => 'Teknik Industri']],
+            'FE' => ['Fakultas Ekonomi', ['MN' => 'Manajemen', 'AK' => 'Akuntansi']],
         ];
-
-        $semesters = [];
-
-        foreach ($semesterData as $number => $sks) {
-            $semesters[$number] = Semester::query()->create([
-                'curriculum_id' => $curriculum->id,
-                'semester_number' => $number,
-                'name' => 'Semester '.$number,
-                'total_sks' => $sks,
-            ]);
+        $emails = ['admin.universitas@example.test', 'admin.fakultas@example.test', 'admin.fakultas.ekonomi@example.test'];
+        $programSlugs = [];
+        foreach ($units as [$facultyName, $programs]) {
+            foreach ($programs as $code => $name) {
+                $programSlugs[] = Str::slug($name);
+                $emails[] = $this->email('admin.prodi', $code);
+                $emails[] = $this->email('kaprodi', $code);
+            }
+        }
+        // Reserved demo identities must never overwrite existing institutional data.
+        if (User::whereIn('email', $emails)->exists()
+            || Faculty::whereIn('code', array_keys($units))->orWhereIn('slug', ['fakultas-teknik', 'fakultas-ekonomi'])->exists()
+            || StudyProgram::whereIn('slug', $programSlugs)->exists()) {
+            throw new RuntimeException('Identitas demo bertabrakan dengan data existing. Seeder dibatalkan tanpa menimpa data.');
         }
 
-        $courseData = [
-            ['code' => 'TS101', 'name' => 'Matematika', 'semester' => 1, 'sks' => 3],
-            ['code' => 'TS102', 'name' => 'Fisika Dasar', 'semester' => 1, 'sks' => 3],
-            ['code' => 'TS103', 'name' => 'Menggambar Teknik', 'semester' => 1, 'sks' => 3],
-            ['code' => 'TS104', 'name' => 'Mekanika Teknik', 'semester' => 2, 'sks' => 3],
-            ['code' => 'TS105', 'name' => 'Statistika', 'semester' => 2, 'sks' => 3],
-            ['code' => 'TS106', 'name' => 'Bahan Bangunan', 'semester' => 3, 'sks' => 3],
-            ['code' => 'TS107', 'name' => 'Struktur Beton', 'semester' => 4, 'sks' => 4],
-            ['code' => 'TS108', 'name' => 'Struktur Baja', 'semester' => 5, 'sks' => 3],
+        DB::transaction(function () use ($units): void {
+            $publisher = $this->user('Admin Universitas', 'admin.universitas@example.test', UserRole::UNIVERSITY_ADMIN);
+            $actors = [];
+            foreach ($units as $facultyCode => [$name, $programs]) {
+                $faculty = Faculty::create(['name' => $name, 'code' => $facultyCode, 'slug' => Str::slug($name), 'description' => 'DATA SIMULASI - '.self::DATASET, 'is_active' => true]);
+                $this->user('Admin '.$name, $facultyCode === 'FT' ? 'admin.fakultas@example.test' : 'admin.fakultas.ekonomi@example.test', UserRole::FACULTY_ADMIN, $faculty->id);
+                foreach ($programs as $code => $programName) {
+                    $program = StudyProgram::create(['faculty_id' => $faculty->id, 'name' => $programName, 'code' => $code, 'degree' => 'S1', 'slug' => Str::slug($programName), 'description' => 'DATA SIMULASI - '.self::DATASET, 'is_active' => true]);
+                    $actors[$code] = [
+                        $this->user('Admin Prodi '.$programName, $this->email('admin.prodi', $code), UserRole::STUDY_PROGRAM_ADMIN, $faculty->id, $program->id),
+                        $this->user('Kaprodi '.$programName, $this->email('kaprodi', $code), UserRole::HEAD_OF_STUDY_PROGRAM, $faculty->id, $program->id),
+                    ];
+                }
+            }
+            $today = CarbonImmutable::today(config('app.timezone'));
+            $scenarios = [
+                ['TS', 'Arsip', 6, 'published', true],
+                ['TS', 'Aktif Minor', 3, 'published', true],
+                ['TS', 'Perlu Revisi', 0, 'revision', true],
+                ['TS', 'Menunggu Publikasi', 0, 'approved', true],
+                ['SI', 'Aktif Rekonstruksi', 5, 'published', true],
+                ['TI', 'Aktif Terbaru', 1, 'published', true],
+                ['TE', 'Draft Lengkap', 0, 'draft', true],
+                ['MN', 'Draft Belum Lengkap', 0, 'draft', false],
+                ['AK', 'Menunggu Review', 0, 'submitted', true],
+            ];
+            foreach ($scenarios as [$code, $label, $years, $status, $complete]) {
+                [$admin, $head] = $actors[$code];
+                $curriculum = $this->curriculum($admin, $label, $today->subYearsNoOverflow($years), $complete);
+                if ($status === 'draft') {
+                    continue;
+                }
+                app(CurriculumSubmissionService::class)->submit($admin, $curriculum);
+                if ($status === 'revision') {
+                    app(CurriculumReviewService::class)->requestRevision($head, $curriculum, "Perbaiki pemetaan capaian pembelajaran pada Semester 3 dan 4.\nLengkapi uraian prasyarat serta konsistensi referensi dokumen.\nDATA SIMULASI: catatan ini bukan hasil penilaian resmi.");
+                } elseif (in_array($status, ['approved', 'published'], true)) {
+                    app(CurriculumReviewService::class)->approve($head, $curriculum, 'DATA SIMULASI - struktur dan dokumen telah ditinjau Kaprodi.');
+                    if ($status === 'published') {
+                        app(CurriculumPublicationService::class)->publish($publisher, $curriculum);
+                    }
+                }
+            }
+            app(MonevReminderService::class)->send();
+            AuditLog::create(['user_id' => $publisher->id, 'action' => 'demo.seeded', 'entity_type' => Faculty::class, 'entity_id' => $actors['TS'][0]->faculty_id,
+                'new_values' => ['dataset' => self::DATASET], 'created_at' => now()]);
+        });
+    }
+
+    private function email(string $role, string $code): string
+    {
+        return $role.($code === 'TS' ? '' : '.'.strtolower($code)).'@example.test';
+    }
+
+    private function user(string $name, string $email, UserRole $role, ?int $faculty = null, ?int $program = null): User
+    {
+        return User::create(['name' => 'Demo '.$name, 'email' => $email, 'password' => 'password', 'role' => $role,
+            'faculty_id' => $faculty, 'study_program_id' => $program, 'is_active' => true]);
+    }
+
+    private function curriculum(User $admin, string $label, CarbonImmutable $ratified, bool $complete): Curriculum
+    {
+        $temporary = tempnam(sys_get_temp_dir(), 'simkur-demo-');
+        if ($temporary === false) {
+            throw new RuntimeException('Tidak dapat membuat PDF demo sementara.');
+        }
+        try {
+            file_put_contents($temporary, $this->pdf());
+            $file = new UploadedFile($temporary, 'data-simulasi.pdf', 'application/pdf', null, true);
+            $curriculum = app(CurriculumService::class)->saveMetadata($admin, [
+                'name' => 'DATA SIMULASI - '.$admin->studyProgram->name.' - '.$label,
+                'year' => $ratified->year, 'effective_year' => $ratified->year,
+                'ratified_at' => $ratified->toDateString(), 'external_document_url' => 'https://example.test/simulasi/kurikulum.pdf',
+                'total_sks' => 144, 'total_semesters' => 8, 'description' => 'DATA SIMULASI - bukan kurikulum resmi UNG.', 'sk' => $file,
+            ]);
+            if (! $complete) {
+                return $curriculum;
+            }
+            app(DocumentService::class)->upload($admin, $curriculum, 'Dokumen Kurikulum - DATA SIMULASI', $file);
+            $names = [
+                ['Pendidikan Agama', 'Pancasila', 'Bahasa Indonesia', 'Matematika Dasar', 'Pengantar Keilmuan', 'Literasi Digital'],
+                ['Kewarganegaraan', 'Bahasa Inggris', 'Statistika', 'Logika dan Penalaran', 'Dasar Pemrograman', 'Komunikasi Akademik'],
+                ['Metode Numerik', 'Analisis Sistem', 'Manajemen Proyek', 'Metode Penelitian', 'Praktikum Dasar', 'Etika Profesi'],
+                ['Pemodelan Sistem', 'Riset Operasi', 'Teknologi Terapan', 'Analisis Data', 'Praktikum Lanjut', 'Ekonomi Rekayasa'],
+                ['Perancangan Sistem', 'Pengendalian Mutu', 'Sistem Informasi', 'Inovasi Teknologi', 'Kewirausahaan', 'Proyek Terapan'],
+                ['Optimasi Sistem', 'Evaluasi Kinerja', 'Manajemen Risiko', 'Penelitian Terapan', 'Pilihan Keahlian I', 'Pilihan Keahlian II'],
+                ['Seminar Proposal', 'Pengabdian Masyarakat', 'Profesionalisme', 'Proyek Kolaborasi', 'Pilihan Keahlian III', 'Pilihan Keahlian IV'],
+                ['Skripsi', 'Magang', 'Proyek Integrasi'],
+            ];
+            foreach ($names as $index => $courses) {
+                $semester = Semester::create(['curriculum_id' => $curriculum->id, 'semester_number' => $index + 1, 'name' => 'Semester '.($index + 1), 'total_sks' => 18]);
+                foreach ($courses as $number => $name) {
+                    $course = Course::firstOrCreate(['study_program_id' => $admin->study_program_id, 'code' => $admin->studyProgram->code.($index + 1).sprintf('%02d', $number + 1)],
+                        ['name' => $name, 'description' => 'DATA SIMULASI']);
+                    $attachment = new CurriculumCourse(['curriculum_id' => $curriculum->id, 'semester_id' => $semester->id, 'course_id' => $course->id,
+                        'sks' => $index === 7 ? 6 : 3, 'course_type' => str_starts_with($name, 'Pilihan') ? CourseType::ELECTIVE : CourseType::REQUIRED, 'is_active' => true]);
+                    $attachment->captureCourseIdentity();
+                    $attachment->save();
+                }
+            }
+
+            return $curriculum;
+        } finally {
+            unlink($temporary);
+        }
+    }
+
+    private function pdf(): string
+    {
+        $text = 'BT /F1 20 Tf 60 760 Td (DATA SIMULASI - SIMKUR UNG) Tj 0 -36 Td /F1 12 Tf (Dokumen dummy untuk demo lokal, bukan dokumen resmi.) Tj 0 -24 Td (Tidak mengandung tanda tangan atau pengesahan asli.) Tj ET';
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+            '<< /Length '.strlen($text).">>\nstream\n".$text."\nendstream",
         ];
-
-        foreach ($courseData as $data) {
-            $course = Course::query()->create([
-                'study_program_id' => $studyProgram->id,
-                'code' => $data['code'],
-                'name' => $data['name'],
-                'description' => null,
-            ]);
-
-            $attachment = new CurriculumCourse([
-                'curriculum_id' => $curriculum->id,
-                'semester_id' => $semesters[$data['semester']]->id,
-                'course_id' => $course->id,
-                'sks' => $data['sks'],
-                'course_type' => CourseType::REQUIRED,
-                'prerequisite_notes' => null,
-                'is_active' => true,
-            ]);
-            $attachment->captureCourseIdentity();
-            $attachment->save();
+        $pdf = "%PDF-1.4\n";
+        $offsets = [0];
+        foreach ($objects as $index => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($index + 1)." 0 obj\n".$object."\nendobj\n";
         }
+        $xref = strlen($pdf);
+        $pdf .= "xref\n0 6\n0000000000 65535 f \n";
+        foreach (array_slice($offsets, 1) as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        return $pdf."trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF\n";
     }
 }

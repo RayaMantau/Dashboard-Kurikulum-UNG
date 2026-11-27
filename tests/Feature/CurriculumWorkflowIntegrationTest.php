@@ -184,7 +184,7 @@ class CurriculumWorkflowIntegrationTest extends TestCase
          * Kurikulum dipublikasikan.
          */
         app(CurriculumPublicationService::class)
-            ->publish($kaprodi, $newCurriculum);
+            ->publish(User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]), $newCurriculum);
 
         $newCurriculum->refresh();
         $assertSnapshots();

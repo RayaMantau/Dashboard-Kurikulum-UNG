@@ -1,5 +1,17 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 12A - Kontrak aktif
+
+Publikasi approved hanya untuk active university_admin, scope global. Kaprodi
+hanya review/approve/request revision di Prodi sendiri. Admin Prodi tetap editor
+scope sendiri pada draft/revision. Admin Fakultas tetap monitoring. Tidak ada
+role baru atau perubahan izin edit. University Admin dapat mengunduh SK melalui
+route privat publikasi dengan nested ownership; SK tidak pernah publik.
+
+Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
+
+
+
 ## 1. Permission Matrix
 
 Phase 11: monitoring publik hanya GET/HEAD, tanpa login, dengan current published

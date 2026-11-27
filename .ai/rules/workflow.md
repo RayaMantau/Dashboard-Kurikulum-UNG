@@ -77,15 +77,18 @@ Publishing must:
 These operations should be handled transactionally.
 
 Phase 7H publication uses CurriculumPublicationService::publish(User, Curriculum).
-Lock/reload actor, then lock its StudyProgram as the common publication mutex,
+Lock/reload active University Admin actor, then lock the target StudyProgram as the common publication mutex,
 then lock target and current published Curricula in deterministic ID order.
 Recheck fresh target ownership and approved status before mutation. Parent locking
-also covers an empty published set and different Kaprodi actors in the same Prodi.
+also covers an empty published set and different University Admin actors in the same Prodi.
 Archive all previous published rows in that Prodi, preserving historical published_at;
 publish target with published_at and clear its archived_at. Keep audit/notifications
 in the same transaction. Do not modify children, snapshots, documents or review history.
 GET confirmation is only a preview; never trust client previous-publication IDs.
-Production routes remain kaprodi.submissions.*; public portal is not part of Phase 7H.
+Phase 12A replaces Kaprodi publication routes with university-admin.publications.*.
+Approval and publication must recheck CurriculumSubmissionService::readiness().
+Approval notifies active University Admins; publication notifies active same-Prodi
+Admin Prodi and Kaprodi. Historical actors and snapshots must not be rewritten.
 
 ## Archived Curriculum
 

@@ -71,8 +71,7 @@ class CurriculumPolicy
     public function publish(User $user, Curriculum $curriculum): bool
     {
         return $user->is_active
-            && $user->role === UserRole::HEAD_OF_STUDY_PROGRAM
-            && $curriculum->study_program_id === $user->study_program_id
+            && $user->role === UserRole::UNIVERSITY_ADMIN
             && $curriculum->status === CurriculumStatus::APPROVED;
     }
 

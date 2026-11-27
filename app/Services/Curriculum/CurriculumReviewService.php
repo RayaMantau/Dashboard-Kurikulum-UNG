@@ -24,6 +24,7 @@ class CurriculumReviewService
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $this->authorizeReview($reviewer, $curriculum);
             $this->validateReviewable($curriculum);
+            app(CurriculumSubmissionService::class)->validateCompleteness($curriculum);
             $oldValues = $curriculum->getAttributes();
 
             CurriculumReview::create([
@@ -46,11 +47,11 @@ class CurriculumReviewService
                 $oldValues
             );
 
-            $this->notifyStudyProgramAdmins(
+            $this->notifyRecipients(
                 $curriculum,
                 'curriculum_approved',
-                'Kurikulum Disetujui',
-                "Kurikulum {$curriculum->name} telah disetujui oleh Kaprodi."
+                'Pengajuan Publikasi Kurikulum',
+                "Kurikulum Program Studi {$curriculum->studyProgram->name} telah disetujui Kaprodi dan menunggu publikasi."
             );
 
             return $curriculum->fresh();
@@ -92,7 +93,7 @@ class CurriculumReviewService
                 $oldValues
             );
 
-            $this->notifyStudyProgramAdmins(
+            $this->notifyRecipients(
                 $curriculum,
                 'curriculum_revision_requested',
                 'Revisi Kurikulum Diperlukan',
@@ -154,15 +155,15 @@ class CurriculumReviewService
         ]);
     }
 
-    private function notifyStudyProgramAdmins(
+    private function notifyRecipients(
         Curriculum $curriculum,
         string $type,
         string $title,
         string $message
     ): void {
         $admins = User::query()
-            ->where('role', UserRole::STUDY_PROGRAM_ADMIN)
-            ->where('study_program_id', $curriculum->study_program_id)
+            ->where('role', $type === 'curriculum_approved' ? UserRole::UNIVERSITY_ADMIN : UserRole::STUDY_PROGRAM_ADMIN)
+            ->when($type !== 'curriculum_approved', fn ($query) => $query->where('study_program_id', $curriculum->study_program_id))
             ->where('is_active', true)
             ->get();
 

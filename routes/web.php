@@ -11,7 +11,6 @@ use App\Http\Controllers\CurriculumHistoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InternalCurriculumMonitoringController;
-use App\Http\Controllers\Kaprodi\CurriculumPublicationController;
 use App\Http\Controllers\Kaprodi\CurriculumReviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicCurriculumController;
@@ -19,6 +18,7 @@ use App\Http\Controllers\PublicCurriculumMonitoringController;
 use App\Http\Controllers\PublicFacultyController;
 use App\Http\Controllers\PublicSearchController;
 use App\Http\Controllers\PublicStudyProgramController;
+use App\Http\Controllers\UniversityAdmin\CurriculumPublicationController;
 use App\Http\Controllers\UniversityAdmin\FacultyController;
 use App\Http\Controllers\UniversityAdmin\StudyProgramController;
 use App\Http\Controllers\UniversityAdmin\UserController;
@@ -59,6 +59,10 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
     Route::get('/internal/kurikulum/{curriculum}/riwayat', CurriculumHistoryController::class)->can('view', 'curriculum')->name('internal.curricula.history');
     Route::prefix('university-admin')->name('university-admin.')->middleware('can:access-role,"university_admin"')->group(function (): void {
         Route::get('/monitoring-kurikulum', InternalCurriculumMonitoringController::class)->name('monitoring.index');
+        Route::get('/publikasi-kurikulum', [CurriculumPublicationController::class, 'index'])->name('publications.index');
+        Route::get('/publikasi-kurikulum/{curriculum}', [CurriculumPublicationController::class, 'show'])->can('view', 'curriculum')->name('publications.show');
+        Route::post('/publikasi-kurikulum/{curriculum}/publish', [CurriculumPublicationController::class, 'store'])->can('publish', 'curriculum')->name('publications.store');
+        Route::get('/publikasi-kurikulum/{curriculum}/dokumen/{document}/download', [CurriculumPublicationController::class, 'download'])->can('view', 'curriculum')->name('publications.documents.download');
         Route::get('/pengguna', [UserController::class, 'index'])->can('viewAny', User::class)->name('users.index');
         Route::get('/pengguna/tambah', [UserController::class, 'create'])->can('create', User::class)->name('users.create');
         Route::post('/pengguna', [UserController::class, 'store'])->can('create', User::class)->name('users.store');
@@ -136,9 +140,6 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
     Route::prefix('kaprodi')->name('kaprodi.')->middleware('can:access-role,"head_of_study_program"')->group(function (): void {
         Route::view('/', 'admin.authorization-placeholder', ['title' => 'Review Kaprodi'])->name('dashboard');
         Route::get('/pengajuan', [CurriculumReviewController::class, 'index'])->name('submissions.index');
-        Route::get('/pengajuan/disetujui', [CurriculumPublicationController::class, 'index'])->name('submissions.approved');
-        Route::get('/pengajuan/{curriculum}/publish', [CurriculumPublicationController::class, 'confirm'])->can('publish', 'curriculum')->name('submissions.publish.confirm');
-        Route::post('/pengajuan/{curriculum}/publish', [CurriculumPublicationController::class, 'store'])->can('publish', 'curriculum')->name('submissions.publish.store');
         Route::get('/pengajuan/{curriculum}', [CurriculumReviewController::class, 'show'])->can('review', 'curriculum')->name('submissions.show');
         Route::post('/pengajuan/{curriculum}/approve', [CurriculumReviewController::class, 'approve'])->can('review', 'curriculum')->name('submissions.approve');
         Route::post('/pengajuan/{curriculum}/revision', [CurriculumReviewController::class, 'revision'])->can('review', 'curriculum')->name('submissions.revision');

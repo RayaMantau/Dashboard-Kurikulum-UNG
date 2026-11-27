@@ -52,7 +52,8 @@ class CurriculumWorkflowSideEffectsTest extends TestCase
     {
         [$studyProgram, $admin, $kaprodi] = $this->createActors();
 
-        $curriculum = Curriculum::factory()->create([
+        $publisher = User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]);
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'created_by' => $admin->id,
             'status' => CurriculumStatus::SUBMITTED,
@@ -79,7 +80,7 @@ class CurriculumWorkflowSideEffectsTest extends TestCase
         ]);
 
         $this->assertDatabaseHas('notifications', [
-            'user_id' => $admin->id,
+            'user_id' => $publisher->id,
             'type' => 'curriculum_approved',
         ]);
     }
@@ -88,7 +89,7 @@ class CurriculumWorkflowSideEffectsTest extends TestCase
     {
         [$studyProgram, $admin, $kaprodi] = $this->createActors();
 
-        $curriculum = Curriculum::factory()->create([
+        $curriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'created_by' => $admin->id,
             'status' => CurriculumStatus::SUBMITTED,
@@ -134,25 +135,26 @@ class CurriculumWorkflowSideEffectsTest extends TestCase
             'published_at' => now()->subYear(),
         ]);
 
-        $newCurriculum = Curriculum::factory()->create([
+        $newCurriculum = Curriculum::factory()->readyForReview()->create([
             'study_program_id' => $studyProgram->id,
             'created_by' => $admin->id,
             'status' => CurriculumStatus::APPROVED,
             'approved_at' => now(),
         ]);
 
+        $publisher = User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]);
         app(CurriculumPublicationService::class)
-            ->publish($kaprodi, $newCurriculum);
+            ->publish($publisher, $newCurriculum);
 
         $this->assertDatabaseHas('audit_logs', [
-            'user_id' => $kaprodi->id,
+            'user_id' => $publisher->id,
             'action' => 'curriculum.archived',
             'entity_type' => Curriculum::class,
             'entity_id' => $oldCurriculum->id,
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
-            'user_id' => $kaprodi->id,
+            'user_id' => $publisher->id,
             'action' => 'curriculum.published',
             'entity_type' => Curriculum::class,
             'entity_id' => $newCurriculum->id,

@@ -1,5 +1,34 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+Faculty completeness monitoring tersedia pada route existing dan detail Prodi
+read-only. Shared readiness, representatif deterministik, semua versi pengembangan,
+summary distinct Prodi, pagination, scope dan document security dipertahankan.
+Tidak ada schema/dependency/workflow mutation baru. Phase 12C belum dimulai.
+Database safety guard Phase 12A tetap wajib sebelum tests; QA browser memakai
+salinan SQLite privat, development tidak diseed/mutasi.
+
+Validasi 28 November 2026: Phase 12B 25 tests / 268 assertions PASS; regresi
+terarah 199 tests / 2.549 assertions PASS sebelum perbaikan encoding/check scope
+terakhir; full suite final 764 tests / 8.294 assertions PASS (baseline 739/8.024).
+Pint, git diff --check dan npm build Node 24.22.3 PASS. Warning fontaine optional
+existing tidak memerlukan dependency baru. Headless Chrome memeriksa
+1440/1024/768/390/360, ringkasan, tabel scroll internal, filter, empty state,
+metadata/checklist dan catatan panjang pada salinan SQLite privat. Tidak ada
+overflow halaman. Scope silang menghasilkan 403.
+
+Guard isolation tetap aktif; 6 guard tests / 27 assertions PASS sebelum testing.
+Fingerprint semua tabel dan hash 35 file privat tidak berubah setelah tests/QA.
+SHA-256 database development sebelum/sesudah:
+8f58e679e804b345ec875ad99a6d8dcc27fb9210de6020baf0ba703aa7cf5644.
+Tidak ada reseed/migration pada development. Query growth diuji pada 1 vs 15 Prodi
+serta lebih dari 200 versi. Ini bukan load test database production.
+Testing-best-practices tidak tersedia; memakai conventions PHPUnit existing
+sesuai izin pengguna. Tidak ada commit/push/merge atau implementasi Phase 12C.
+
+
+
 ## Phase 12A - Kontrak aktif
 
 Phase 12A memindahkan publikasi dari Kaprodi ke Admin Universitas, menambah
@@ -8,7 +37,7 @@ Reuse status/schema, readiness, transaction, mutex StudyProgram dan DocumentServ
 Approved lama masuk antrean, subject to readiness; published/archived dan aktor
 historis tidak direwrite. Tidak ada migration atau publikasi otomatis. Data legacy
 incomplete memerlukan tindak lanjut terpisah; tidak ada unlock baru dalam fase ini.
-Phase 12B/12C (monitoring completeness dan manual reminder) belum diimplementasikan.
+Phase 12B monitoring completeness tersedia; Phase 12C manual reminder belum diimplementasikan.
 
 Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
 

@@ -1,5 +1,18 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+Monitoring Fakultas memakai delapan stat-card existing, filter berlabel,
+button Lihat Detail, tabel scroll internal focusable, dan pagination existing.
+Kolom: No., Prodi, Kurikulum Aktif, Pengembangan, Kelengkapan Versi Utama,
+Status Pengajuan, Aksi. Tidak ada Reset atau tombol Kirim Notifikasi.
+Tabel menyebut jumlah semua versi pengembangan, jumlah belum lengkap dan belum
+mengajukan agar versi lama yang bermasalah tidak tersembunyi oleh representatif.
+Detail checklist menggunakan tanda centang/indikator dan teks serta error spesifik;
+catatan revisi memakai region scroll keyboard existing. Monev melekat pada current
+published saja. Ringkasan dan filter dapat tumpang tindih; angka bukan jumlah versi.
+
+
 ## Phase 12A - Kontrak aktif
 
 Badge submitted: Menunggu Review Kaprodi; approved: Menunggu Publikasi.

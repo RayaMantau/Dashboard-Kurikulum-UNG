@@ -1,5 +1,13 @@
 # Authorization Rules
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+Faculty completeness monitoring requires active faculty_admin and active assigned
+Faculty, and includes only its active StudyPrograms. Use existing view Policies
+for detail. Never expose private document downloads just because readiness checks
+existence. Public and University monitoring keep their own visibility contracts.
+
+
 ## Source of Truth
 
 Authorization requirements are documented in:

@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\CurriculumHistoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FacultyAdmin\CurriculumMonitoringController as FacultyMonitoringController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InternalCurriculumMonitoringController;
 use App\Http\Controllers\Kaprodi\CurriculumReviewController;
@@ -84,7 +85,8 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
     });
 
     Route::prefix('faculty-admin')->name('faculty-admin.')->middleware('can:access-role,"faculty_admin"')->group(function (): void {
-        Route::get('/monitoring-kurikulum', InternalCurriculumMonitoringController::class)->name('monitoring.index');
+        Route::get('/monitoring-kurikulum', [FacultyMonitoringController::class, 'index'])->name('monitoring.index');
+        Route::get('/monitoring-kurikulum/{studyProgram}', [FacultyMonitoringController::class, 'show'])->can('view', 'studyProgram')->name('monitoring.show');
         Route::get('/program-studi/{studyProgram}', function (StudyProgram $studyProgram): View {
             return view('admin.authorization-placeholder', ['title' => 'Monitoring Program Studi', 'resourceName' => $studyProgram->name]);
         })->can('view', 'studyProgram')->name('study-programs.show');

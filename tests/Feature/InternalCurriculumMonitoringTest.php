@@ -37,7 +37,7 @@ class InternalCurriculumMonitoringTest extends TestCase
         $this->actingAs($user)->get(route('university-admin.monitoring.index'))->assertForbidden();
     }
 
-    public function test_faculty_scope_ignores_forged_filters_and_hides_private_versions(): void
+    public function test_faculty_scope_ignores_forged_filters_and_includes_developing_versions(): void
     {
         $own = StudyProgram::factory()->create(['is_active' => true, 'faculty_id' => Faculty::factory()->create(['is_active' => true])->id]);
         $other = StudyProgram::factory()->create(['is_active' => true]);
@@ -46,8 +46,9 @@ class InternalCurriculumMonitoringTest extends TestCase
         foreach ([CurriculumStatus::DRAFT, CurriculumStatus::SUBMITTED, CurriculumStatus::APPROVED, CurriculumStatus::REVISION, CurriculumStatus::ARCHIVED] as $status) {
             Curriculum::factory()->create(['study_program_id' => $own->id, 'status' => $status, 'name' => 'Hidden '.$status->value]);
         }
-        $response = $this->actingAs($user)->get(route('faculty-admin.monitoring.index', ['faculty_id' => $other->faculty_id, 'study_program_id' => $other->id]))->assertOk()->assertSee($own->name)->assertSee($published->name)->assertDontSee($other->name)->assertDontSee('Hidden ');
+        $response = $this->actingAs($user)->get(route('faculty-admin.monitoring.index', ['faculty_id' => $other->faculty_id, 'study_program_id' => $other->id]))->assertOk()->assertSee($own->name)->assertSee($published->name)->assertDontSee($other->name)->assertSee('4 versi pengembangan');
         $this->assertSame([$own->id], $response->viewData('programs')->pluck('id')->all());
+        $this->get(route('home'))->assertOk()->assertDontSee('Hidden ');
         $this->get(route('faculty-admin.monitoring.index', ['search' => $other->name]))->assertViewHas('programs', fn ($programs) => $programs->isEmpty());
         $user->update(['faculty_id' => null]);
         $this->get(route('faculty-admin.monitoring.index'))->assertForbidden();

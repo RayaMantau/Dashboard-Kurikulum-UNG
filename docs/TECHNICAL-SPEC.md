@@ -1,5 +1,43 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+FacultyCompletenessService terpisah dari CurriculumMonitoringService publik.
+User role/activity dan Faculty aktif diperiksa service; detail juga memakai Policy.
+Index memindai metadata Curriculum hanya dalam scope Prodi aktif Faculty terkait,
+chunkById 200 dengan exists subqueries SK/dokumen/course dan eager nomor semester.
+Tidak memuat isi dokumen, file_path, master Course, atau seluruh graph versi.
+State yang dipertahankan hanya current, representatif pengembangan, arsip terbaru,
+serta flag/count per Prodi. SQL pagination Prodi 15/page: name ASC, id ASC.
+Search nama/code dikelompokkan OR dalam scope. Filter derived menggunakan ID Prodi
+hasil evaluasi batch, bukan implementasi SQL kedua dari aturan kelengkapan.
+Kompleksitas evaluasi linear terhadap versi dalam satu Faculty; query bertambah per
+batch 200, bukan per versi/baris. Tidak ada cache/index/migration baru.
+
+CurriculumSubmissionService::readiness tetap sumber tunggal. withReadiness memuat
+input assessment batch; mutation submit/approve/publish tetap memakai fresh locked
+model. Readiness hanya isi, tidak role/status. Empat kelompok wajib: metadata
+(nama/tahun nonzero/SKS positif/jumlah semester positif/tanggal/URL aman/SK),
+nomor semester tepat 1..total_semesters, minimal satu attachment, minimal satu
+Document curriculum. Tidak memeriksa file fisik; tidak menambah kesamaan jumlah
+SKS, effective_year, description, 8 semester atau 144 SKS. Semua empat kelompok
+berlaku. Persentase = round(passed/4*100), 0 untuk tanpa Curriculum. Angka ini
+indikator kelompok, bukan bobot akademik; siap hanya jika seluruh kelompok lulus.
+
+Pengembangan = draft/revision/submitted/approved. Representatif = year DESC lalu
+id DESC tanpa menganggap tahun unique atau memerlukan tahun > current published.
+Current published = published_at DESC lalu id DESC, mengikuti monitoring existing.
+Ringkasan/filter menilai semua pengembangan + current; jika keduanya tidak ada,
+arsip terbaru year/id dinilai. Arsip historis lain hanya pada detail semua versi.
+Belum Ada hanya jika tidak ada record versi sama sekali. Belum Mengajukan jika
+ada draft/revision siap; revision ditulis Belum Mengajukan Ulang. Filter status
+dan kelengkapan masing-masing any-match pada himpunan versi relevan, sehingga
+kedua filter dapat dipenuhi oleh versi berbeda dalam Prodi yang sama.
+Delapan count adalah distinct Prodi aktif seluruh scope tanpa filter/pagination;
+kategori tumpang tindih. Flag/count derived dapat dipakai Phase 12C; tidak ada
+pengiriman, cooldown, recipient lookup atau audit manual reminder pada Phase 12B.
+
+
 ## Phase 12A - Kontrak aktif
 
 Tests\TestCase memverifikasi environment testing dan koneksi SQLite :memory:

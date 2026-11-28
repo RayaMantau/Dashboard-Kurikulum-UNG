@@ -1,5 +1,17 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+faculty-admin.monitoring.* hanya active faculty_admin dengan Faculty tersimpan
+yang masih aktif. Scope berasal dari User; faculty_id/study_program_id request
+bukan scope authority. Hanya Prodi aktif milik Faculty tersebut, cross-scope dan
+unit nonaktif ditolak 403. Detail tetap memakai StudyProgramPolicy::view dan
+CurriculumPolicy::view. Role lain tidak mengakses area ini, termasuk University
+Admin yang tetap memakai monitoring global sendiri. Tidak ada perluasan izin
+unduh SK/dokumen privat; checklist hanya memeriksa record dokumen. Portal publik
+terus menyembunyikan draft/submitted/revision/approved.
+
+
 ## Phase 12A - Kontrak aktif
 
 Publikasi approved hanya untuk active university_admin, scope global. Kaprodi

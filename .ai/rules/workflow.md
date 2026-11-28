@@ -1,5 +1,16 @@
 # Curriculum Workflow Rules
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+Faculty monitoring reuses CurriculumSubmissionService::readiness (four required
+groups; all applicable), separate from authorization/status transitions. Batch
+withReadiness is for read-only evaluation; mutations re-read locked records.
+Percentage is rounded passed groups / 4 * 100, not an academic score. Never add
+SKS sum equality or fixed degree/semester requirements through monitoring.
+All pending versions plus current published contribute to Prodi flags; archives
+are fallback only when neither exists. Manual reminders remain Phase 12C.
+
+
 ## Lifecycle
 
 A curriculum follows:

@@ -1,5 +1,15 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+Admin Fakultas -> Monitoring Kurikulum -> cari nama/kode Prodi, filter status
+pengajuan/kelengkapan -> Lihat Detail. Detail menampilkan seluruh versi (15/page),
+metadata, checklist kekurangan, catatan revisi terbaru escaped, waktu workflow,
+serta Monev current published. Tidak ada kontrol pengajuan, editing, approval,
+publikasi atau Kirim Notifikasi. Dashboard menyediakan shortcut kelengkapan.
+Prodi tanpa kurikulum tetap dapat dibuka dengan indikator 0%.
+
+
 ## Phase 12A - Kontrak aktif
 
 Admin Prodi: lengkapi -> ajukan -> baca Catatan Kaprodi di bawah badge Perlu

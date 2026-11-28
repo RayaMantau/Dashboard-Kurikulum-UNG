@@ -1,5 +1,13 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+Admin Fakultas memantau seluruh Prodi aktif di fakultas aktif yang ditugaskan,
+termasuk tanpa kurikulum. Monitoring bersifat read-only dan terpisah dari query
+publik/Universitas. Versi published aktif dan versi pengembangan ditampilkan
+bersamaan. Tidak ada status workflow, permission mutation, atau reminder manual baru.
+
+
 ## Phase 12A - Kontrak aktif
 
 Admin Prodi mengajukan draft/revision; Kaprodi Prodi terkait meminta revisi

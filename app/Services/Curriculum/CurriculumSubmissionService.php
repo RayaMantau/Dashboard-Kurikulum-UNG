@@ -10,6 +10,7 @@ use App\Models\Document;
 use App\Models\Notification;
 use App\Models\User;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 class CurriculumSubmissionService
@@ -83,7 +84,7 @@ class CurriculumSubmissionService
     /**
      * Completeness only; callers must authorize the actor before presenting this result.
      *
-     * @return array{is_ready: bool, checks: array<string, array{label: string, passed: bool, message: string, errors: list<string>}>, errors: list<string>}
+     * @return array{is_ready: bool, checks: array<string, array{label: string, passed: bool, message: string, errors: list<string>}>, errors: list<string>, percentage: int}
      */
     public function readiness(Curriculum $curriculum): array
     {
@@ -107,11 +108,13 @@ class CurriculumSubmissionService
         if ($curriculum->safeExternalDocumentUrl() === null) {
             $metadataErrors[] = 'Link file kurikulum HTTP/HTTPS wajib diisi.';
         }
-        if (! $curriculum->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists()) {
+        if (! ($curriculum->readiness_sk ?? $curriculum->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists())) {
             $metadataErrors[] = 'SK pengesahan kurikulum wajib diunggah.';
         }
 
-        $numbers = $curriculum->semesters()->orderBy('semester_number')->pluck('semester_number')->all();
+        $numbers = $curriculum->relationLoaded('semesters')
+            ? $curriculum->semesters->sortBy('semester_number')->pluck('semester_number')->values()->all()
+            : $curriculum->semesters()->orderBy('semester_number')->pluck('semester_number')->all();
         $expected = $curriculum->total_semesters > 0 ? range(1, $curriculum->total_semesters) : [];
         $semesterErrors = [];
         if ($numbers === []) {
@@ -121,8 +124,8 @@ class CurriculumSubmissionService
             $semesterErrors[] = 'Struktur semester harus lengkap dari Semester 1 sampai '.$curriculum->total_semesters.'.';
         }
         $missing = array_values(array_diff($expected, $numbers));
-        $hasCourses = $curriculum->curriculumCourses()->exists();
-        $hasDocuments = $curriculum->documents()->where('document_type', Document::CURRICULUM)->exists();
+        $hasCourses = $curriculum->readiness_courses ?? $curriculum->curriculumCourses()->exists();
+        $hasDocuments = $curriculum->readiness_document ?? $curriculum->documents()->where('document_type', Document::CURRICULUM)->exists();
         $checks = [
             'metadata' => [
                 'label' => 'Metadata kurikulum',
@@ -153,7 +156,21 @@ class CurriculumSubmissionService
         ];
         $errors = array_merge(...array_column($checks, 'errors'));
 
-        return ['is_ready' => $errors === [], 'checks' => $checks, 'errors' => $errors];
+        return ['is_ready' => $errors === [], 'checks' => $checks, 'errors' => $errors,
+            'percentage' => (int) round(count(array_filter($checks, fn (array $check): bool => $check['passed'])) / count($checks) * 100)];
+    }
+
+    /** Load read-only assessment inputs in batches; mutation callers use fresh locked models.
+     * @param  Builder<Curriculum>  $query
+     * @return Builder<Curriculum>
+     */
+    public function withReadiness(Builder $query): Builder
+    {
+        return $query->with(['semesters:id,curriculum_id,semester_number'])->withExists([
+            'documents as readiness_sk' => fn (Builder $documents) => $documents->where('document_type', Document::RATIFICATION_DECREE),
+            'documents as readiness_document' => fn (Builder $documents) => $documents->where('document_type', Document::CURRICULUM),
+            'curriculumCourses as readiness_courses',
+        ]);
     }
 
     public function validateCompleteness(Curriculum $curriculum): void

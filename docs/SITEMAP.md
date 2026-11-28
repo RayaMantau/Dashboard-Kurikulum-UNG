@@ -1,5 +1,16 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Phase 12B - Faculty Curriculum Completeness Monitoring
+
+Route existing GET /faculty-admin/monitoring-kurikulum
+(faculty-admin.monitoring.index) kini merupakan monitoring kelengkapan.
+GET /faculty-admin/monitoring-kurikulum/{studyProgram}
+(faculty-admin.monitoring.show) adalah detail read-only, semua versi 15/page.
+Sidebar tetap satu menu Monitoring Kurikulum, active pada index/detail.
+Tidak ada route POST/manual reminder. Route monitoring Universitas dan publik
+serta endpoint history/download existing dipertahankan.
+
+
 ## Phase 12A - Kontrak aktif
 
 - GET `/university-admin/publikasi-kurikulum`: `university-admin.publications.index`.

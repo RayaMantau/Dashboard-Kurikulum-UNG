@@ -1,5 +1,15 @@
 # Authorization Rules
 
+## Phase 12C - Pengingat manual
+
+FacultyReminderService only: active faculty_admin + active stored Faculty + active
+own Prodi, exact target. Recipients active study_program_admin with both matching
+Prodi and Faculty. Never trust recipient/sender scope input. No content/workflow
+permissions added. Recheck actor/unit/recipient/target inside locked transaction.
+History limited current Faculty and dispatch snapshot faculty_id. Notification
+owner sees historical text but changed scope/role/deleted target removes action.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 Faculty completeness monitoring requires active faculty_admin and active assigned

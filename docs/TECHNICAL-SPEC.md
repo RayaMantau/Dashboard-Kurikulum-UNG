@@ -1,5 +1,42 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 12C - Manual Faculty reminders
+
+FacultyReminderService adalah writer pengingat manual. reason() menggunakan
+readiness shared, Revision mengutamakan resubmission walau belum lengkap; missing
+hanya jika tidak ada versi sama sekali. Form Request trim via middleware existing,
+required string title150/message1000, applicable type/target, accepted confirmation.
+Penerima bukan input mutable. Snapshot UUID yang sama dipakai seluruh notifikasi.
+
+DB transaction (maksimal 3 percobaan deadlock): reload/lock actor, active Faculty,
+StudyProgram mutex, recipient users urut ID, exact Curriculum. Periksa ulang scope,
+activity, readiness/reason, recipient dan cooldown sebelum insert. Tidak ada I/O
+eksternal. Semua notification + satu AuditLog rollback jika salah satu gagal.
+Cooldown rolling24h dihitung dari audit.created_at, identity entity_id(Prodi) +
+new_values.curriculum_id nullable + reminder_type; tepat24h diizinkan. Mutex unit
+menserialisasi pengirim berbeda. Tidak bergantung read_at/title/message.
+
+AuditLog action curriculum.manual_reminder_sent/entity_type StudyProgram menjadi
+ledger satu dispatch, tanpa tabel/migration baru. new_values menyimpan source,
+dispatch_id UUID, sender_id/name/unit, faculty/prodi/curriculum ID, label historis,
+jenis, sent_at, title/message dan recipient_count. History tidak diedit/dihapus
+melalui aplikasi. FK user nullable tidak menghapus snapshot atribusi. Penulisan
+manual lain wajib melalui service ini; penghapusan audit oleh maintenance akan
+menghapus evidence/cooldown dan tidak didukung untuk event ini.
+
+Index menghitung target layak selama batch readiness existing; recipient availability
+menggunakan grouped count dan latest audit grouped MAX(id) untuk Prodi pada page.
+Detail mengambil latest per identity dalam satu query serta history paginated,
+bukan query per versi/penerima. Tidak memuat semua notifications. Tidak ada cache.
+Resolver menggunakan named routes + Policy, checks current recipient role/scope;
+URL payload tidak dipercaya. Monev/workflow writers dan cadence tidak berubah.
+
+SQLite tests membuktikan kontrak, rollback, stale state dan boundary waktu, bukan
+jaminan concurrency database produksi. Validasi simultan transaksi pada engine
+produksi tetap perlu sebelum rollout; row lock bergantung engine (SQLite tidak
+memiliki SELECT FOR UPDATE). Tidak ada klaim atomicity di luar database.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 FacultyCompletenessService terpisah dari CurriculumMonitoringService publik.

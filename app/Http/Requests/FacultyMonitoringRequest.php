@@ -23,6 +23,7 @@ class FacultyMonitoringRequest extends FormRequest
             'status' => ['nullable', Rule::in([...array_column(CurriculumStatus::cases(), 'value'), 'none', 'unsubmitted'])],
             'completeness' => ['nullable', Rule::in(['none', 'incomplete', 'complete'])],
             'page' => ['nullable', 'integer', 'min:1'],
+            'reminders_page' => ['nullable', 'integer', 'min:1'],
         ];
     }
 

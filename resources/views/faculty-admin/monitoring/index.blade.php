@@ -94,7 +94,15 @@
 
                     @else Belum Ada Kurikulum @endif</td>
 
-                <td><a class="primary-button action-button secondary-button" href="{{ route('faculty-admin.monitoring.show', $program) }}">Lihat Detail</a></td>
+                <td><a class="primary-button action-button secondary-button" href="{{ route('faculty-admin.monitoring.show', $program) }}">Lihat Detail</a>
+                    @if($row['reminder_count'] > 0)
+                        @if(($recipientCounts[$program->id] ?? 0) > 0)
+                            <p><a class="primary-button action-button" href="{{ route('faculty-admin.monitoring.show', $program) }}#reminders">Kirim Notifikasi</a></p>
+                            <p>{{ $row['reminder_count'] }} target tersedia. Pilih versi dan periksa jeda pengiriman pada detail.</p>
+                        @else<p>Tidak ada Admin Prodi aktif dengan penugasan yang sesuai.</p>@endif
+                    @endif
+                    @isset($latestReminders[$program->id])<p>Pengingat terakhir: {{ $latestReminders[$program->id]->created_at->format('d/m/Y H:i') }} WITA</p>@endisset
+                </td>
 
             </tr>
 

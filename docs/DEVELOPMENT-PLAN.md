@@ -1,11 +1,36 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 12C - Faculty Manual Curriculum Reminder Notifications
+
+Implementasi pengingat internal manual pada branch phase12c-faculty-reminder-notifications:
+form/POST, penerima berscope, shared readiness, cooldown24h, audit dispatch history,
+Notification Center serta safe target resolver. Tidak ada migration/dependency,
+email/WhatsApp/SMS, perubahan workflow/public monitoring/Monev otomatis.
+Database testing tetap SQLite :memory: fail-fast sebelum provider/migration.
+Browser QA wajib memakai salinan SQLite terpisah; database development/tabel dan
+private PDF dibandingkan hash sebelum/sesudah. testing-best-practices tidak tersedia;
+konvensi PHPUnit existing digunakan sesuai izin pengguna.
+
+
+Validasi 28 November 2026: targeted Phase 12C 36 tests / 236 assertions PASS;
+regresi terkait 170 tests / 1.488 assertions PASS (sebelum tiga tambahan test
+boundary/form); full suite final 800 tests / 8.530 assertions PASS. Pint dan
+`git diff --check` PASS. Test PublicFaculty diperbaiki agar expected title escaped
+benar dan memakai fixture berapostrof deterministik, bukan mengubah output aman.
+Browser Chrome headless: 1440/1024/768/390/360, form/validation/send/cooldown/history,
+Notification Center dan named target, cross-Faculty403, duplicate POST422. Semua
+mutasi browser pada salinan SQLite QA. Development DB SHA-256 tetap
+`8f58e679e804b345ec875ad99a6d8dcc27fb9210de6020baf0ba703aa7cf5644`;
+seluruh fingerprint tabel dan 35 file privat sama. Tidak ada aset frontend berubah,
+sehingga build tidak diperlukan. Concurrency engine produksi belum diuji; tests
+SQLite tidak membuktikan perilaku row locks produksi. Tidak commit/push/merge/deploy.
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 Faculty completeness monitoring tersedia pada route existing dan detail Prodi
 read-only. Shared readiness, representatif deterministik, semua versi pengembangan,
 summary distinct Prodi, pagination, scope dan document security dipertahankan.
-Tidak ada schema/dependency/workflow mutation baru. Phase 12C belum dimulai.
+Tidak ada schema/dependency/workflow mutation baru. Phase 12C dilanjutkan pada kontrak di atas.
 Database safety guard Phase 12A tetap wajib sebelum tests; QA browser memakai
 salinan SQLite privat, development tidak diseed/mutasi.
 
@@ -37,7 +62,7 @@ Reuse status/schema, readiness, transaction, mutex StudyProgram dan DocumentServ
 Approved lama masuk antrean, subject to readiness; published/archived dan aktor
 historis tidak direwrite. Tidak ada migration atau publikasi otomatis. Data legacy
 incomplete memerlukan tindak lanjut terpisah; tidak ada unlock baru dalam fase ini.
-Phase 12B monitoring completeness tersedia; Phase 12C manual reminder belum diimplementasikan.
+Phase 12B monitoring completeness tersedia; Phase 12C manual reminder mengikuti kontrak di atas.
 
 Ketentuan ini menggantikan publikasi oleh Kaprodi pada uraian historis Phase 7H.
 

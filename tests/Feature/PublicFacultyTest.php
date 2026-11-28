@@ -52,7 +52,7 @@ class PublicFacultyTest extends TestCase
 
     public function test_detail_contains_only_active_programs_of_selected_faculty_in_name_order(): void
     {
-        $faculty = Faculty::factory()->create(['description' => 'Profil fakultas']);
+        $faculty = Faculty::factory()->create(['name' => "Fakultas D'Amore", 'description' => 'Profil fakultas']);
         StudyProgram::factory()->create(['faculty_id' => $faculty->id, 'name' => 'Zeta Prodi']);
         StudyProgram::factory()->create(['faculty_id' => $faculty->id, 'name' => 'Alpha Prodi', 'degree' => 'S1', 'accreditation' => 'Unggul']);
         StudyProgram::factory()->create(['faculty_id' => $faculty->id, 'is_active' => false, 'name' => 'SecretInactiveProgram']);
@@ -62,7 +62,7 @@ class PublicFacultyTest extends TestCase
             ->assertSeeInOrder(['Alpha Prodi', 'Zeta Prodi'])->assertSee('Jenjang: S1')->assertSee('Akreditasi: Unggul')
             ->assertSee('2 Program Studi aktif')->assertDontSee('SecretInactiveProgram')->assertDontSee('SecretOtherFacultyProgram')
             ->assertSee('href="'.route('study-programs.index').'"', false)->assertSee('aria-label="Breadcrumb"', false)
-            ->assertSee('<title>'.$faculty->name.' | SIMKUR UNG</title>', false);
+            ->assertSee('<title>'.e($faculty->name).' | SIMKUR UNG</title>', false);
         $this->assertSame(['Alpha Prodi', 'Zeta Prodi'], $response->viewData('studyPrograms')->pluck('name')->all());
     }
 

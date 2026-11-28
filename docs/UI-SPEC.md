@@ -1,5 +1,19 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 12C - Form dan riwayat pengingat
+
+Index mempertahankan Lihat Detail dan menampilkan Kirim Notifikasi jika target
+layak dan penerima aktif ada. Tombol membuka detail untuk memilih versi secara
+jelas; tidak memakai versi representatif otomatis. Detail menampilkan jenis,
+waktu terakhir/berikutnya WITA, disabled selama cooldown dan alasan tanpa penerima.
+Form Blade terpisah memakai shell/button existing, konteks Prodi/versi readonly,
+nama penerima, judul max150, pesan max1000, confirmation checkbox, submit pending
+state dan Batal. Semua pesan plain text escaped; tidak merender HTML dari user.
+Riwayat 10 dispatch/page, newest first: waktu, snapshot pengirim/unit, Prodi/versi,
+jenis, judul/pesan, jumlah penerima. Ini bukan bukti penerima membaca notifikasi.
+Notification Center menampilkan snapshot unit pengirim, tidak alamat kontak.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 Monitoring Fakultas memakai delapan stat-card existing, filter berlabel,

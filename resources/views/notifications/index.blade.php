@@ -18,6 +18,9 @@
             <p><strong>{{ $notification->read_at ? 'Sudah dibaca' : 'Belum dibaca' }}</strong>
                 &middot; <time datetime="{{ $notification->created_at->toIso8601String() }}">{{ $notification->created_at->format('d/m/Y H:i') }}</time></p>
             <p class="notification-message">{{ $notification->message }}</p>
+            @if(data_get($notification->data, 'source') === \App\Services\Curriculum\FacultyReminderService::SOURCE)
+                <p>Dari: {{ is_string(data_get($notification->data, 'sender_unit')) ? $notification->data['sender_unit'] : 'Admin Fakultas' }}</p>
+            @endif
             <div class="table-actions">
                 @isset($targets[$notification->id])
                     <a class="primary-button action-button" href="{{ $targets[$notification->id] }}">Buka</a>

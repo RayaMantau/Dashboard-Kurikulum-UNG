@@ -1,5 +1,18 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 12C - Kirim pengingat Fakultas
+
+Monitoring Kurikulum -> Lihat Detail/Pilih target Kirim Notifikasi -> versi/reason
+spesifik -> periksa penerima server -> edit judul/pesan -> centang konfirmasi ->
+POST Kirim Notifikasi. Tidak ada penerima aktif atau cooldown: tindakan tidak
+tersedia disertai penjelasan. Setelah berhasil, kembali ke detail dengan flash,
+waktu terakhir/berikutnya dan riwayat pengiriman. Cooldown 24 jam berlaku lintas
+pengirim untuk Prodi + Curriculum nullable + jenis, bukan berdasarkan teks/read.
+Admin Prodi melihat pesan dan atribusi Fakultas pada Notification Center. Buka
+mengarah ke edit bila masih editable, riwayat bila terkunci, index bila target
+belum ada kurikulum. Membuka notifikasi tidak otomatis menandai sudah dibaca.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 Admin Fakultas -> Monitoring Kurikulum -> cari nama/kode Prodi, filter status

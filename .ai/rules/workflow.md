@@ -1,5 +1,16 @@
 # Curriculum Workflow Rules
 
+## Phase 12C - Manual reminder contract
+
+Shared readiness determines Draft incomplete/ready; Revision always revision_pending.
+Missing means no Curriculum records; archive-only is not missing. Locked statuses
+ineligible. Manual reminders never change workflow and never reuse Monev types.
+AuditLog is one immutable dispatch ledger entry; notification per eligible recipient.
+Rolling24h per Prodi + nullable Curriculum + type, across senders/read state/content.
+Lock/reload actor, Faculty, Prodi, recipients, exact Curriculum; audit+notifications
+one transaction. No new writer may bypass FacultyReminderService mutex/cooldown.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 Faculty monitoring reuses CurriculumSubmissionService::readiness (four required
@@ -8,7 +19,7 @@ withReadiness is for read-only evaluation; mutations re-read locked records.
 Percentage is rounded passed groups / 4 * 100, not an academic score. Never add
 SKS sum equality or fixed degree/semester requirements through monitoring.
 All pending versions plus current published contribute to Prodi flags; archives
-are fallback only when neither exists. Manual reminders remain Phase 12C.
+are fallback only when neither exists. Manual reminders follow the Phase 12C contract above.
 
 
 ## Lifecycle

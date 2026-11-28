@@ -1,5 +1,19 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Phase 12C - Pengingat dalam monitoring existing
+
+- GET /faculty-admin/monitoring-kurikulum/{studyProgram}/reminders/create
+  (`faculty-admin.monitoring.reminders.create`), query curriculum_id nullable dan
+  reminder_type yang divalidasi server; tidak mengirim pesan.
+- POST /faculty-admin/monitoring-kurikulum/{studyProgram}/reminders
+  (`faculty-admin.monitoring.reminders.store`), auth/active/role/scope/CSRF.
+- Riwayat berada di detail monitoring existing, pagination `reminders_page`.
+  Tidak ada menu, route history baru, edit/delete pengingat, atau route publik.
+
+Ini menambahkan POST khusus notifikasi pada kontrak monitoring Phase 12B;
+route detail/index monitoring sendiri tetap GET read-only.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 Route existing GET /faculty-admin/monitoring-kurikulum

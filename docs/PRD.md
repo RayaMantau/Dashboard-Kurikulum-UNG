@@ -1,5 +1,17 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 12C - Pengingat manual Fakultas
+
+Admin Fakultas aktif dapat mengirim notifikasi internal kepada semua Admin Prodi
+aktif dalam Prodi aktif milik Fakultas aktifnya. Ini bukan perubahan workflow.
+Target tanpa record kurikulum memakai curriculum_missing; Draft tidak siap memakai
+curriculum_incomplete; Draft siap memakai curriculum_not_submitted; Revision
+selalu curriculum_revision_pending (pengajuan ulang). Submitted, approved,
+published dan archived bukan target. Prodi dengan arsip saja bukan tanpa kurikulum.
+Versi published tidak menutup pengingat untuk versi pengembangan lain yang layak.
+Setiap versi dipilih eksplisit. Pengingat manual terpisah dari Monev otomatis.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 Admin Fakultas memantau seluruh Prodi aktif di fakultas aktif yang ditugaskan,

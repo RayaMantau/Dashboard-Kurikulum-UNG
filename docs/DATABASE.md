@@ -1,5 +1,17 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Phase 12C - Reuse audit ledger, tanpa migration
+
+Satu audit_logs row (action curriculum.manual_reminder_sent, entity_type
+App\Models\StudyProgram, entity_id Prodi) mewakili dispatch immutable dari aplikasi.
+JSON new_values menyimpan UUID/sender/unit/target/type/sent_at/title/message/
+recipient_count. Curriculum nullable untuk missing. notifications menerima satu
+row per active Admin Prodi yang valid, semua berbagi UUID dan context snapshot.
+Audit + notifikasi ditulis dalam transaksi dan cooldown dikunci via StudyProgram.
+History tidak dihitung dari jumlah notification dan tidak bergantung read_at.
+Retention audit event ini harus mempertahankan evidence serta cooldown 24 jam.
+
+
 ## 1. Entity
 
 -   users

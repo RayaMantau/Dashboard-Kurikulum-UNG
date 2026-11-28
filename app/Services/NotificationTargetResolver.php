@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Curriculum;
 use App\Models\Notification;
 use App\Models\User;
+use App\Services\Curriculum\FacultyReminderService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
@@ -33,6 +34,22 @@ class NotificationTargetResolver
         foreach ($notifications as $notification) {
             $id = data_get($notification->data, 'curriculum_id');
             $curriculum = is_scalar($id) ? $curricula->get($id) : null;
+            if (data_get($notification->data, 'source') === FacultyReminderService::SOURCE) {
+                if ($notification->user_id !== $user->id || ! $user->is_active || $user->role !== UserRole::STUDY_PROGRAM_ADMIN
+                    || ! array_key_exists($notification->type, FacultyReminderService::TYPES)
+                    || data_get($notification->data, 'study_program_id') !== $user->study_program_id
+                    || data_get($notification->data, 'faculty_id') !== $user->faculty_id
+                    || $user->studyProgram?->faculty_id !== $user->faculty_id) {
+                    continue;
+                }
+                if ($id === null && $notification->type === 'curriculum_missing' && Gate::forUser($user)->allows('create', Curriculum::class)) {
+                    $targets[$notification->id] = route('admin.curricula.index');
+                } elseif ($curriculum && $curriculum->study_program_id === $user->study_program_id && Gate::forUser($user)->allows('view', $curriculum)) {
+                    $targets[$notification->id] = route(Gate::forUser($user)->allows('update', $curriculum) ? 'admin.curricula.edit' : 'internal.curricula.history', $curriculum);
+                }
+
+                continue;
+            }
             if ($notification->user_id !== $user->id || ! $curriculum || ! Gate::forUser($user)->allows('view', $curriculum)) {
                 continue;
             }

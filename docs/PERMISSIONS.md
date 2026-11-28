@@ -1,5 +1,19 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 12C - Permission tambahan terbatas
+
+Hanya active faculty_admin dengan Faculty aktif boleh GET form/POST pengingat
+untuk Prodi aktif sendiri. StudyProgramPolicy::view tetap dipakai. Penerima harus
+active study_program_admin dengan study_program_id dan faculty_id sesuai unit;
+ID penerima/pengirim dari request diabaikan. Kaprodi dan role lain bukan penerima.
+Cross-Faculty/unit nonaktif ditolak 403; Curriculum yang tidak berada pada Prodi
+target ditolak 404. Status/reason berubah ditolak validation error. Tidak memberi
+izin edit/submit/review/publish/archive atau unduh SK kepada Admin Fakultas.
+History dibatasi Prodi milik Faculty saat ini DAN snapshot faculty_id pengiriman.
+Owner notifikasi tetap boleh membaca pesan lama; tautan aksi dihilangkan jika
+role/scope berubah, target hilang, atau tidak lagi diizinkan Policy.
+
+
 ## Phase 12B - Faculty Curriculum Completeness Monitoring
 
 faculty-admin.monitoring.* hanya active faculty_admin dengan Faculty tersimpan

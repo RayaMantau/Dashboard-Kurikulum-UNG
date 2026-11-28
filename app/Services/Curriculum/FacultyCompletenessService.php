@@ -44,7 +44,7 @@ class FacultyCompletenessService
         foreach ($this->programs($faculty)->pluck('id') as $id) {
             $states[$id] = ['current' => null, 'pending' => null, 'archive' => null,
                 'pending_count' => 0, 'pending_incomplete' => 0, 'unsubmitted_count' => 0,
-                'pending_statuses' => [], 'pending_completeness' => []];
+                'pending_statuses' => [], 'pending_completeness' => [], 'reminder_count' => 0];
         }
         $query = Curriculum::query()->whereIn('study_program_id', $this->programs($faculty)->select('id'))
             ->select(['id', 'study_program_id', 'name', 'year', 'total_sks', 'total_semesters',
@@ -55,6 +55,7 @@ class FacultyCompletenessService
                 $assessment = $this->submission->readiness($version);
                 $version->unsetRelation('semesters');
                 $state = &$states[$version->study_program_id];
+                $state['reminder_count'] += (int) (FacultyReminderService::reason($version, $assessment) !== null);
                 $candidate = ['curriculum' => $version, 'assessment' => $assessment];
                 $slot = match ($version->status) {
                     CurriculumStatus::PUBLISHED => 'current',
@@ -131,7 +132,7 @@ class FacultyCompletenessService
             'published' => $state['current'] !== null,
         ];
 
-        return ['current' => $state['current']['curriculum'] ?? null, 'representative' => $representative['curriculum'] ?? null,
+        return ['reminder_count' => $representative === null ? 1 : $state['reminder_count'], 'current' => $state['current']['curriculum'] ?? null, 'representative' => $representative['curriculum'] ?? null,
             'pending_count' => $state['pending_count'], 'pending_incomplete' => $state['pending_incomplete'],
             'unsubmitted_count' => $state['unsubmitted_count'], 'statuses' => array_keys($statuses),
             'completeness' => array_keys($completeness), 'flags' => $flags,

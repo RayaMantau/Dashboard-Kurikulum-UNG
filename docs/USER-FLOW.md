@@ -244,7 +244,10 @@ Login
  └─ Setujui (menunggu publikasi)
 ```
 
-Production Phase 7H: Kaprodi membuka **Menunggu publikasi** dari dashboard atau
+**Historis Phase 7H (digantikan Phase 12A):** publikasi aktif sekarang dilakukan
+Admin Universitas, bukan Kaprodi. Alur lama berikut tidak berlaku untuk release ini.
+
+Phase 7H: Kaprodi membuka **Menunggu publikasi** dari dashboard atau
 daftar pengajuan. `/kaprodi/pengajuan/disetujui` hanya memuat approved pada Prodi
 sendiri. Pilih **Publikasikan** untuk melihat ringkasan target dan kurikulum aktif
 yang akan diarsipkan. Bila belum ada, tampil **Belum ada kurikulum aktif yang akan

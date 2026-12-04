@@ -138,8 +138,8 @@ Upload/delete dokumen tetap hanya melalui area internal.
 
 -   `/kaprodi`
 -   `/kaprodi/pengajuan`
--   `/kaprodi/pengajuan/disetujui` (GET antrean publikasi, sebelum binding Curriculum)
--   `/kaprodi/pengajuan/{curriculum}/publish` (GET konfirmasi, POST publikasi)
+-   Antrean publikasi pindah ke `/university-admin/publikasi-kurikulum` (Phase 12A).
+-   Konfirmasi/detail dan POST publish memakai `university-admin.publications.*`; route publikasi Kaprodi telah dihapus.
 -   `/kaprodi/pengajuan/{curriculum}`
 -   `/kaprodi/pengajuan/{curriculum}/approve` (POST persetujuan, bukan publikasi)
 -   `/kaprodi/pengajuan/{curriculum}/revision` (POST permintaan revisi)

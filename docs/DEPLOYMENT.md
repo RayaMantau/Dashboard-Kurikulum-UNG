@@ -31,6 +31,7 @@ konfigurasi lokal; set minimal:
 APP_NAME="Dashboard Kurikulum UNG"
 APP_ENV=production
 APP_DEBUG=false
+APP_TIMEZONE=Asia/Makassar
 APP_URL=https://kurikulum.example.invalid
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -255,3 +256,99 @@ Do not purge reminder notifications if lifetime duplicate suppression is require
 
 Rollback to code without SK visibility checks is unsafe while SK records exist.
 Keep access closed and restore a consistent backup or retain the protection.
+
+## Runbook upgrade instalasi cPanel existing (Phase 12D)
+
+Tidak ada akses hosting/deployment dari audit ini. MySQL adalah target dalam
+technical spec; engine/version hosting harus dibuktikan operator. Hasil lokal
+MySQL 8.0.30 tidak mengesahkan MariaDB atau versi hosting lain.
+
+1. Tutup release gate dependency pada [laporan Phase 12D](PHASE-12D-VALIDATION.md).
+   Jangan menjalankan composer update di hosting. Build/test artifact dari lockfile
+   yang sudah disetujui pada CI/local, dengan Node 24 dan `npm ci && npm run build`.
+2. Catat commit/release yang berjalan, versi PHP CLI/FPM, engine/version database,
+   lokasi document root, private storage, cron existing, konfigurasi efektif dan
+   `php artisan migrate:status`. Jangan mencetak password/APP_KEY ke tiket/log.
+3. Tetapkan maintenance window dan hentikan writer aplikasi/scheduler sesuai
+   prosedur operator. Buat backup konsisten database + semua PDF/SK privat +
+   konfigurasi termasuk APP_KEY existing, disimpan terenkripsi di luar web root.
+   Uji restore backup ke lingkungan disposable, cocokkan jumlah/fingerprint data
+   dan hash file serta download terotorisasi sebelum menyatakan backup valid.
+4. Siapkan release code/vendor/asset; `composer install --no-dev --prefer-dist
+   --optimize-autoloader` dari lockfile, `composer check-platform-reqs --no-dev`.
+   Jangan copy `.env` lokal, SQLite, akun demo, storage QA atau PDF demo.
+   Jangan run seeder atau key:generate: **APP_KEY produksi existing harus tetap**.
+5. Pertahankan storage production antar release. Public document root harus
+   `project/public` atau arrangement ekuivalen yang benar-benar diverifikasi.
+   Tidak perlu storage:link untuk PDF; `storage/app/private-documents` tidak boleh
+   mendapat alias HTTP. storage dan bootstrap/cache writable tanpa chmod 777.
+6. Verifikasi APP_ENV=production, APP_DEBUG=false, APP_URL HTTPS benar,
+   APP_TIMEZONE=Asia/Makassar, koneksi DB/DB_URL, session/cookie dan cache shared.
+   PHP upload_max_filesize >=10M, post_max_size >=12M, proxy/web body limit >=12M;
+   verifikasi PDF 10 MiB plus multipart overhead. Jangan ubah zona timestamp lama.
+7. Rehearse migration pending pada clone backup, termasuk migration snapshot,
+   nullable metadata dan `documents.document_type`; periksa record lama/FK/file.
+   Baru dengan approval operator jalankan `php artisan migrate --force --no-interaction`
+   pada maintenance. Jangan migrate:fresh, db:wipe, rollback otomatis atau backfill
+   SK/tanggal palsu. Legacy approved dapat terlihat namun publication diblokir
+   readiness; perlu tindak lanjut operator, bukan bypass Policy/state.
+8. Pada release yang benar jalankan `config:cache`, `route:cache`, `view:cache`.
+   `optimize:clear` dapat menghapus cache/locks aplikasi: koordinasikan dengan
+   scheduler, limiter dan traffic; jangan flush shared cache aplikasi lain.
+   Restart proses persisten bila ada, verifikasi konfigurasi dan `schedule:list`.
+9. Periksa cPanel Cron Jobs **sebelum** menambahkan entri: jangan duplicate.
+   Satu entry setiap menit `cd /path/app && /path/php artisan schedule:run >>
+   /private/path/scheduler.log 2>&1`, PHP CLI sesuai versi aplikasi dan user tepat.
+   Periksa next execution 08:00 WITA (00:00 UTC), cache locks dan log write access.
+   Pantau eksekusi alami dan notifikasi pada target; command Monev manual membuat
+   notifikasi nyata, jangan menjalankannya sebagai probe tanpa persetujuan.
+10. Smoke test login/logout, empat role/scope, read-only publik, approval/publication,
+    private PDF, public ordinary PDF, larangan public SK, Notification Center dan
+    cooldown. Periksa log tanpa menampilkan trace ke pengguna. Buka traffic setelah
+    operator menyetujui. Tidak ada langkah ini dijalankan pada hosting oleh agent.
+
+### Rollback terkoordinasi
+
+- Code: kembali ke artifact commit known-good yang kompatibel dengan schema/data.
+  Jangan kembali ke kode yang dapat mengekspos SK atau memberi Kaprodi hak publish.
+- Asset: pulihkan asset/manifest dari release code yang sama, bukan campuran versi.
+- Konfigurasi: pulihkan konfigurasi aman dan APP_KEY yang sama; rebuild config cache.
+- Database: Git revert tidak membatalkan schema/data. Additive schema dapat tetap
+  dipertahankan bila kompatibel. Jangan migrate:rollback tanpa penilaian kehilangan
+  metadata. Restore backup hanya dengan approval, writer dihentikan, dan dampak
+  kehilangan write setelah backup disepakati.
+- Private storage: restore pasangan DB/PDF konsisten; cocokkan file referensi dan
+  hash. Reconcile orphan secara terbatas, jangan menghapus file massal berdasarkan
+  asumsi. DB/filesystem tidak memiliki satu transaksi atomic.
+
+Rollback rehearsal lokal pada database disposable bukan bukti backup hosting sudah
+bisa dipulihkan. Simpan checklist/operator/timestamp aktual di tiket deployment.
+
+## Phase 12D recovery gate
+
+Browser QA must use tests/browser-qa-server.php with a pre-created canonical
+storage/logs/qa-runs directory and its isolated DB/private files/temp/session/cache.
+Do not rely on LARAVEL_STORAGE_PATH alone with PHP built-in server (GPCS).
+Keep incident evidence and the two authorized quarantined PDFs; do not delete them.
+The approved Phase 12D lockfile includes Laravel 13.44.1. The 4 December audits
+on that lockfile found zero advisories with and without development packages.
+See PHASE-12D-VALIDATION.md for the advisory ranges and regression evidence.
+Hosting-specific backup, migration and smoke-test approval remain required.
+
+Caution: `schedule:list` is NOT read-only when scheduler mutexes use database cache.
+It can acquire/release cache_locks and change the physical SQLite file even with
+identical rows before/after. During QA, isolate the console database AND cache
+before application bootstrap; the browser launcher does not guard arbitrary CLI
+commands. A non-persistent cache checks registration only, not real runtime locks.
+Production lock inspection must be included in the operator-approved procedure.
+The 29 November recovery comparison FAILED for this reason. The separately authorized
+post-quarantine comparison on 4 December PASSED, with its original baseline preserved.
+
+Use `php tests/qa-console.php <absolute-QA-run> schedule:list` (or route:list /
+package:discover) for local inspections. Its allowlist rejects schedule:run. Composer
+security updates must use --no-scripts, followed by isolated discovery and review of
+required asset publication; do not invoke composer setup/test scripts against local
+data. Run PHPUnit suites sequentially unless independently isolated filesystem roots
+are supplied; concurrent Storage::fake directories collide. Recheck current advisory
+feeds at release time, even when a previous audit was clean. Hosting database version,
+backup restore rehearsal and live smoke testing remain operator release gates.

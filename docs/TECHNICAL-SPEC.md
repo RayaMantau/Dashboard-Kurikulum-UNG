@@ -653,6 +653,10 @@ database produksi tetap diperlukan untuk memverifikasi transaksi simultan.
 
 ### CurriculumPublicationService
 
+**Catatan historis Phase 7H, digantikan Phase 12A:** publikasi sekarang hanya
+Admin Universitas melalui university-admin.publications.*, dengan readiness dan
+konfirmasi server-side. Detail berikut merekam desain lama, bukan permission aktif.
+
 Phase 7H menyediakan antrean approved pada `kaprodi.submissions.approved`
 (`/kaprodi/pengajuan/disetujui`), GET konfirmasi dan POST publikasi pada
 `kaprodi.submissions.publish.confirm/store` (`/kaprodi/pengajuan/{curriculum}/publish`).

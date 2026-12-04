@@ -37,7 +37,7 @@ menjalankan migrate:fresh pada database yang memiliki data penting.
 ## Data demo — DEVELOPMENT ONLY, DO NOT USE IN PRODUCTION
 
 Opsional, hanya pada database lokal kosong: `php artisan db:seed --no-interaction`.
-Seeder tidak idempotent; pengulangan dapat gagal karena unique constraints.
+Seeder demo mengenali dataset simulasi existing; rerun sukses tidak menimpa data.
 Kedua entry seeder menolak environment selain local/testing, termasuk --force.
 Jangan mengganti APP_ENV di production untuk melewati guard.
 
@@ -55,10 +55,10 @@ Koneksi production bernama tidak tersedia pada default test suite.
 
 ## Role dan keamanan
 
-- Admin Universitas: master Fakultas/Prodi/pengguna dan monitoring global.
-- Admin Fakultas: monitoring Fakultas sendiri.
+- Admin Universitas: master Fakultas/Prodi/pengguna, monitoring global, publikasi kurikulum approved setelah konfirmasi.
+- Admin Fakultas: monitoring kelengkapan Fakultas sendiri dan pengingat manual berscope/cooldown.
 - Admin Prodi: mata kuliah dan kurikulum Prodi sendiri.
-- Kaprodi: review, revisi, persetujuan dan publikasi Prodi sendiri.
+- Kaprodi: review, revisi, persetujuan dan pengajuan publikasi Prodi sendiri; tidak mempublikasikan.
 
 Global monitoring bukan izin editing kurikulum. Semua akun internal wajib aktif.
 Satu login `/login`; entry internal `/admin`. Tidak ada registrasi publik.
@@ -116,3 +116,10 @@ Admin Prodi memerlukan tanggal pengesahan, link HTTP/HTTPS, serta SK PDF privat
 Reminder in-app Minor +2 tahun dan Rekonstruksi +4 tahun dikirim sekali per
 penerima/milestone melalui `curriculum:send-monev-reminders`. Konfigurasikan
 Laravel scheduler di server; lihat [Deployment](docs/DEPLOYMENT.md).
+
+## Validasi rilis Phase 12D
+
+Lihat [laporan integrasi dan release notes](docs/PHASE-12D-VALIDATION.md).
+Audit lokal bukan persetujuan deployment. Upgrade instalasi existing wajib
+mempertahankan APP_KEY, database, dan private PDF production; jangan menyalin
+dataset demo. Advisory dependency dan verifikasi hosting adalah release gate.

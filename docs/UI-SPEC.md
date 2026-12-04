@@ -19,7 +19,8 @@ Notification Center menampilkan snapshot unit pengirim, tidak alamat kontak.
 Monitoring Fakultas memakai delapan stat-card existing, filter berlabel,
 button Lihat Detail, tabel scroll internal focusable, dan pagination existing.
 Kolom: No., Prodi, Kurikulum Aktif, Pengembangan, Kelengkapan Versi Utama,
-Status Pengajuan, Aksi. Tidak ada Reset atau tombol Kirim Notifikasi.
+Status Pengajuan, Aksi. Tidak ada Reset. Phase 12C menambahkan Kirim Notifikasi
+pada target eligible sebagaimana kontrak terbaru di atas.
 Tabel menyebut jumlah semua versi pengembangan, jumlah belum lengkap dan belum
 mengajukan agar versi lama yang bermasalah tidak tersembunyi oleh representatif.
 Detail checklist menggunakan tanda centang/indikator dan teks serta error spesifik;

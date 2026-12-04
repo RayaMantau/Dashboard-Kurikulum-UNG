@@ -9,7 +9,7 @@ release. Panduan teknis: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 - [ ] Full suite dan Pint PASS pada development/CI; catat jumlah tests/assertions.
 - [ ] Config/route cache dibersihkan sebelum tests; SQLite :memory: terisolasi.
-- [ ] Review source control/history untuk secret (workspace Phase 10 tidak memiliki .git).
+- [ ] Review source control/history untuk secret; scan file saat ini tidak membuktikan histori Git bersih.
 - [ ] Tidak ada debug/test route atau runtime dd/dump/credential produksi hardcoded.
 - [ ] Dependency terpasang dari lock; platform requirements target PASS.
 - [ ] APP_ENV=production, APP_DEBUG=false, APP_URL benar dan HTTPS.
@@ -58,7 +58,7 @@ kurikulum resmi production untuk menjalankan skenario destructive atau workflow.
 - [ ] Upload/delete dokumen locked curriculum ditolak; draft/revision sesuai Policy.
 - [ ] Submit membutuhkan metadata, semester lengkap, Course dan Document; status submitted.
 - [ ] Kaprodi meminta revisi dengan catatan; Admin Prodi memperbaiki dan resubmit.
-- [ ] Kaprodi approve -> approved, lalu publish -> published; role lain ditolak.
+- [ ] Kaprodi approve -> approved; Admin Universitas mengonfirmasi publish -> published; Kaprodi tidak dapat publish.
 - [ ] Publikasi baru mengarsipkan published sebelumnya di Prodi sama saja.
 - [ ] Stale/repeated mutations ditolak; audit/notifikasi tepat, tidak berlipat.
 - [ ] Published/archived terkunci; snapshot, child dan dokumen historis tetap utuh.
@@ -92,3 +92,52 @@ kurikulum resmi production untuk menjalankan skenario destructive atau workflow.
 
 Large-scale load benchmark bukan hasil Phase 10. Tidak ada deployment remote atau
 verifikasi visual yang diklaim oleh HTTP feature tests.
+
+## Gate update existing cPanel - Phase 12D
+
+Evidence lokal, hasil concurrency, batas audit dan release notes:
+[PHASE-12D-VALIDATION.md](PHASE-12D-VALIDATION.md). Kotak di bawah tetap untuk operator hosting.
+
+- [ ] Tutup 14 advisory Laravel terbaru (4 Desember); patch delapan package awal selesai. Ulangi audit/test setelah update tambahan disetujui.
+- [ ] Verifikasi engine dan versi database hosting; ulangi rehearsal pada versi yang sama.
+- [ ] Catat commit lama/baru, hash asset, APP_KEY existing dan lokasi storage tanpa mencetak secret.
+- [ ] Backup DB, seluruh private PDF/SK dan konfigurasi; drill restore pada lingkungan terpisah.
+- [ ] `migrate:status` target diperiksa; migration document_type dan snapshot tidak diasumsikan sudah applied.
+- [ ] Jangan copy SQLite/demo PDF/.env lokal; jangan jalankan demo seeder, tests atau migrate:fresh.
+- [ ] APP_KEY existing dipertahankan; APP_TIMEZONE=Asia/Makassar; APP_DEBUG=false.
+- [ ] Verifikasi web root public, file privat/.env/log/backup/source tidak dapat diakses HTTP.
+- [ ] Periksa cron existing sebelum menambah/mengubah; satu schedule:run per menit, PHP CLI/path benar.
+- [ ] `schedule:list` menunjukkan 08:00 WITA; pastikan log, cache lock dan next run benar.
+- [ ] Smoke test empat role, konfirmasi publikasi, notifikasi/cooldown, public PDF dan larangan SK.
+- [ ] Monitoring eksekusi scheduler alami; manual command hanya dengan persetujuan karena mengirim notifikasi nyata.
+- [ ] Rollback code/asset/config/database/private-storage dibedakan dan disetujui sebelum maintenance.
+- [ ] Operator menyetujui release setelah blocker ditutup; tag v1.3.0-workflow diperiksa ulang ketersediaannya.
+
+## Phase 12D recovery gate
+
+Browser QA must use tests/browser-qa-server.php with a pre-created canonical
+storage/logs/qa-runs directory and its isolated DB/private files/temp/session/cache.
+Do not rely on LARAVEL_STORAGE_PATH alone with PHP built-in server (GPCS).
+Keep incident evidence and the two authorized quarantined PDFs; do not delete them.
+The approved Phase 12D lockfile includes Laravel 13.44.1. The 4 December audits
+on that lockfile found zero advisories with and without development packages.
+See PHASE-12D-VALIDATION.md for the advisory ranges and regression evidence.
+Hosting-specific backup, migration and smoke-test approval remain required.
+
+Caution: `schedule:list` is NOT read-only when scheduler mutexes use database cache.
+It can acquire/release cache_locks and change the physical SQLite file even with
+identical rows before/after. During QA, isolate the console database AND cache
+before application bootstrap; the browser launcher does not guard arbitrary CLI
+commands. A non-persistent cache checks registration only, not real runtime locks.
+Production lock inspection must be included in the operator-approved procedure.
+The 29 November recovery comparison FAILED for this reason. The separately authorized
+post-quarantine comparison on 4 December PASSED, with its original baseline preserved.
+
+Use `php tests/qa-console.php <absolute-QA-run> schedule:list` (or route:list /
+package:discover) for local inspections. Its allowlist rejects schedule:run. Composer
+security updates must use --no-scripts, followed by isolated discovery and review of
+required asset publication; do not invoke composer setup/test scripts against local
+data. Run PHPUnit suites sequentially unless independently isolated filesystem roots
+are supplied; concurrent Storage::fake directories collide. Recheck current advisory
+feeds at release time, even when a previous audit was clean. Hosting database version,
+backup restore rehearsal and live smoke testing remain operator release gates.

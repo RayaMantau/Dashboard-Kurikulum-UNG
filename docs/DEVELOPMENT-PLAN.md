@@ -1,5 +1,20 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 12D - Final integration/readiness: BLOCKED
+
+4 December 2026: authorized quarantine completed for the exact two incident PDFs;
+41 legitimate private files remain. Eight approved security package updates applied;
+composer.json unchanged. Original 15 advisory IDs resolved, but fresh audit reports
+14 different production advisories for Laravel 13.40.0. Additional 13.43.0 update
+requires approval; dry-run changes only that package. CLI inspection now uses a
+guarded QA entry point; MySQL 8.0.30 contention/migration/rollback rerun PASS.
+Full suite 817 tests / 8,913 assertions PASS; targeted 239 / 2,851 PASS.
+Final SQLite/table/schema/41 private files/2 quarantined PDFs match the baseline.
+Pint and diff check PASS; security remains the blocker.
+No commit, push, merge, tag, hosting access or deployment performed.
+Evidence, exact limits and next actions: [PHASE-12D-VALIDATION.md](PHASE-12D-VALIDATION.md).
+
+
 ## Phase 12C - Faculty Manual Curriculum Reminder Notifications
 
 Implementasi pengingat internal manual pada branch phase12c-faculty-reminder-notifications:

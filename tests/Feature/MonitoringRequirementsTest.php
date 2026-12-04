@@ -93,6 +93,27 @@ class MonitoringRequirementsTest extends TestCase
         $this->get(route('admin.curricula.documents.download', [$curriculum, $document]))->assertOk()->assertDownload('sk.pdf');
     }
 
+    public function test_existing_sk_cannot_be_replaced_through_metadata_edit(): void
+    {
+        $actor = $this->actor();
+        $this->actingAs($actor)->post(route('admin.curricula.store'), $this->data())
+            ->assertSessionHasNoErrors();
+        $curriculum = Curriculum::sole();
+        $document = Document::sole();
+        $originalContents = Storage::disk('documents')->get($document->file_path);
+
+        $this->patch(route('admin.curricula.update', $curriculum), [
+            ...$this->data(),
+            'name' => 'Perubahan metadata',
+            'sk' => UploadedFile::fake()->createWithContent('replacement.pdf', "%PDF-1.4\n% Replacement\n%%EOF"),
+        ])->assertSessionHasErrors('sk');
+
+        $this->assertSame('Kurikulum Baru', $curriculum->fresh()->name);
+        $this->assertSame($document->id, Document::sole()->id);
+        $this->assertSame([$document->file_path], Storage::disk('documents')->allFiles());
+        $this->assertSame($originalContents, Storage::disk('documents')->get($document->file_path));
+    }
+
     public static function invalidFiles(): array
     {
         return [['text'], ['forged'], ['large']];

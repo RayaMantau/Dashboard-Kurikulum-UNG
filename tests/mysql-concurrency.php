@@ -1,23 +1,29 @@
 <?php
 
-/** Standalone, opt-in MySQL contention rehearsal. Never loaded by PHPUnit. */
+/** Standalone, opt-in MySQL or MariaDB contention rehearsal. Never loaded by PHPUnit. */
 require __DIR__.'/../vendor/autoload.php';
 
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Curriculum;
+use App\Models\CurriculumReview;
 use App\Models\Document;
 use App\Models\Notification;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Curriculum\CurriculumPublicationService;
+use App\Services\Curriculum\CurriculumReviewService;
 use App\Services\Curriculum\FacultyReminderService;
-use App\Services\Curriculum\MonevReminderService;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Process\Process;
@@ -30,15 +36,27 @@ function verify(bool $condition, string $message): void
 }
 
 $root = realpath(__DIR__.'/..');
-$runtime = $root.'/storage/logs/phase12d-mysql';
+$worker = ($argv[1] ?? '') === 'worker';
+$engineOption = $argv[$worker ? 7 : 1] ?? '';
+verify(in_array($engineOption, ['', '--mariadb', '--mariadb-mysql-driver'], true), 'Unknown engine option.');
+$mariaDb = $engineOption !== '';
+$connection = $engineOption === '--mariadb' ? 'mariadb' : 'mysql';
+$port = $mariaDb ? 33317 : 33316;
+$runtimeRelative = $mariaDb ? 'storage/logs/phase13a-mariadb' : 'storage/logs/phase12d-mysql';
+$runtime = $root.'/'.$runtimeRelative;
+$databasePrefix = $mariaDb ? 'simkur_phase13a_' : 'simkur_phase12d_';
+$password = $mariaDb ? getenv('SIMKUR_MARIADB_TEST_PASSWORD') : '';
 verify(PHP_SAPI === 'cli' && ! is_file($root.'/bootstrap/cache/config.php'), 'CLI and uncached configuration required.');
-$pdo = new PDO('mysql:host=127.0.0.1;port=33316;charset=utf8mb4', 'root', '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+verify(! $mariaDb || (is_string($password) && $password !== ''), 'MariaDB requires a disposable server password.');
+$pdo = new PDO('mysql:host=127.0.0.1;port='.$port.';charset=utf8mb4', 'root', $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $identity = $pdo->query('SELECT @@datadir AS datadir, @@port AS port, VERSION() AS version, CONNECTION_ID() AS connection_id')->fetch(PDO::FETCH_ASSOC);
 $normalize = fn (string $path): string => strtolower(rtrim(str_replace('\\', '/', $path), '/'));
-verify($normalize($identity['datadir']) === $normalize($runtime.'/data') && (int) $identity['port'] === 33316, 'Refusing non-disposable server.');
-$worker = ($argv[1] ?? '') === 'worker';
-$database = $worker ? ($argv[2] ?? '') : 'simkur_phase12d_'.bin2hex(random_bytes(6));
-verify((bool) preg_match('/^simkur_phase12d_[a-f0-9]{12}$/D', $database), 'Invalid disposable database name.');
+verify($normalize($identity['datadir']) === $normalize($runtime.'/data') && (int) $identity['port'] === $port
+    && $normalize(realpath($runtime.'/data') ?: '') === $normalize($runtime.'/data'), 'Refusing non-disposable server.');
+$versionPattern = $mariaDb ? '/^10\.11\.\d+-MariaDB\b/i' : '/^8\.0\.\d+(?:$|[-+])/';
+verify((bool) preg_match($versionPattern, $identity['version']), 'Unexpected database engine or version: '.$identity['version']);
+$database = $worker ? ($argv[2] ?? '') : $databasePrefix.bin2hex(random_bytes(6));
+verify((bool) preg_match('/^'.$databasePrefix.'[a-f0-9]{12}$/D', $database), 'Invalid disposable database name.');
 if (! $worker) {
     $pdo->exec('CREATE DATABASE `'.$database.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
 }
@@ -52,17 +70,19 @@ foreach (['cache', 'storage/logs', 'storage/app/private-documents', 'storage/app
     verify($normalize(realpath($directory)) === $normalize($directory), 'Aliased MySQL QA path rejected.');
 }
 foreach (['APP_CONFIG_CACHE' => 'config.php', 'APP_SERVICES_CACHE' => 'services.php', 'APP_PACKAGES_CACHE' => 'packages.php', 'APP_ROUTES_CACHE' => 'routes.php', 'APP_EVENTS_CACHE' => 'events.php'] as $key => $file) {
-    $_ENV[$key] = $_SERVER[$key] = 'storage/logs/phase12d-mysql/'.$database.'/cache/'.$file;
+    $_ENV[$key] = $_SERVER[$key] = $runtimeRelative.'/'.$database.'/cache/'.$file;
 }
+$_ENV['APP_TIMEZONE'] = $_SERVER['APP_TIMEZONE'] = 'Asia/Makassar';
+$_ENV['APP_KEY'] = $_SERVER['APP_KEY'] = 'base64:'.base64_encode(random_bytes(32));
 verify(! is_file($isolated.'/cache/config.php'), 'MySQL QA config cache rejected.');
 $app = require $root.'/bootstrap/app.php';
 $app->useStoragePath($isolated.'/storage');
-$app->afterBootstrapping(LoadConfiguration::class, function (Application $app) use ($database, $isolated): void {
+$app->afterBootstrapping(LoadConfiguration::class, function (Application $app) use ($connection, $port, $password, $database, $isolated): void {
     $app['config']->set('app.env', 'testing');
-    $app['config']->set('database.default', 'mysql');
-    $app['config']->set('database.connections', ['mysql' => [
-        'driver' => 'mysql', 'host' => '127.0.0.1', 'port' => 33316, 'database' => $database,
-        'username' => 'root', 'password' => '', 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci',
+    $app['config']->set('database.default', $connection);
+    $app['config']->set('database.connections', [$connection => [
+        'driver' => $connection, 'host' => '127.0.0.1', 'port' => $port, 'database' => $database,
+        'username' => 'root', 'password' => $password, 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_unicode_ci',
         'prefix' => '', 'strict' => true, 'engine' => 'InnoDB',
     ]]);
     $app['config']->set('cache.default', 'array');
@@ -79,6 +99,10 @@ set_exception_handler(function (Throwable $exception): never {
     fwrite(STDERR, get_class($exception).': '.$exception->getMessage().PHP_EOL);
     exit(1);
 });
+$effective = DB::selectOne('SELECT DATABASE() AS db, VERSION() AS version, @@datadir AS datadir, @@port AS port, @@session.time_zone AS time_zone');
+verify($effective->db === $database && $effective->version === $identity['version']
+    && $normalize($effective->datadir) === $normalize($identity['datadir']) && (int) $effective->port === $port, 'Laravel connected to an unexpected server or database.');
+verify(! $mariaDb || ($effective->time_zone === '+07:00' && config('app.timezone') === 'Asia/Makassar'), 'Expected WIB database session and WITA application timezones.');
 Carbon::setTestNow(Carbon::parse('2026-11-29 12:00:00', 'Asia/Makassar'));
 if ($worker) {
     [$script, $mode, $database, $scenario, $actorId, $targetId, $run] = $argv;
@@ -97,7 +121,7 @@ if ($worker) {
             'manual' => app(FacultyReminderService::class)->send(User::findOrFail($actorId), StudyProgram::findOrFail($targetId), [
                 'reminder_type' => 'curriculum_missing', 'title' => 'Reminder', 'message' => 'Different message '.$actorId,
             ]),
-            'monev' => app(MonevReminderService::class)->send(),
+            'monev' => verify(Artisan::call('curriculum:send-monev-reminders', ['--no-interaction' => true]) === 0, Artisan::output()),
         };
         echo json_encode(['result' => 'success', 'connection' => $id]);
     } catch (DomainException|ValidationException $exception) {
@@ -115,7 +139,7 @@ function actor(UserRole $role, StudyProgram $program): User
 }
 function compete(string $scenario, StudyProgram $program, array $actors, array $targets): array
 {
-    global $runtime, $database, $pdo;
+    global $runtime, $database, $pdo, $mariaDb, $engineOption;
     $run = bin2hex(random_bytes(6));
     $barrier = $runtime.'/'.$run;
     mkdir($barrier);
@@ -124,7 +148,11 @@ function compete(string $scenario, StudyProgram $program, array $actors, array $
     $processes = [];
     try {
         foreach ($actors as $i => $actor) {
-            $process = new Process([PHP_BINARY, __FILE__, 'worker', $database, $scenario, (string) $actor->id, (string) $targets[$i], $run]);
+            $command = [PHP_BINARY, __FILE__, 'worker', $database, $scenario, (string) $actor->id, (string) $targets[$i], $run];
+            if ($mariaDb) {
+                $command[] = $engineOption;
+            }
+            $process = new Process($command);
             $process->setTimeout(30)->start();
             $processes[] = $process;
         }
@@ -133,15 +161,30 @@ function compete(string $scenario, StudyProgram $program, array $actors, array $
             verify(microtime(true) < $deadline, 'Worker startup timeout');
             usleep(20000);
         }
+        $workerConnections = array_map(fn (User $actor): int => (int) file_get_contents($barrier.'/ready-'.$actor->id), $actors);
+        $blocker = (int) DB::selectOne('SELECT CONNECTION_ID() AS id')->id;
+        verify(count(array_unique([...$workerConnections, $blocker])) === 3, 'Workers and blocker must use independent connections');
+        $mariaDbWaits = $mariaDb ? $pdo->prepare('SELECT COUNT(DISTINCT waiter.trx_mysql_thread_id)
+            FROM information_schema.INNODB_LOCK_WAITS waits
+            JOIN information_schema.INNODB_TRX waiter ON waiter.trx_id = waits.requesting_trx_id
+            JOIN information_schema.INNODB_TRX blocker ON blocker.trx_id = waits.blocking_trx_id
+            WHERE waiter.trx_mysql_thread_id IN (?, ?) AND blocker.trx_mysql_thread_id IN (?, ?, ?)') : null;
         touch($barrier.'/go');
         do {
-            $waits = (int) $pdo->query('SELECT COUNT(*) FROM performance_schema.data_lock_waits')->fetchColumn();
+            if ($mariaDbWaits !== null) {
+                $mariaDbWaits->execute([...$workerConnections, ...$workerConnections, $blocker]);
+            }
+            $waits = (int) ($mariaDbWaits ?? $pdo->query('SELECT COUNT(*) FROM performance_schema.data_lock_waits'))->fetchColumn();
             if ($waits >= 2) {
                 break;
             }
-            usleep(20000);
+            // MariaDB caches InnoDB lock snapshots when reads are less than 100 ms apart.
+            usleep($mariaDb ? 150000 : 20000);
         } while (microtime(true) < $deadline);
-        verify($waits >= 2, 'Did not observe simultaneous independent lock contention');
+        if ($waits < 2) {
+            $workerErrors = array_map(fn (Process $process): string => $process->getErrorOutput().$process->getOutput(), $processes);
+            throw new RuntimeException('Did not observe simultaneous independent lock contention in '.$scenario.': '.json_encode($workerErrors));
+        }
     } finally {
         DB::rollBack();
     }
@@ -158,10 +201,12 @@ function compete(string $scenario, StudyProgram $program, array $actors, array $
 $program = StudyProgram::factory()->create();
 $admins = [actor(UserRole::UNIVERSITY_ADMIN, $program), actor(UserRole::UNIVERSITY_ADMIN, $program)];
 actor(UserRole::STUDY_PROGRAM_ADMIN, $program);
-actor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
+$reviewer = actor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
 $old = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => 'published']);
 $target = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => 'approved']);
-$report = ['engine' => $identity, 'database' => $database, 'fresh_migrations' => 18];
+$engines = DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('ENGINE');
+verify($engines->count() === 19 && $engines->every(fn (string $engine): bool => $engine === 'InnoDB'), 'Expected 19 InnoDB tables');
+$report = ['engine' => $identity, 'driver' => $connection, 'database' => $database, 'fresh_migrations' => 18, 'innodb_tables' => $engines->count(), 'session_timezone' => $effective->time_zone];
 $report['same_publication'] = compete('publication', $program, $admins, [$target->id, $target->id]);
 verify(count(array_filter($report['same_publication']['workers'], fn ($r) => $r['result'] === 'success')) === 1, 'Same publication must succeed once');
 verify($old->fresh()->status->value === 'archived', 'Previous publication not archived');
@@ -173,51 +218,146 @@ verify(AuditLog::where('action', 'curriculum.published')->count() === 3 && Audit
 verify(Notification::where('type', 'curriculum_published')->count() === 6, 'Publication notifications mismatch');
 $missing = StudyProgram::factory()->create();
 $senders = [actor(UserRole::FACULTY_ADMIN, $missing), actor(UserRole::FACULTY_ADMIN, $missing)];
-actor(UserRole::STUDY_PROGRAM_ADMIN, $missing);
+$manualRecipient = actor(UserRole::STUDY_PROGRAM_ADMIN, $missing);
 $report['manual'] = compete('manual', $missing, $senders, [$missing->id, $missing->id]);
 verify(count(array_filter($report['manual']['workers'], fn ($r) => $r['result'] === 'success')) === 1, 'Manual dispatch duplicated');
 verify(AuditLog::where('action', FacultyReminderService::ACTION)->count() === 1 && Notification::where('type', 'curriculum_missing')->count() === 1, 'Manual group duplicated');
 $due = StudyProgram::factory()->create();
 $recipients = [actor(UserRole::FACULTY_ADMIN, $due), actor(UserRole::STUDY_PROGRAM_ADMIN, $due), actor(UserRole::HEAD_OF_STUDY_PROGRAM, $due)];
-Curriculum::factory()->create(['study_program_id' => $due->id, 'status' => 'published', 'ratified_at' => '2020-01-01']);
+$dueCurriculum = Curriculum::factory()->create(['study_program_id' => $due->id, 'status' => 'published', 'ratified_at' => '2020-01-01']);
 $report['monev'] = compete('monev', $due, array_slice($recipients, 0, 2), [$due->id, $due->id]);
 verify(Notification::whereIn('type', ['monev_minor_due', 'reconstruction_due'])->count() === 6, 'Monev duplicates or missing recipients');
 foreach ($recipients as $recipient) {
-    verify(Notification::where('user_id', $recipient->id)->count() === 2, 'Milestone count mismatch');
+    $milestones = $recipient->notifications()->where('data->curriculum_id', $dueCurriculum->id)->pluck('type')->sort()->values()->all();
+    verify($milestones === ['monev_minor_due', 'reconstruction_due'], 'Milestone count mismatch');
 }
 $legacy = Curriculum::factory()->create(['status' => 'published', 'published_at' => '2020-01-02 03:04:05']);
 $document = Document::factory()->create(['curriculum_id' => $legacy->id]);
-$metadata = require database_path('migrations/2026_11_11_060201_add_monitoring_fields_to_curricula_table.php');
-$type = require database_path('migrations/2026_11_17_134305_add_document_type_to_documents_table.php');
-$type->down();
-$metadata->down();
+verify(Artisan::call('migrate:rollback', ['--step' => 2, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(DB::table('migrations')->count() === 16, 'Representative schema must have 16 migrations');
 $oldCurriculum = (array) DB::table('curricula')->find($legacy->id);
 $oldDocument = (array) DB::table('documents')->find($document->id);
-$metadata->up();
-$type->up();
+verify(! array_key_exists('ratified_at', $oldCurriculum) && ! array_key_exists('document_type', $oldDocument), 'Expected legacy schema');
+verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(DB::table('migrations')->count() === 18, 'Upgrade did not apply both pending migrations');
 verify([...$oldCurriculum, 'ratified_at' => null, 'external_document_url' => null] == (array) DB::table('curricula')->find($legacy->id), 'Legacy metadata changed');
 verify([...$oldDocument, 'document_type' => 'curriculum'] == (array) DB::table('documents')->find($document->id), 'Legacy document changed');
 $report['additive_upgrade'] = 'PASS: existing records, dates and document default preserved';
 $rollbackProgram = StudyProgram::factory()->create(['faculty_id' => $missing->faculty_id]);
 actor(UserRole::STUDY_PROGRAM_ADMIN, $rollbackProgram);
+$rollbackTarget = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => 'approved']);
+$current = $program->curricula()->where('status', 'published')->sole();
+$publicationBeforeFailure = [$current->getRawOriginal(), $rollbackTarget->fresh()->getRawOriginal()];
 $counts = [AuditLog::count(), Notification::count()];
 $dispatcher = AuditLog::getEventDispatcher();
 AuditLog::setEventDispatcher(clone $dispatcher);
-AuditLog::creating(function (): void {
-    throw new RuntimeException('Injected audit failure');
+AuditLog::creating(function (AuditLog $audit): void {
+    if ($audit->action !== 'curriculum.archived') {
+        throw new RuntimeException('Injected audit failure');
+    }
 });
 try {
-    app(FacultyReminderService::class)->send($senders[0], $rollbackProgram, ['reminder_type' => 'curriculum_missing', 'title' => 'Rollback', 'message' => 'Rollback']);
-    throw new LogicException('Expected audit failure');
-} catch (RuntimeException $exception) {
-    verify($exception->getMessage() === 'Injected audit failure', $exception->getMessage());
+    $operations = [
+        fn () => app(FacultyReminderService::class)->send($senders[0], $rollbackProgram, ['reminder_type' => 'curriculum_missing', 'title' => 'Rollback', 'message' => 'Rollback']),
+        fn () => app(CurriculumPublicationService::class)->publish($admins[0], $rollbackTarget),
+    ];
+    foreach ($operations as $operation) {
+        try {
+            $operation();
+            throw new LogicException('Expected audit failure');
+        } catch (RuntimeException $exception) {
+            verify($exception->getMessage() === 'Injected audit failure', $exception->getMessage());
+        }
+        verify($counts === [AuditLog::count(), Notification::count()], 'Partial transaction persisted');
+    }
 } finally {
     AuditLog::setEventDispatcher($dispatcher);
 }
-verify($counts === [AuditLog::count(), Notification::count()], 'Partial manual transaction persisted');
+verify($publicationBeforeFailure === [$current->fresh()->getRawOriginal(), $rollbackTarget->fresh()->getRawOriginal()], 'Partial publication state persisted');
 app(FacultyReminderService::class)->send($senders[0], $rollbackProgram, ['reminder_type' => 'curriculum_missing', 'title' => 'Retry', 'message' => 'Retry']);
 verify(AuditLog::count() === $counts[0] + 1 && Notification::count() === $counts[1] + 1, 'Rollback poisoned retry');
-$report['audit_failure_rollback_retry'] = 'PASS';
+$report['audit_failure_rollback_retry'] = 'PASS: manual reminder and publication rolled back';
+
+if ($mariaDb) {
+    $semester = (array) DB::table('semesters')->where('curriculum_id', $target->id)->first();
+    unset($semester['id']);
+    foreach ([1062 => $semester, 1452 => [...$semester, 'curriculum_id' => 0]] as $error => $row) {
+        try {
+            DB::table('semesters')->insert($row);
+            throw new LogicException('Expected unique index or foreign key violation');
+        } catch (QueryException $exception) {
+            verify((int) $exception->errorInfo[1] === $error, 'Unexpected constraint error: '.$exception->getMessage());
+        }
+    }
+    $report['foreign_key_and_unique_index'] = 'PASS';
+
+    $reminders = app(FacultyReminderService::class);
+    $dispatch = $reminders->dispatches()->where('entity_id', $missing->id)->sole();
+    $manualNotice = $manualRecipient->notifications()->where('type', 'curriculum_missing')->sole();
+    verify($dispatch->new_values === $manualNotice->data && $dispatch->new_values['sent_at'] === '2026-11-29T12:00:00+08:00'
+        && $dispatch->getRawOriginal('created_at') === $manualNotice->getRawOriginal('created_at'), 'Audit and notification timestamps or JSON differ');
+    $nextAllowed = $reminders->preview($senders[1], $missing, null, 'curriculum_missing')['next'];
+    verify($nextAllowed?->toIso8601String() === '2026-11-30T12:00:00+08:00', 'Preview lost 24-hour cooldown');
+    $manual = ['reminder_type' => 'curriculum_missing', 'title' => 'Cooldown QA', 'message' => 'Exact boundary'];
+    Carbon::setTestNow($nextAllowed->copy()->subSecond());
+    try {
+        $reminders->send($senders[1], $missing, $manual);
+        throw new LogicException('Cooldown ended early');
+    } catch (ValidationException $exception) {
+        verify(isset($exception->errors()['cooldown']), $exception->getMessage());
+    }
+    Carbon::setTestNow($nextAllowed);
+    $reminders->send($senders[1], $missing, $manual);
+    verify($reminders->dispatches()->where('entity_id', $missing->id)->count() === 2, 'Cooldown did not end at 24 hours');
+
+    $render = function (User $user, string $url, string $expected): void {
+        Auth::guard('web')->setUser($user);
+        $response = app(HttpKernel::class)->handle(Request::create($url));
+        verify($response->getStatusCode() === 200 && str_contains($response->getContent(), $expected), 'Unexpected response for '.$url.' ('.$response->getStatusCode().')');
+    };
+    $reviewTarget = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => 'submitted']);
+    app(CurriculumReviewService::class)->approve($reviewer, $reviewTarget, 'MariaDB QA');
+    $render($senders[0], route('faculty-admin.monitoring.index'), e($missing->name));
+    $render($senders[0], route('faculty-admin.monitoring.show', $missing), 'Cooldown QA');
+    $render($admins[0], route('university-admin.publications.index', ['search' => $program->name]), e($reviewTarget->name));
+    $render($admins[0], route('university-admin.publications.show', $reviewTarget), e($reviewTarget->name));
+    $render($manualRecipient, route('notifications.index'), '2026-11-29T12:00:00+08:00');
+    $report['application_routes'] = 'PASS: faculty monitoring, reminder history, publication queue and readiness, notification center';
+    $published = app(CurriculumPublicationService::class)->publish($admins[0], $reviewTarget);
+    $review = CurriculumReview::where('curriculum_id', $reviewTarget->id)->sole();
+    foreach ([$review->reviewed_at, $published->approved_at, $published->published_at] as $timestamp) {
+        verify($timestamp->toIso8601String() === $nextAllowed->toIso8601String(), 'Review/publication timestamp mismatch');
+    }
+    foreach (['curriculum.approved', 'curriculum.published'] as $action) {
+        $audit = AuditLog::where('action', $action)->where('entity_id', $reviewTarget->id)->sole();
+        verify($audit->created_at->toIso8601String() === $nextAllowed->toIso8601String(), 'Workflow audit timestamp mismatch');
+    }
+    $nativeEpoch = (int) DB::table('curricula')->where('id', $published->id)->selectRaw('UNIX_TIMESTAMP(published_at) AS epoch')->value('epoch');
+    verify($nativeEpoch - $published->published_at->timestamp === 3600, 'Unexpected SQL vs application timestamp interpretation');
+
+    $event = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains($event->command ?? '', 'curriculum:send-monev-reminders'));
+    verify($event?->timezone === 'Asia/Makassar', 'Missing WITA scheduler timezone');
+    foreach (['2026-11-29 23:59:00' => false, '2026-11-30 00:00:00' => true, '2026-11-30 08:00:00' => false] as $utc => $expected) {
+        Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
+        verify($event->isDue($app) === $expected, 'Unexpected scheduler boundary at '.$utc.' UTC');
+    }
+    $boundary = Curriculum::factory()->create(['status' => 'published', 'ratified_at' => '2024-02-29']);
+    $boundaryRecipient = actor(UserRole::STUDY_PROGRAM_ADMIN, $boundary->studyProgram);
+    foreach (['2026-02-27 15:59:59' => 0, '2026-02-27 16:00:00' => 1, '2028-02-28 15:59:59' => 1, '2028-02-28 16:00:00' => 2] as $utc => $expected) {
+        Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
+        verify(Artisan::call('curriculum:send-monev-reminders', ['--no-interaction' => true]) === 0, Artisan::output());
+        verify($boundaryRecipient->notifications()->count() === $expected, 'Unexpected Monev boundary at '.$utc.' UTC');
+    }
+    verify($boundary->fresh()->ratified_at->toDateString() === '2024-02-29'
+        && $boundaryRecipient->notifications()->orderBy('id')->get()->map(fn (Notification $notification) => $notification->data['due_date'])->all() === ['2026-02-28', '2028-02-29'], 'Date-only values shifted');
+    $report['timezone'] = ['scheduler', 'Monev boundaries', '24-hour cooldown', 'workflow and notification wall times'];
+    $report['sql_timestamp_epoch_offset_seconds'] = 3600;
+
+    verify(Artisan::call('migrate:reset', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+    verify(DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('TABLE_NAME')->all() === ['migrations']
+        && DB::table('migrations')->count() === 0, 'Full rollback left application tables or migration records');
+    $report['migration_reset'] = 'PASS: all 18 migrations rolled back on disposable database';
+}
 $report['result'] = 'PASS';
 file_put_contents($isolated.'/result.json', json_encode($report, JSON_PRETTY_PRINT));
 echo json_encode($report, JSON_PRETTY_PRINT).PHP_EOL;

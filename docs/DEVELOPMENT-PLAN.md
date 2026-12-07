@@ -1,5 +1,9 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 14D — Siklus dan kewajiban
+
+Phase 14D menambahkan siklus dengan tanggal pasti, kewajiban persisten, backfill konservatif, jadwal dalam ruang kerja, dan penjagaan publikasi berklasifikasi. Phase 14E menghubungkan verifikasi laporan dan penyelesaian siklus. Phase 14F mengalihkan pembaca jadwal dan pengiriman pengingat ke kewajiban. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)
+
 ## Phase 14C — Pembaruan Kurikulum
 
 Draft pembaruan, penyalinan akademik dan PDF privat, serta penggunaan kembali alur review dan publikasi dicatat di [validasi Phase 14C](PHASE-14C-VALIDATION.md). [Rencana Phase 14](PHASE-14-IMPLEMENTATION-PLAN.md) menetapkan tahap lanjutan sebelum rilis.

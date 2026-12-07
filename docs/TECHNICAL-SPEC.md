@@ -1,5 +1,9 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14D — Transaksi siklus Monev
+
+`MonevCycleService` mengunci Prodi dan memuat ulang kandidat kurikulum, membuat siklus dan dua kewajiban di dalam transaksi publikasi awal. Pembentukan ulang aman dengan identitas pembuka dan slot aktif unik. Pembuatan usulan berklasifikasi memvalidasi jenis, Prodi dan siklus aktif setelah mengunci Prodi dan kurikulum. Publikasi Minor/Rekonstruksi berhenti sebelum arsip, audit atau notifikasi. Rencana transisi Rekonstruksi baru dapat diterapkan setelah verifikasi nyata terhubung pada Phase 14E. `MonevReminderService` masih menggunakan tanggal pengesahan publikasi aktif selama masa kompatibilitas. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)
+
 ## Phase 14C — Transaksi pembaruan
 
 `CurriculumUpdateService` memuat ulang aktor, mengunci Prodi dan versi yang dimilikinya, memvalidasi ID sumber yang dikonfirmasi, lalu mengalokasikan nomor berikutnya dan membuat draft pada slot Phase 14B. Penyalinan memakai peta ID semester dan menyimpan snapshot mata kuliah sebagaimana tersimpan pada sumber. `DocumentService` menyalin PDF ke path privat milik draft dan menghapus hasil salinan ketika transaksi dibatalkan. Audit dalam transaksi yang sama mencatat pembuatan draft. Pengajuan mencatat ID semua salinan yang disetujui Admin Prodi. Lihat [validasi Phase 14C](PHASE-14C-VALIDATION.md) untuk rekonsiliasi file dan batas Monev.

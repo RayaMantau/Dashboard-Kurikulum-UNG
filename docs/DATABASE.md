@@ -1,5 +1,9 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Phase 14D — Siklus dan kewajiban Monev
+
+`monev_cycles` menyimpan Prodi, kurikulum pembuka dalam Prodi yang sama, `anchor_on` (DATE), `closed_at` dan audit timestamps. Slot virtual unik per Prodi berlaku selama siklus terbuka. `monev_obligations` menyimpan jenis dan `due_on` (DATE) dengan keunikan jenis per siklus. `curricula.monev_obligation_id` adalah FK nullable untuk hubungan usulan Minor atau Rekonstruksi. Identitas dan tanggal dijaga oleh service dan model. Kalkulasi Phase 11 di bawah tetap berlaku untuk pengingat sementara dan tampilan kompatibilitas. [Skema dan backfill](PHASE-14D-VALIDATION.md)
+
 ## Phase 14C — Metadata pembaruan
 
 `curricula.update_type` dan `curricula.update_reason` nullable untuk entri awal dan data lama. Draft pembaruan memasok keduanya bersama `source_curriculum_id` dan nomor versi. `documents.copied_for_update` bernilai false secara default dan menandai salinan pada draft. Kolom tanggal pengesahan dan link file yang sudah nullable tetap kosong saat draft pembaruan dibuat. Kedua tahun independen dari indeks identitas versi.

@@ -1,6 +1,6 @@
 # Release checklist dan manual QA
 
-- [ ] Publikasi pembaruan terkait Monev mewajibkan laporan terverifikasi. Phase 14C merupakan tahap pengembangan dan menunggu integrasi Phase 14D–14F serta persetujuan rilis.
+- [ ] Publikasi pembaruan terkait Monev mewajibkan laporan terverifikasi. Phase 14D adalah tahap pengembangan lokal. Rilis menunggu verifikasi laporan, integrasi pengingat, rehearsal dan persetujuan rilis.
 - [ ] Rehearsal additive, backup dan restore, identitas versi, pengecualian data lama, serta hasil konkurensi target tercatat.
 
 Checklist operator untuk setiap deployment. Kotak kosong berarti belum diverifikasi

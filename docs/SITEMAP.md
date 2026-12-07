@@ -1,5 +1,9 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Phase 14D — Siklus Monev internal
+
+`GET /internal/program-studi/{studyProgram}/siklus-monev` (`internal.monev-cycles.show`) menampilkan siklus dan kewajiban pada Prodi terpilih untuk pengguna internal dalam scope. Tautan tersedia di ruang kerja Kurikulum dan riwayat versi. [Cakupan akses](PERMISSIONS.md)
+
 ## Phase 14C — Konfirmasi pembaruan
 
 - GET `/admin/kurikulum/{curriculum}/pembaruan` menampilkan versi aktif yang dipilih dan form konfirmasi.

@@ -12,6 +12,14 @@
         <x-internal.status-badge :status="\App\Enums\CurriculumStatus::tryFrom((string) $curriculum->getRawOriginal('status'))" />
         <p>Dibuat: {{ $curriculum->created_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Waktu belum tercatat' }}</p>
         <p>Riwayat versi ini bersifat hanya baca. Informasi status di atas tidak menambahkan peristiwa ke riwayat.</p>
+        @can('viewForProgram', [\App\Models\MonevCycle::class, $curriculum->studyProgram])
+            @if($obligation = $curriculum->monevObligation)
+                <p>Kewajiban terkait {{ $obligation->type->label() }} &middot; {{ $obligation->due_on->locale('id')->translatedFormat('j F Y') }}</p>
+            @elseif($curriculum->requiresMonevVerification())
+                <p>Versi ini belum memiliki kewajiban Monev yang terhubung. Hubungi LPMPP untuk meninjau keterkaitan.</p>
+            @endif
+            <a href="{{ route('internal.monev-cycles.show', $curriculum->studyProgram) }}">Lihat siklus dan kewajiban Monev</a>
+        @endcan
     </header>
     <section class="portal-card dashboard-section">
         <h2>Riwayat Workflow</h2>

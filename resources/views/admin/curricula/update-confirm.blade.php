@@ -40,6 +40,23 @@
             @error('update_type') <p id="update-type-error" class="field-error" role="alert">{{ $message }}</p> @enderror
         </div>
         <div class="form-field">
+            <label for="monev_obligation_id">Kewajiban Monev</label>
+            <select id="monev_obligation_id" name="monev_obligation_id" aria-invalid="{{ $errors->has('monev_obligation_id') ? 'true' : 'false' }}" aria-describedby="monev-obligation-help @error('monev_obligation_id') monev-obligation-error @enderror">
+                <option value="">Tanpa kewajiban (Reguler)</option>
+                @foreach($cycle?->obligations ?? [] as $obligation)
+                    <option value="{{ $obligation->id }}" @selected((string) old('monev_obligation_id') === (string) $obligation->id)>{{ $obligation->type->label() }} · {{ $obligation->due_on->locale('id')->translatedFormat('j F Y') }}</option>
+                @endforeach
+            </select>
+            <p id="monev-obligation-help">
+                @if($cycle)
+                    Pilih kewajiban yang sesuai untuk Minor atau Rekonstruksi. Draft dapat ditinjau sebelum laporan diverifikasi.
+                @else
+                    Kewajiban siklus belum tersedia. Hubungi LPMPP untuk meninjau bukti historis. Pembaruan reguler tetap tersedia.
+                @endif
+            </p>
+            @error('monev_obligation_id') <p id="monev-obligation-error" class="field-error" role="alert">{{ $message }}</p> @enderror
+        </div>
+        <div class="form-field">
             <label for="update_reason">Alasan Pembaruan (wajib)</label>
             <textarea id="update_reason" name="update_reason" rows="5" required maxlength="10000" aria-invalid="{{ $errors->has('update_reason') ? 'true' : 'false' }}" @error('update_reason') aria-describedby="update-reason-error" @enderror>{{ is_string(old('update_reason')) ? old('update_reason') : '' }}</textarea>
             @error('update_reason') <p id="update-reason-error" class="field-error" role="alert">{{ $message }}</p> @enderror

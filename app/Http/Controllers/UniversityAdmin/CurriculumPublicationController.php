@@ -52,6 +52,7 @@ class CurriculumPublicationController extends Controller
         return view('university-admin.publications.show', [
             'curriculum' => $curriculum,
             'readiness' => $submission->readiness($curriculum),
+            'requiresMonevVerification' => $curriculum->requiresMonevVerification(),
             'previousCurricula' => Curriculum::query()->where('study_program_id', $curriculum->study_program_id)
                 ->where('status', CurriculumStatus::PUBLISHED)->orderBy('id')->get(),
         ]);

@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14D — Tampilan siklus Monev
+
+Ruang kerja Admin Prodi menampilkan kurikulum pembuka, tanggal acuan, tenggat Minor dan Rekonstruksi, serta panduan LPMPP ketika bukti sejarah perlu ditinjau. Kolom riwayat tetap memberi konteks jadwal per versi. Form pembaruan meminta kewajiban sesuai jenis Minor/Rekonstruksi dan menyediakan pilihan tanpa kewajiban untuk Reguler. Halaman internal siklus menampilkan riwayat dalam scope pengguna dan menjelaskan sumber pengingat otomatis sementara. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)
+
 ## Phase 14C — Konfirmasi dan ringkasan versi
 
 Ruang kerja menampilkan aksi pembaruan saat versi aktif memenuhi syarat dan aksi lanjut atau detail saat terdapat versi dalam proses. Form menggunakan komponen portal yang sama, menampilkan kedua tahun, status, jumlah data yang disalin dan bukti yang diperlukan. PDF salinan ditandai pada Kelola Dokumen dan dikonfirmasi melalui form pengajuan.

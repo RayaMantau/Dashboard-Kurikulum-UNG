@@ -1,5 +1,9 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 14D — Akses siklus
+
+Admin Prodi dan Kaprodi aktif membaca siklus Prodi penugasan. Admin Fakultas aktif membaca siklus Prodi aktif dalam Fakultas aktif penugasan. Admin Universitas aktif membaca seluruh Prodi. Admin Prodi memilih kewajiban aktif yang cocok saat membuat draft berklasifikasi. Publikasi Minor dan Rekonstruksi memerlukan laporan terverifikasi. Antarmuka Phase 14D hanya membaca siklus. Resolusi bukti oleh LPMPP dan verifikasi laporan mengikuti fase berikutnya. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)
+
 ## Phase 14C — Pembaruan berscope
 
 Admin Prodi aktif dapat melihat konfirmasi dan membuat draft pembaruan dari versi aktif Prodi sendiri. Informasi sumber, jenis dan alasan tersedia di ruang kerja dan detail internal sesuai kebijakan akses. Kaprodi meninjau pengajuan Prodi sendiri. Admin Universitas memegang kewenangan publikasi. PDF salinan mengikuti kendali akses dokumen versi tujuan, dan SK tetap privat.

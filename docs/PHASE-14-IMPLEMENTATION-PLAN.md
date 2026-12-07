@@ -14,7 +14,7 @@ Phase 14A supplies the architecture review. Phase 14B implementation is authoriz
 | 14G | Rehearse legacy upgrade, concurrency, rollback and full regression | 14B–14F feature-complete |
 | 14H | Prepare release evidence and operator handoff | Passing 14G and separate authorization for any production action |
 
-Build cycle identity before report endpoints so reporting has a durable obligation to target. Switch the reminder reader/writer after verification is available so the sender can enforce completion suppression from its first run. Add the verified-report gate to publication in 14E. Keep draft preparation, submission and Kaprodi review available before verification. Enable interdependent features together after 14G. Phase 14B must not be released independently before the replacement update workflow is ready.
+Build cycle identity before report endpoints so reporting has a durable obligation to target. Switch the reminder reader/writer after verification is available so the sender can enforce completion suppression from its first run. Block Monev publication in 14D until 14E can validate a real verified report. Keep draft preparation, submission and Kaprodi review available before verification. Enable interdependent features together after 14G. Phase 14B must not be released independently before the replacement update workflow is ready.
 
 ## 14B — Curriculum identity and workspace
 
@@ -46,15 +46,10 @@ Implementation and validation evidence are recorded in [Phase 14C validation](PH
 
 ## 14D — Monev cycles and obligations
 
-**Implementation**
-
-- Add `monev_cycles` and `monev_obligations` with exact dates, unique cycle/kind and opening curriculum relationships. Add nullable curriculum cycle and obligation references after the tables exist. Restrict historical deletions and enforce same-Prodi associations. Add an open-cycle uniqueness guard if verified on both engines.
-- Create cycle and obligation services. Use the existing publication transaction for initial/reconstruction activation and for associating minor and ordinary publications to the open cycle. Keep unresolved legacy attribution explicit. Respect the approved handling of reconstruction verification/publication ordering. Update the schedule projection in `CurriculumMonitoringService` behind the coordinated cutover, with a safe presentation for unresolved dates. Keep the new dispatch path inactive until 14F and cutover.
-
-**Acceptance and coverage**
-
-- Approved behavior covers initial publication, ordinary updates, minor updates, reconstruction, late publications and publication rollback. Schedule uses WITA and +2/+4 no-overflow calendar arithmetic. Freeze time for due day, one day before/after, leap day, timezone disagreement and overdue handling. Verify anchor preservation, exact once-only cycle creation and historical obligation links.
-- Unresolved legacy rows remain readable and appear on a resolution report. Backfill reruns preserve prior attributions and do not invent dates.
+- Persist one open cycle per Prodi and two exact-date obligations per cycle. Store the opening curriculum and the nullable curriculum-to-obligation reference. Carry current identity across ordinary academic versions without storing a cycle ID on every version.
+- Anchor on exact ratification dates with decree and publication evidence. Resolve the single unambiguous opening record on upgrade. Preserve unclear history and require authorized, audited resolution before assigning a cycle.
+- Initialize atomically in the initial publication transaction. Allow linked draft preparation and review before verification. Keep classified publications blocked pending Phase 14E, including legacy classified drafts without an obligation link.
+- Prepare the academic transition for verified reconstruction rollover. Keep public, reminder and dashboard projections on the existing compatibility path pending 14F. [Phase 14D validation](PHASE-14D-VALIDATION.md)
 
 ## 14E — Private report submission and verification
 

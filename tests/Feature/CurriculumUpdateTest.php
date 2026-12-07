@@ -13,6 +13,7 @@ use App\Models\Notification;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Curriculum\CurriculumUpdateService;
+use App\Services\Curriculum\MonevCycleService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -268,7 +269,11 @@ class CurriculumUpdateTest extends TestCase
     {
         $admin = $this->admin();
         $source = $this->published($admin);
-        $draft = app(CurriculumUpdateService::class)->create($admin, $source, CurriculumUpdateType::MONEV_MINOR, 'Perbaikan ringan.');
+        $source->update(['ratified_at' => '2024-07-01']);
+        Document::factory()->create(['curriculum_id' => $source->id, 'document_type' => Document::RATIFICATION_DECREE]);
+        $cycle = app(MonevCycleService::class)->initialize($source->studyProgram, $source);
+        $minor = $cycle->obligations()->where('type', 'minor')->sole();
+        $draft = app(CurriculumUpdateService::class)->create($admin, $source, CurriculumUpdateType::MONEV_MINOR, 'Perbaikan ringan.', $minor->id);
 
         $this->actingAs($admin)->putJson(route('admin.curricula.update', $draft), [
             ...$draft->only(['name', 'year', 'total_sks', 'total_semesters']),

@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Curriculum;
 use App\Models\CurriculumReview;
 use App\Models\Document;
+use App\Models\MonevObligation;
 use App\Models\Notification;
 use App\Models\StudyProgram;
 use App\Models\User;
@@ -17,6 +18,8 @@ use App\Services\Curriculum\CurriculumReviewService;
 use App\Services\Curriculum\CurriculumService;
 use App\Services\Curriculum\CurriculumUpdateService;
 use App\Services\Curriculum\FacultyReminderService;
+use App\Services\Curriculum\MonevCycleService;
+use App\Services\Curriculum\MonevReminderService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
@@ -50,9 +53,9 @@ verify(in_array($engineOption, ['', '--mariadb', '--mariadb-mysql-driver'], true
 $mariaDb = $engineOption !== '';
 $connection = $engineOption === '--mariadb' ? 'mariadb' : 'mysql';
 $port = $mariaDb ? 33317 : 33316;
-$runtimeRelative = $mariaDb ? 'storage/logs/phase14c-mariadb' : 'storage/logs/phase14c-mysql';
+$runtimeRelative = $mariaDb ? 'storage/logs/phase14d-mariadb' : 'storage/logs/phase14d-mysql';
 $runtime = $root.'/'.$runtimeRelative;
-$databasePrefix = 'simkur_phase14c_';
+$databasePrefix = 'simkur_phase14d_';
 $password = $mariaDb ? getenv('SIMKUR_MARIADB_TEST_PASSWORD') : '';
 verify(PHP_SAPI === 'cli' && ! is_file($root.'/bootstrap/cache/config.php'), 'CLI and uncached configuration required.');
 verify(! $mariaDb || (is_string($password) && $password !== ''), 'MariaDB requires a disposable server password.');
@@ -134,11 +137,26 @@ if ($worker) {
             'update' => app(CurriculumUpdateService::class)->create(
                 User::findOrFail($actorId), Curriculum::findOrFail($targetId), CurriculumUpdateType::REGULAR, 'Concurrent curriculum update.'
             ),
+            'minor-update', 'reconstruction-update' => (function () use ($actorId, $targetId, $scenario): Curriculum {
+                $obligation = MonevObligation::findOrFail($targetId);
+
+                return app(CurriculumUpdateService::class)->create(
+                    User::findOrFail($actorId),
+                    $obligation->cycle->anchorCurriculum,
+                    $scenario === 'minor-update' ? CurriculumUpdateType::MONEV_MINOR : CurriculumUpdateType::RECONSTRUCTION,
+                    'Concurrent linked update.',
+                    $obligation->id,
+                );
+            })(),
             'publication' => app(CurriculumPublicationService::class)->publish(User::findOrFail($actorId), Curriculum::findOrFail($targetId)),
             'manual' => app(FacultyReminderService::class)->send(User::findOrFail($actorId), StudyProgram::findOrFail($targetId), [
                 'reminder_type' => 'curriculum_missing', 'title' => 'Reminder', 'message' => 'Different message '.$actorId,
             ]),
-            'monev' => verify(Artisan::call('curriculum:send-monev-reminders', ['--no-interaction' => true]) === 0, Artisan::output()),
+            'monev' => app(MonevReminderService::class)->send(),
+            'cycle' => verify(app(MonevCycleService::class)->initialize(
+                Curriculum::findOrFail($targetId)->studyProgram, Curriculum::findOrFail($targetId)
+            ) !== null, 'Cycle initialization must return the current cycle.'),
+            'cycle-or-publish' => app(MonevCycleService::class)->initialize(Curriculum::findOrFail($targetId)->studyProgram, Curriculum::findOrFail($targetId)),
         };
         echo json_encode(['result' => 'success', 'connection' => $id]);
     } catch (QueryException $exception) {
@@ -153,7 +171,7 @@ if ($worker) {
     exit;
 }
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
-verify(DB::table('migrations')->count() === 20, 'Fresh migration count');
+verify(DB::table('migrations')->count() === 21, 'Fresh migration count');
 function actor(UserRole $role, StudyProgram $program): User
 {
     return User::factory()->create(['role' => $role, 'is_active' => true,
@@ -228,8 +246,8 @@ $reviewer = actor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
 $old = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => 'published']);
 $target = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => 'approved']);
 $engines = DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('ENGINE');
-verify($engines->count() === 19 && $engines->every(fn (string $engine): bool => $engine === 'InnoDB'), 'Expected 19 InnoDB tables');
-$report = ['engine' => $identity, 'driver' => $connection, 'database' => $database, 'fresh_migrations' => 20, 'innodb_tables' => $engines->count(), 'session_timezone' => $effective->time_zone];
+verify($engines->count() === 21 && $engines->every(fn (string $engine): bool => $engine === 'InnoDB'), 'Expected 21 InnoDB tables');
+$report = ['engine' => $identity, 'driver' => $connection, 'database' => $database, 'fresh_migrations' => 21, 'innodb_tables' => $engines->count(), 'session_timezone' => $effective->time_zone];
 $initialProgram = StudyProgram::factory()->create();
 $initialActors = [actor(UserRole::STUDY_PROGRAM_ADMIN, $initialProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $initialProgram)];
 $report['initial_creation'] = compete('initial', $initialProgram, $initialActors, [$initialProgram->id, $initialProgram->id]);
@@ -273,6 +291,49 @@ foreach ($recipients as $recipient) {
     $milestones = $recipient->notifications()->where('data->curriculum_id', $dueCurriculum->id)->pluck('type')->sort()->values()->all();
     verify($milestones === ['monev_minor_due', 'reconstruction_due'], 'Milestone count mismatch');
 }
+$cycleProgram = StudyProgram::factory()->create();
+$cycleActors = [actor(UserRole::UNIVERSITY_ADMIN, $cycleProgram), actor(UserRole::UNIVERSITY_ADMIN, $cycleProgram)];
+$cycleAnchor = Curriculum::factory()->withRatification()->create([
+    'study_program_id' => $cycleProgram->id, 'status' => 'published', 'published_at' => now(), 'ratified_at' => '2024-02-29',
+]);
+$report['cycle_initialization'] = compete('cycle', $cycleProgram, $cycleActors, [$cycleAnchor->id, $cycleAnchor->id]);
+$cycle = $cycleProgram->monevCycles()->sole();
+verify(array_column($report['cycle_initialization']['workers'], 'result') === ['success', 'success']
+    && DB::table('monev_obligations')->where('monev_cycle_id', $cycle->id)->orderBy('due_on')->pluck('due_on')->all() === ['2026-02-28', '2028-02-29'], 'Duplicate cycle or shifted calendar dates');
+$firstPublicationProgram = StudyProgram::factory()->create();
+$firstPublication = Curriculum::factory()->readyForReview()->create(['study_program_id' => $firstPublicationProgram->id, 'status' => 'approved']);
+$report['cycle_vs_publication'] = compete(['cycle-or-publish', 'publication'], $firstPublicationProgram, $cycleActors, [$firstPublication->id, $firstPublication->id]);
+verify(array_column($report['cycle_vs_publication']['workers'], 'result') === ['success', 'success']
+    && $firstPublicationProgram->monevCycles()->sole()->obligations()->count() === 2
+    && $firstPublication->fresh()->status->value === 'published', 'Initial publication and cycle initialization became inconsistent');
+$archivedCycleVersion = Curriculum::factory()->create(['study_program_id' => $cycleProgram->id, 'status' => 'archived']);
+$foreignCycleVersion = Curriculum::factory()->create(['status' => 'archived']);
+foreach ([
+    1062 => fn () => DB::table('monev_cycles')->insert(['study_program_id' => $cycleProgram->id, 'anchor_curriculum_id' => $archivedCycleVersion->id, 'anchor_on' => '2026-01-01']),
+    1452 => fn () => DB::table('monev_cycles')->insert(['study_program_id' => $cycleProgram->id, 'anchor_curriculum_id' => $foreignCycleVersion->id, 'anchor_on' => '2026-01-01', 'closed_at' => now()]),
+] as $errno => $write) {
+    try {
+        $write();
+        throw new LogicException('Expected cycle constraint rejection');
+    } catch (QueryException $exception) {
+        verify((int) ($exception->errorInfo[1] ?? 0) === $errno, $exception->getMessage());
+    }
+}
+try {
+    DB::table('monev_obligations')->insert(['monev_cycle_id' => $cycle->id, 'type' => 'minor', 'due_on' => '2026-02-28']);
+    throw new LogicException('Expected the duplicate obligation to fail');
+} catch (QueryException $exception) {
+    verify((int) ($exception->errorInfo[1] ?? 0) === 1062, $exception->getMessage());
+}
+$report['cycle_constraints'] = 'PASS: current slot, same-program anchor and obligation uniqueness';
+$cycleEditors = [actor(UserRole::STUDY_PROGRAM_ADMIN, $cycleProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $cycleProgram)];
+$cycleObligations = $cycle->obligations()->orderBy('due_on')->get();
+$report['linked_update_contention'] = compete(['minor-update', 'reconstruction-update'], $cycleProgram, $cycleEditors, $cycleObligations->modelKeys());
+$linkedDraft = $cycleProgram->curricula()->where('unfinished_slot', 1)->sole();
+verify(count(array_filter($report['linked_update_contention']['workers'], fn ($worker) => $worker['result'] === 'success')) === 1
+    && $linkedDraft->monevObligation->cycle->id === $cycle->id
+    && $cycle->obligations()->count() === 2, 'Linked update contention changed the cycle or created extra drafts');
+
 $updateProgram = StudyProgram::factory()->create();
 $updateAdmins = [actor(UserRole::STUDY_PROGRAM_ADMIN, $updateProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $updateProgram)];
 $source = Curriculum::factory()->readyForReview()->create(['study_program_id' => $updateProgram->id, 'status' => 'published', 'year' => 2024]);
@@ -287,7 +348,7 @@ try {
     $report['failed_updates'] = compete('update', $updateProgram, $updateAdmins, $updateTargets);
     verify(array_column($report['failed_updates']['workers'], 'reason') === ['Simulated audit failure', 'Simulated audit failure'], 'Both workers must reach the forced database rejection');
     verify($updateProgram->curricula()->count() === 1 && Storage::disk('documents')->allFiles() === $priorFiles, 'Failed concurrent update leaked drafts or files');
-    verify(AuditLog::where('action', 'curriculum.update_draft_created')->doesntExist(), 'Failed concurrent update left a successful audit');
+    verify(AuditLog::where('action', 'curriculum.update_draft_created')->whereIn('user_id', array_map(fn (User $actor): int => $actor->id, $updateAdmins))->doesntExist(), 'Failed concurrent update left a successful audit');
 } finally {
     DB::unprepared('DROP TRIGGER phase14c_qa_audit_failure');
 }
@@ -320,13 +381,13 @@ $legacy = Curriculum::factory()->create(['status' => 'published', 'published_at'
 $document = Document::factory()->create(['curriculum_id' => $legacy->id]);
 $revision = Curriculum::factory()->create(['study_program_id' => $legacy->study_program_id, 'status' => 'revision', 'year' => $legacy->year]);
 $legacyConflict = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $legacy->study_program_id, 'status' => 'draft']);
-verify(Artisan::call('migrate:rollback', ['--step' => 4, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(Artisan::call('migrate:rollback', ['--step' => 5, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
 verify(DB::table('migrations')->count() === 16, 'Representative schema must have 16 migrations');
 $oldCurriculum = (array) DB::table('curricula')->find($legacy->id);
 $oldDocument = (array) DB::table('documents')->find($document->id);
 verify(! array_key_exists('ratified_at', $oldCurriculum) && ! array_key_exists('document_type', $oldDocument), 'Expected legacy schema');
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
-verify(DB::table('migrations')->count() === 20, 'Upgrade did not apply all four pending migrations');
+verify(DB::table('migrations')->count() === 21, 'Upgrade did not apply all five pending migrations');
 $upgraded = (array) DB::table('curricula')->find($legacy->id);
 verify([...$oldCurriculum, 'ratified_at' => null, 'external_document_url' => null] == array_intersect_key($upgraded, array_flip([...array_keys($oldCurriculum), 'ratified_at', 'external_document_url'])), 'Legacy metadata changed');
 verify($legacy->fresh()->version_number === 1 && $legacy->fresh()->status->value === 'published'
@@ -336,6 +397,29 @@ verify($legacy->fresh()->version_number === 1 && $legacy->fresh()->status->value
 verify($upgraded['update_type'] === null && $upgraded['update_reason'] === null, 'Legacy update metadata must remain null');
 verify([...$oldDocument, 'document_type' => 'curriculum', 'copied_for_update' => 0] == (array) DB::table('documents')->find($document->id), 'Legacy document changed');
 $report['additive_upgrade'] = 'PASS: existing records, dates and document default preserved';
+verify(Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(DB::table('migrations')->count() === 20, 'Expected Phase 14C schema');
+$migration14d = require database_path('migrations/2026_12_07_203855_create_monev_cycles_and_obligations.php');
+$migration14d->up();
+DB::statement('ALTER TABLE curricula DROP FOREIGN KEY curricula_monev_obligation_id_foreign');
+$retryAnchor = Curriculum::factory()->withRatification()->create(['status' => 'published', 'published_at' => now(), 'ratified_at' => '2024-02-29']);
+$before14d = $retryAnchor->fresh()->getRawOriginal();
+DB::unprepared("CREATE TRIGGER phase14d_qa_backfill_failure BEFORE INSERT ON monev_obligations FOR EACH ROW BEGIN IF NEW.type = 'reconstruction' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Phase 14D backfill failure'; END IF; END");
+try {
+    $migration14d->up();
+    throw new LogicException('Expected an injected backfill failure');
+} catch (QueryException $exception) {
+    verify(($exception->errorInfo[0] ?? null) === '45000', $exception->getMessage());
+    verify($retryAnchor->studyProgram->monevCycles()->doesntExist(), 'Cycle survived failed backfill');
+} finally {
+    DB::unprepared('DROP TRIGGER phase14d_qa_backfill_failure');
+}
+verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify($retryAnchor->fresh()->getRawOriginal() === $before14d
+    && $retryAnchor->studyProgram->monevCycles()->sole()->obligations()->count() === 2
+    && DB::table('migrations')->count() === 21, 'Phase 14D retry did not preserve legacy data and reconstruct both obligations');
+$report['phase14d_upgrade_and_recovery'] = 'PASS: Phase 14C rollback, durable schema, injected obligation failure and retry';
+
 $rollbackProgram = StudyProgram::factory()->create(['faculty_id' => $missing->faculty_id]);
 actor(UserRole::STUDY_PROGRAM_ADMIN, $rollbackProgram);
 $rollbackTarget = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => 'approved']);
@@ -440,7 +524,7 @@ if ($mariaDb) {
     $boundaryRecipient = actor(UserRole::STUDY_PROGRAM_ADMIN, $boundary->studyProgram);
     foreach (['2026-02-27 15:59:59' => 0, '2026-02-27 16:00:00' => 1, '2028-02-28 15:59:59' => 1, '2028-02-28 16:00:00' => 2] as $utc => $expected) {
         Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
-        verify(Artisan::call('curriculum:send-monev-reminders', ['--no-interaction' => true]) === 0, Artisan::output());
+        app(MonevReminderService::class)->send();
         verify($boundaryRecipient->notifications()->count() === $expected, 'Unexpected Monev boundary at '.$utc.' UTC');
     }
     verify($boundary->fresh()->ratified_at->toDateString() === '2024-02-29'
@@ -451,7 +535,7 @@ if ($mariaDb) {
     verify(Artisan::call('migrate:reset', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
     verify(DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('TABLE_NAME')->all() === ['migrations']
         && DB::table('migrations')->count() === 0, 'Full rollback left application tables or migration records');
-    $report['migration_reset'] = 'PASS: all 20 migrations rolled back on disposable database';
+    $report['migration_reset'] = 'PASS: all 21 migrations rolled back on disposable database';
 }
 $report['result'] = 'PASS';
 file_put_contents($isolated.'/result.json', json_encode($report, JSON_PRETTY_PRINT));

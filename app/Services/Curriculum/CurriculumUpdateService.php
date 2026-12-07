@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class CurriculumUpdateService
 {
-    public function __construct(private DocumentService $documents) {}
+    public function __construct(private DocumentService $documents, private MonevCycleService $cycles) {}
 
     public function preview(User $actor, Curriculum $source): Curriculum
     {
@@ -31,9 +31,9 @@ class CurriculumUpdateService
         ]);
     }
 
-    public function create(User $actor, Curriculum $source, CurriculumUpdateType $type, string $reason): Curriculum
+    public function create(User $actor, Curriculum $source, CurriculumUpdateType $type, string $reason, ?int $obligationId = null): Curriculum
     {
-        return DB::transaction(function () use ($actor, $source, $type, $reason): Curriculum {
+        return DB::transaction(function () use ($actor, $source, $type, $reason, $obligationId): Curriculum {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $program = StudyProgram::query()->lockForUpdate()->find($actor->study_program_id);
             abort_unless($program !== null && $program->id === $source->study_program_id, 403);
@@ -49,6 +49,7 @@ class CurriculumUpdateService
             if ($reason === '' || mb_strlen($reason) > 10000) {
                 throw ValidationException::withMessages(['update_reason' => 'Isi alasan pembaruan dengan maksimal 10.000 karakter.']);
             }
+            $this->cycles->validateAssociation($program, $type, $obligationId);
 
             $draft = $program->curricula()->make($source->only([
                 'name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'description',
@@ -58,6 +59,7 @@ class CurriculumUpdateService
                 'source_curriculum_id' => $source->id,
                 'update_type' => $type,
                 'update_reason' => $reason,
+                'monev_obligation_id' => $obligationId,
                 'status' => CurriculumStatus::DRAFT,
                 'created_by' => $actor->id,
                 'updated_by' => $actor->id,

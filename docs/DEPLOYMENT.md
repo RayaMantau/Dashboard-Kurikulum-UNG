@@ -1,6 +1,6 @@
 # Deployment — Dashboard Kurikulum UNG
 
-Phase 14C provides automatic update drafts. Phase 14 release remains blocked pending the verified-report publication prerequisite, cycle integration and the approved release gates. Rehearse additive migration, legacy classification and private file reconciliation on disposable data. [Phase 14C validation](PHASE-14C-VALIDATION.md)
+Phase 14D adds persistent cycles and obligations for local development. Production remains on the approved release pending verified reports, reminder cutover, rehearsal and release approval. Rehearse additive migration, legacy classification and private file reconciliation on disposable data. [Phase 14D validation](PHASE-14D-VALIDATION.md)
 
 Phase 11 menambah migration nullable ratified_at dan external_document_url pada
 curricula. Jalankan migrate --force sesuai prosedur backup/maintenance di bawah

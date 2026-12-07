@@ -1,6 +1,6 @@
 # Phase 14 — Approved Business Rules
 
-The project owner approved these rules for Phase 14 and authorized implementation through Phase 14B. The reporting and cycle rules guide later phases. [Phase 14 implementation plan](PHASE-14-IMPLEMENTATION-PLAN.md)
+The project owner approved these rules for Phase 14. Implementation is authorized locally through Phase 14D. [Phase 14 implementation plan](PHASE-14-IMPLEMENTATION-PLAN.md)
 
 ## Confirmed product requirements
 
@@ -13,7 +13,7 @@ Admin Prodi must be able to submit reports for both Monev Minor and Rekonstruksi
 | BR-14-01 | A minor curriculum improvement keeps the existing reconstruction deadline. |
 | BR-14-02 | If Monev Minor finds no academic changes are needed, a verified report completes the activity without creating a curriculum version. |
 | BR-14-03 | Reports may be submitted before or after the scheduled deadline. Receipt of a reminder is unnecessary. |
-| BR-14-04 | A Monev-linked curriculum update needs the corresponding verified report before publication. Preparation, submission and Kaprodi review may proceed before verification. Apply this rule when the reporting infrastructure is available. |
+| BR-14-04 | A Monev-linked curriculum update needs the corresponding verified report before publication. Preparation, submission and Kaprodi review may proceed before verification. Phase 14D blocks publication until Phase 14E can establish verified evidence. |
 | BR-14-05 | Reconstruction completes after both verification and publication. The reconstructed curriculum begins the next cycle. |
 | BR-14-06 | Minor improvement producing a new academic version requires a new ratification decree. Monev without academic change needs neither a new decree nor a new academic version. |
 | BR-14-07 | Each report attempt contains one required primary report and can include multiple optional supporting attachments. Preserve all attempts and decisions. |
@@ -25,7 +25,7 @@ Admin Prodi must be able to submit reports for both Monev Minor and Rekonstruksi
 
 ## Example cycle
 
-An initial cycle anchored in 2024 has a minor deadline in 2026 and a reconstruction deadline in 2028. A 2026 minor academic improvement updates both academic year fields as appropriate and obtains a new decree. The reconstruction deadline stays in 2028. A minor review finding no academic change can finish with a verified report and leaves the curriculum as published. Once LPMPP has verified the reconstruction report and published the reconstructed curriculum in 2028, the next cycle has deadlines in 2030 and 2032 under the two- and four-year schedule. Exact date selection and carry-forward implementation remain Phase 14D design work.
+An initial cycle anchored in 2024 has a minor deadline in 2026 and a reconstruction deadline in 2028. A 2026 minor academic improvement updates both academic year fields as appropriate and obtains a new decree. The reconstruction deadline stays in 2028. A minor review finding no academic change can finish with a verified report and leaves the curriculum as published. Once LPMPP has verified the reconstruction report and published the reconstructed curriculum in 2028, the next cycle has deadlines in 2030 and 2032 under the two- and four-year schedule. Phase 14D anchors the exact calendar schedule to the ratification date of the opening curriculum and preserves it through Regular and Minor work.
 
 ## Role boundaries
 

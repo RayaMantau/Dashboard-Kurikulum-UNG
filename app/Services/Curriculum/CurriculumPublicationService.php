@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\DB;
 
 class CurriculumPublicationService
 {
+    public function __construct(private MonevCycleService $cycles) {}
+
     public function publish(User $user, Curriculum $curriculum): Curriculum
     {
         return DB::transaction(function () use ($user, $curriculum) {
@@ -41,6 +43,10 @@ class CurriculumPublicationService
                 throw new DomainException('Anda tidak memiliki akses untuk mempublikasikan kurikulum ini.');
             }
             $this->validateStatus($curriculum);
+            if ($curriculum->requiresMonevVerification()) {
+                throw new DomainException('Publikasi pembaruan Monev menunggu laporan terverifikasi. Verifikasi laporan belum tersedia.');
+            }
+
             app(CurriculumSubmissionService::class)->validateCompleteness($curriculum);
 
             $previousPublishedCurricula = $relatedCurricula->where('id', '!=', $curriculum->id);
@@ -68,6 +74,10 @@ class CurriculumPublicationService
                 'published_at' => now(),
                 'archived_at' => null,
             ]);
+
+            if ($previousPublishedCurricula->isEmpty() && $curriculum->getRawOriginal('update_type') === null) {
+                $this->cycles->initialize($program, $curriculum);
+            }
 
             if (! $curriculum->legacy_unfinished) {
                 // Retain the database reservation when older unfinished records still exist.

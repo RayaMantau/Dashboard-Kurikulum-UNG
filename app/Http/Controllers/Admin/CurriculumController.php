@@ -12,6 +12,7 @@ use App\Models\Curriculum;
 use App\Models\Document;
 use App\Services\Curriculum\CurriculumService;
 use App\Services\Curriculum\CurriculumUpdateService;
+use App\Services\Curriculum\MonevCycleService;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,11 +20,14 @@ use Illuminate\View\View;
 
 class CurriculumController extends Controller
 {
-    public function confirmUpdate(Request $request, Curriculum $curriculum, CurriculumUpdateService $service): View
+    public function confirmUpdate(Request $request, Curriculum $curriculum, CurriculumUpdateService $service, MonevCycleService $cycles): View
     {
+        $source = $service->preview($request->user(), $curriculum);
+
         return view('admin.curricula.update-confirm', [
-            'source' => $service->preview($request->user(), $curriculum),
+            'source' => $source,
             'types' => CurriculumUpdateType::cases(),
+            'cycle' => $cycles->current($source->studyProgram),
         ]);
     }
 
@@ -34,6 +38,7 @@ class CurriculumController extends Controller
             $curriculum,
             CurriculumUpdateType::from($request->validated('update_type')),
             $request->validated('update_reason'),
+            $request->filled('monev_obligation_id') ? $request->integer('monev_obligation_id') : null,
         );
 
         return redirect()->route('admin.curricula.edit', $draft)->with('success', 'Draft pembaruan kurikulum berhasil dibuat.');
@@ -79,13 +84,18 @@ class CurriculumController extends Controller
         return redirect()->route('admin.curricula.edit', $curriculum)->with('success', 'Kurikulum berhasil diperbarui.');
     }
 
-    public function index(CurriculumIndexRequest $request, CurriculumService $service): View
+    public function index(CurriculumIndexRequest $request, CurriculumService $service, MonevCycleService $cycles): View
     {
         $filters = $request->validated();
+        $overview = $service->overview($request->user(), $filters);
+        $program = $request->user()->studyProgram;
+        $cycle = $cycles->current($program);
 
         return view('admin.curricula.index', [
-            ...$service->overview($request->user(), $filters),
-            'studyProgram' => $request->user()->studyProgram,
+            ...$overview,
+            'studyProgram' => $program,
+            'cycle' => $cycle,
+            'unresolvedCycle' => $cycle === null ? $cycles->unresolvedReason($program) : null,
             'filters' => $filters,
             'statuses' => CurriculumStatus::cases(),
         ]);

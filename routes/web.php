@@ -14,6 +14,7 @@ use App\Http\Controllers\FacultyAdmin\CurriculumReminderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InternalCurriculumMonitoringController;
 use App\Http\Controllers\Kaprodi\CurriculumReviewController;
+use App\Http\Controllers\MonevCycleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicCurriculumController;
 use App\Http\Controllers\PublicCurriculumMonitoringController;
@@ -59,6 +60,7 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
     Route::post('/internal/notifikasi/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/internal/notifikasi/{notification}/read', [NotificationController::class, 'read'])->whereNumber('notification')->name('notifications.read');
     Route::get('/internal/kurikulum/{curriculum}/riwayat', CurriculumHistoryController::class)->can('view', 'curriculum')->name('internal.curricula.history');
+    Route::get('/internal/program-studi/{studyProgram}/siklus-monev', MonevCycleController::class)->name('internal.monev-cycles.show');
     Route::prefix('university-admin')->name('university-admin.')->middleware('can:access-role,"university_admin"')->group(function (): void {
         Route::get('/monitoring-kurikulum', InternalCurriculumMonitoringController::class)->name('monitoring.index');
         Route::get('/publikasi-kurikulum', [CurriculumPublicationController::class, 'index'])->name('publications.index');

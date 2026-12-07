@@ -40,6 +40,7 @@ class Curriculum extends Model
         'version_number' => 'integer',
         'source_curriculum_id' => 'integer',
         'update_type' => CurriculumUpdateType::class,
+        'monev_obligation_id' => 'integer',
         'year' => 'integer',
         'effective_year' => 'integer',
         'ratified_at' => 'immutable_date',
@@ -67,7 +68,7 @@ class Curriculum extends Model
         });
 
         static::updating(function (self $curriculum): void {
-            if ($curriculum->isDirty(['study_program_id', 'version_number', 'source_curriculum_id', 'update_type', 'update_reason'])) {
+            if ($curriculum->isDirty(['study_program_id', 'version_number', 'source_curriculum_id', 'update_type', 'update_reason', 'monev_obligation_id'])) {
                 throw new DomainException('Identitas dan sumber versi kurikulum tidak dapat diubah.');
             }
         });
@@ -76,6 +77,16 @@ class Curriculum extends Model
     public function sourceCurriculum(): BelongsTo
     {
         return $this->belongsTo(self::class, 'source_curriculum_id');
+    }
+
+    public function requiresMonevVerification(): bool
+    {
+        return $this->monev_obligation_id !== null || ! in_array($this->getRawOriginal('update_type'), [null, CurriculumUpdateType::REGULAR->value], true);
+    }
+
+    public function monevObligation(): BelongsTo
+    {
+        return $this->belongsTo(MonevObligation::class);
     }
 
     public function studyProgram(): BelongsTo

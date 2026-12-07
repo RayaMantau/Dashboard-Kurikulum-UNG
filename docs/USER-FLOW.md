@@ -1,5 +1,9 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 14D — Meninjau jadwal Monev
+
+Admin Prodi membuka ruang kerja Kurikulum, memeriksa siklus dan tenggat, lalu memilih kewajiban aktif ketika menyiapkan draft Minor atau Rekonstruksi. Draft dapat melewati pengajuan dan review Kaprodi. Publikasi berklasifikasi menunggu verifikasi laporan. Pengguna internal berwenang dapat membuka riwayat siklus dari riwayat kurikulum. Jika tanggal awal belum dapat ditetapkan, hubungi LPMPP dengan bukti pengesahan dan publikasi. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)
+
 ## Phase 14C — Alur pembaruan
 
 1. Admin Prodi memilih **Perbarui Kurikulum**, memeriksa versi sumber dan mengisi jenis serta alasan.

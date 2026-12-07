@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 14D — Siklus Monev
+
+Tanggal pengesahan versi pembuka menetapkan siklus Prodi dan tenggat Monev Minor setelah dua tahun serta Rekonstruksi setelah empat tahun. Tahun akademik dan publikasi Reguler tidak menggeser tenggat. Admin Prodi dapat menyiapkan pembaruan terhadap kewajiban siklus aktif. Publikasi pembaruan Monev menunggu verifikasi laporan dari fase berikutnya. Jika bukti awal belum memadai, ruang kerja mengarahkan pengguna ke LPMPP. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)
+
 ## Phase 14C — Pembaruan Kurikulum
 
 Admin Prodi membuat satu draft dari kurikulum aktif. Draft membawa data akademik, kedua tahun dan salinan PDF biasa. Jenis dan alasan pembaruan dicatat untuk pengguna internal yang berwenang. Admin Prodi melengkapi bukti pengesahan versi tersebut dan meninjau kembali PDF sebelum mengajukan review. Versi aktif tetap tersedia hingga publikasi versi baru. Integrasi laporan dan siklus Monev mengikuti fase berikutnya.

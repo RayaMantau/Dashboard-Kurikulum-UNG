@@ -20,6 +20,18 @@
             <a class="primary-button action-button" href="{{ route('admin.curricula.update-draft.confirm', $active) }}">Perbarui Kurikulum</a>
         @endif
     </header>
+    @if($cycle || $unresolvedCycle)
+        <section class="portal-card dashboard-section" aria-labelledby="workspace-monev">
+            <h2 id="workspace-monev">Siklus Monev</h2>
+            @if($cycle)
+                @include('internal.monev-cycle-dates')
+                <p>Pengingat otomatis sementara masih mengikuti tanggal pengesahan kurikulum aktif.</p>
+            @else
+                <p>{{ $unresolvedCycle }} Hubungi LPMPP untuk meninjau bukti historis.</p>
+            @endif
+            <a href="{{ route('internal.monev-cycles.show', $studyProgram) }}">Lihat siklus dan kewajiban Monev</a>
+        </section>
+    @endif
     @if($conflicts !== [])
         <section class="portal-card dashboard-section" aria-labelledby="legacy-curriculum">
             <h2 id="legacy-curriculum">Data Kurikulum Perlu Ditinjau</h2>
@@ -79,7 +91,7 @@
             <div class="dashboard-table-wrap" role="region" aria-label="Daftar versi kurikulum" tabindex="0">
                 <table class="dashboard-table curriculum-table">
                     <caption class="sr-only">Versi kurikulum Program Studi {{ $studyProgram->name }}</caption>
-                    <thead><tr><th scope="col">Tahun Perbaikan Kurikulum</th><th scope="col">Tahun Berlaku</th><th scope="col">Total SKS</th><th scope="col">Semester</th><th scope="col">Tanggal Pengesahan</th><th scope="col">Monev Kurikulum</th><th scope="col">Dokumen</th><th scope="col">Status</th><th scope="col">Terakhir Diperbarui</th><th scope="col">Aksi</th></tr></thead>
+                    <thead><tr><th scope="col">Tahun Perbaikan Kurikulum</th><th scope="col">Tahun Berlaku</th><th scope="col">Total SKS</th><th scope="col">Semester</th><th scope="col">Tanggal Pengesahan</th><th scope="col">Monev Kurikulum (jadwal per versi)</th><th scope="col">Dokumen</th><th scope="col">Status</th><th scope="col">Terakhir Diperbarui</th><th scope="col">Aksi</th></tr></thead>
                     <tbody>
                         @foreach($curricula as $curriculum)
                             @php($status = \App\Enums\CurriculumStatus::tryFrom((string) $curriculum->getRawOriginal('status')))

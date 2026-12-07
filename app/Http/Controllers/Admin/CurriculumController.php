@@ -9,6 +9,7 @@ use App\Http\Requests\SaveCurriculumRequest;
 use App\Models\Curriculum;
 use App\Models\Document;
 use App\Services\Curriculum\CurriculumService;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,6 +28,18 @@ class CurriculumController extends Controller
         abort_unless($request->user()->studyProgram !== null, 403);
 
         return view('admin.curricula.edit', ['hasSk' => $curriculum->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists(), 'curriculum' => $curriculum, 'studyProgram' => $request->user()->studyProgram]);
+    }
+
+    public function show(Curriculum $curriculum): View
+    {
+        $curriculum->load([
+            'studyProgram.faculty',
+            'semesters' => fn (HasMany $query) => $query->orderBy('semester_number'),
+            'semesters.curriculumCourses' => fn (HasMany $query) => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id'),
+            'documents' => fn (HasMany $query) => $query->orderByDesc('id'),
+        ]);
+
+        return view('admin.curricula.show', compact('curriculum'));
     }
 
     public function store(SaveCurriculumRequest $request, CurriculumService $service): RedirectResponse

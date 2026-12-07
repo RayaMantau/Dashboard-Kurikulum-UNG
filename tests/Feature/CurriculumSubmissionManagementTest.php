@@ -284,7 +284,7 @@ class CurriculumSubmissionManagementTest extends TestCase
     public function test_index_links_draft_and_revision_to_confirmation_without_executing_submission(): void
     {
         [$actor, $draft] = $this->ready();
-        $revision = Curriculum::factory()->create(['study_program_id' => $actor->study_program_id, 'status' => CurriculumStatus::REVISION]);
+        $revision = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $actor->study_program_id, 'status' => CurriculumStatus::REVISION]);
         $response = $this->actingAs($actor)->get(route('admin.curricula.index'))->assertOk();
         foreach ([$draft, $revision] as $curriculum) {
             $response->assertSee('href="'.$this->url('confirm', $curriculum).'"', false)

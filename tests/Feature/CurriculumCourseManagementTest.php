@@ -88,7 +88,7 @@ class CurriculumCourseManagementTest extends TestCase
         $this->assertSame($semester->id, $audit->old_values['semester_id']);
         $this->assertSame($second->id, $audit->new_values['semester_id']);
 
-        $newVersion = Curriculum::factory()->create(['study_program_id' => $user->study_program_id]);
+        $newVersion = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $user->study_program_id]);
         $newSemester = Semester::factory()->create(['curriculum_id' => $newVersion->id]);
         $this->post($this->url('store', $newVersion), $this->data($newSemester, $course))->assertSessionHasNoErrors();
         $this->assertDatabaseHas('curriculum_courses', ['curriculum_id' => $newVersion->id, 'course_code' => 'IF201', 'course_name' => 'Dasar Pemrograman']);
@@ -115,7 +115,7 @@ class CurriculumCourseManagementTest extends TestCase
     public function test_empty_curriculum_guides_to_semesters_and_existing_inactive_flag_is_preserved(): void
     {
         [$user, $curriculum, $semester, $course] = $this->context();
-        $empty = Curriculum::factory()->create(['study_program_id' => $user->study_program_id]);
+        $empty = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $user->study_program_id]);
         $this->actingAs($user)->get($this->url('index', $empty))->assertOk()->assertSee('Belum ada semester pada kurikulum ini.');
         $this->get($this->url('create', $empty))->assertOk()->assertSee('Tambahkan semester terlebih dahulu')->assertDontSee('name="course_id"', false);
         $assignment = CurriculumCourse::factory()->create(['curriculum_id' => $curriculum->id, 'semester_id' => $semester->id, 'course_id' => $course->id, 'is_active' => false]);
@@ -207,7 +207,7 @@ class CurriculumCourseManagementTest extends TestCase
         [$user, $curriculum, $semester, $course] = $this->context();
         $this->actingAs($user);
         foreach ([$user->study_program_id, StudyProgram::factory()->create()->id] as $programId) {
-            $other = Curriculum::factory()->create(['study_program_id' => $programId]);
+            $other = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $programId]);
             $otherSemester = Semester::factory()->create(['curriculum_id' => $other->id]);
             $otherAssignment = CurriculumCourse::factory()->create(['curriculum_id' => $other->id, 'semester_id' => $otherSemester->id]);
             $this->get($this->url('edit', $curriculum, $otherAssignment))->assertForbidden();

@@ -168,7 +168,7 @@ class CurriculumHistoryTest extends TestCase
     public function test_exact_entity_filter_privacy_and_legacy_missing_actor(): void
     {
         [$admin, , $curriculum] = $this->context();
-        $other = Curriculum::factory()->create(['study_program_id' => $curriculum->study_program_id]);
+        $other = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $curriculum->study_program_id]);
         foreach ([
             [Course::class, $curriculum->id, 'curriculum.published'],
             [Curriculum::class, $other->id, 'curriculum.published'],

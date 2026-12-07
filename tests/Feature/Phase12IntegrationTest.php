@@ -85,8 +85,11 @@ class Phase12IntegrationTest extends TestCase
         $old = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::PUBLISHED, 'published_at' => now()->subYear()]);
         $oldPublication = $old->published_at;
         $this->login($editor);
-        $this->post(route('admin.curricula.store'), $this->metadata(['sk' => $this->pdf(), 'status' => 'published', 'study_program_id' => 999]))->assertSessionHasNoErrors()->assertRedirect();
-        $curriculum = Curriculum::where('name', 'Kurikulum Integrasi 2026')->sole();
+        $curriculum = Curriculum::factory()->create(['study_program_id' => $program->id, 'created_by' => $editor->id, 'total_semesters' => 1]);
+        $this->put(route('admin.curricula.update', $curriculum), $this->metadata(['sk' => $this->pdf(), 'status' => 'published', 'study_program_id' => 999]))
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $curriculum->refresh();
+        $this->assertSame('Kurikulum Integrasi 2026', $curriculum->name);
         $this->assertSame($editor->id, $curriculum->created_by);
         $this->assertSame($program->id, $curriculum->study_program_id);
         $this->assertSame(CurriculumStatus::DRAFT, $curriculum->status);
@@ -181,7 +184,7 @@ class Phase12IntegrationTest extends TestCase
                 $head = $this->actor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
             }
             if ($scenario === 'multiple') {
-                $ready = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id]);
+                $ready = Curriculum::factory()->legacyUnfinished()->readyForReview()->create(['study_program_id' => $program->id]);
                 $targets[] = [$program, $ready, 'curriculum_not_submitted', $admin];
             }
         }

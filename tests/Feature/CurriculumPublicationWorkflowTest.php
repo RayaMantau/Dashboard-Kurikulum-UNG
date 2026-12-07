@@ -151,9 +151,9 @@ class CurriculumPublicationWorkflowTest extends TestCase
     public function test_queue_search_and_faculty_filter_preserve_pagination_and_exclude_other_statuses(): void
     {
         $program = StudyProgram::factory()->create(['name' => 'Program Sasaran']);
-        Curriculum::factory()->count(16)->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::APPROVED]);
+        Curriculum::factory()->legacyUnfinished()->count(16)->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::APPROVED]);
         Curriculum::factory()->create(['status' => CurriculumStatus::APPROVED, 'name' => 'Fakultas lain']);
-        Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::SUBMITTED, 'name' => 'Belum disetujui']);
+        Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::SUBMITTED, 'name' => 'Belum disetujui']);
         $filters = ['faculty_id' => $program->faculty_id, 'search' => '  Sasaran  '];
         $response = $this->actingAs($this->actor(UserRole::UNIVERSITY_ADMIN))->get(route('university-admin.publications.index', $filters))
             ->assertOk()->assertDontSee('Fakultas lain')->assertDontSee('Belum disetujui');
@@ -172,7 +172,7 @@ class CurriculumPublicationWorkflowTest extends TestCase
         $counts = [];
         foreach ([0, 8] as $extra) {
             if ($extra > 0) {
-                foreach (Curriculum::factory()->count($extra)->create(['study_program_id' => $curriculum->study_program_id, 'status' => CurriculumStatus::REVISION]) as $other) {
+                foreach (Curriculum::factory()->legacyUnfinished()->count($extra)->create(['study_program_id' => $curriculum->study_program_id, 'status' => CurriculumStatus::REVISION]) as $other) {
                     CurriculumReview::create(['curriculum_id' => $other->id, 'reviewer_id' => $admin->id, 'status' => 'revision', 'notes' => 'Catatan tambahan']);
                 }
             }

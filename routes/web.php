@@ -136,9 +136,7 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
         Route::get('/kurikulum/tambah', [CurriculumController::class, 'create'])->can('create', Curriculum::class)->name('curricula.create');
         Route::post('/kurikulum', [CurriculumController::class, 'store'])->can('create', Curriculum::class)->name('curricula.store');
         Route::match(['put', 'patch'], '/kurikulum/{curriculum}', [CurriculumController::class, 'update'])->can('update', 'curriculum')->name('curricula.update');
-        Route::get('/kurikulum/{curriculum}', function (Curriculum $curriculum): View {
-            return view('admin.authorization-placeholder', ['title' => 'Kurikulum Prodi', 'resourceName' => $curriculum->name]);
-        })->can('view', 'curriculum')->name('curricula.show');
+        Route::get('/kurikulum/{curriculum}', [CurriculumController::class, 'show'])->can('view', 'curriculum')->name('curricula.show');
         Route::get('/kurikulum/{curriculum}/edit', [CurriculumController::class, 'edit'])->can('update', 'curriculum')->name('curricula.edit');
     });
 

@@ -11,12 +11,33 @@ use App\Models\Semester;
 use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Collection;
 
 /**
  * @extends Factory<Curriculum>
  */
 class CurriculumFactory extends Factory
 {
+    protected function store(Collection $results): void
+    {
+        foreach ($results as $curriculum) {
+            if ($curriculum->version_number === null) {
+                $curriculum->version_number = 1 + (int) Curriculum::query()
+                    ->where('study_program_id', $curriculum->study_program_id)->max('version_number');
+            }
+            if ($curriculum->legacy_unfinished) {
+                $curriculum->legacy_unfinished = in_array($curriculum->status, CurriculumStatus::unfinished(), true)
+                    && Curriculum::query()->where('study_program_id', $curriculum->study_program_id)->where('unfinished_slot', 1)->exists();
+            }
+            parent::store(collect([$curriculum]));
+        }
+    }
+
+    public function legacyUnfinished(): static
+    {
+        return $this->state(['legacy_unfinished' => true]);
+    }
+
     public function withRatification(): static
     {
         return $this->state(['ratified_at' => '2026-01-01', 'external_document_url' => 'https://example.test/kurikulum.pdf'])

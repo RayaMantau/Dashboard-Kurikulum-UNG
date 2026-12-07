@@ -1,5 +1,9 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14B — Workspace dan konkurensi
+
+`CurriculumService::saveMetadata()` mengunci pengguna lalu Prodi untuk entri awal, mengulangi otorisasi dan memeriksa versi yang ada sebelum menyimpan versi 1. Unique nomor serta slot virtual menjaga integritas lintas transaksi. Slot mengikuti status secara otomatis saat submit, revisi, approval dan publikasi. Publikasi tetap mengarsipkan versi aktif sebelumnya dalam transaksi. Untuk konflik lama, publikasi versi pemegang slot menyerahkan reservasi ke versi lama berikutnya bila pekerjaan belum selesai. Prosedur tersebut hanya memindahkan penanda database.
+
 ## Phase 12C - Manual Faculty reminders
 
 FacultyReminderService adalah writer pengingat manual. reason() menggunakan

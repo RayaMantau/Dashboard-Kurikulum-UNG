@@ -69,6 +69,13 @@ class CurriculumPublicationService
                 'archived_at' => null,
             ]);
 
+            if (! $curriculum->legacy_unfinished) {
+                // Retain the database reservation when older unfinished records still exist.
+                $nextLegacy = $program->curricula()->where('legacy_unfinished', true)
+                    ->whereIn('status', CurriculumStatus::unfinished())->orderBy('id')->lockForUpdate()->first();
+                Curriculum::withoutTimestamps(fn () => $nextLegacy?->forceFill(['legacy_unfinished' => false])->save());
+            }
+
             $this->createAuditLog(
                 $user,
                 $curriculum,

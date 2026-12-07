@@ -73,7 +73,7 @@ class CurriculumIndexTest extends TestCase
             ->assertDontSee($curriculum->name, false)->assertSee('2027')->assertSee('2028')
             ->assertSee('145,50')->assertSee('Lihat Semester')->assertSee('8 semester')->assertDontSee('Jumlah Semester')->assertSee('01/09/2026 12:30')
             ->assertSee('status-published', false)->assertSee('Dipublikasikan')
-            ->assertSee('href="'.route('admin.curricula.create').'"', false)->assertDontSee('href="'.route('admin.curricula.edit', $curriculum).'"', false);
+            ->assertDontSee('href="'.route('admin.curricula.create').'"', false)->assertDontSee('href="'.route('admin.curricula.edit', $curriculum).'"', false);
         $this->assertSame(8, $response->viewData('curricula')->first()->total_semesters);
         $this->assertMatchesRegularExpression('/href="'.preg_quote(route('admin.curricula.index'), '/').'"\s+aria-current="page"/', $response->getContent());
         $this->assertSame($before, $curriculum->fresh()->getAttributes());
@@ -96,7 +96,7 @@ class CurriculumIndexTest extends TestCase
         $user = $this->administrator();
         $own = Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'name' => 'Algoritma Lokal', 'year' => 2027]);
         $other = Curriculum::factory()->create(['name' => 'Algoritma Rahasia', 'year' => 2027]);
-        Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'name' => 'Tidak cocok', 'year' => 2020]);
+        Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'name' => 'Tidak cocok', 'year' => 2020, 'status' => CurriculumStatus::ARCHIVED]);
         $response = $this->actingAs($user)->get(route('admin.curricula.index', [
             'search' => $search, 'study_program_id' => $other->study_program_id,
         ]))->assertOk()->assertSee($own->name)->assertDontSee($other->name)->assertDontSee('Tidak cocok');
@@ -115,10 +115,10 @@ class CurriculumIndexTest extends TestCase
     {
         $user = $this->administrator();
         $own = Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'status' => $status, 'year' => 2027]);
-        Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'status' => $status, 'year' => 2020]);
-        Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'status' => $status === CurriculumStatus::DRAFT ? CurriculumStatus::ARCHIVED : CurriculumStatus::DRAFT, 'year' => 2027]);
+        Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $user->study_program_id, 'status' => $status, 'year' => 2020]);
+        Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $user->study_program_id, 'status' => $status === CurriculumStatus::DRAFT ? CurriculumStatus::ARCHIVED : CurriculumStatus::DRAFT, 'year' => 2027]);
         $other = Curriculum::factory()->create(['status' => $status, 'year' => 2039, 'name' => 'Kurikulum Prodi Lain']);
-        Curriculum::factory()->create(['study_program_id' => $other->study_program_id, 'status' => $status, 'year' => 2027]);
+        Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $other->study_program_id, 'status' => $status, 'year' => 2027]);
         $this->actingAs($user);
         foreach ([
             ['status' => $status->value],
@@ -138,8 +138,8 @@ class CurriculumIndexTest extends TestCase
     public function test_versions_order_by_year_then_id_descending(): void
     {
         $user = $this->administrator();
-        $old = Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'year' => 2020]);
-        $first = Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'year' => 2027]);
+        $old = Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'year' => 2020, 'status' => CurriculumStatus::ARCHIVED]);
+        $first = Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'year' => 2027, 'status' => CurriculumStatus::ARCHIVED]);
         $second = Curriculum::factory()->create(['study_program_id' => $user->study_program_id, 'year' => 2027]);
         $this->actingAs($user)->get(route('admin.curricula.index'))->assertOk()
             ->assertViewHas('curricula', fn ($rows): bool => $rows->modelKeys() === [$second->id, $first->id, $old->id]);
@@ -157,14 +157,14 @@ class CurriculumIndexTest extends TestCase
     public function test_pagination_preserves_validated_filters_only(): void
     {
         $user = $this->administrator();
-        Curriculum::factory()->count(16)->create(['study_program_id' => $user->study_program_id, 'name' => 'Versi Informatika', 'year' => 2027]);
-        $filters = ['search' => 'Informatika', 'status' => 'draft', 'year' => 2027, 'study_program_id' => 999];
+        Curriculum::factory()->count(16)->create(['study_program_id' => $user->study_program_id, 'name' => 'Versi Informatika', 'year' => 2027, 'status' => CurriculumStatus::ARCHIVED]);
+        $filters = ['search' => 'Informatika', 'status' => 'archived', 'year' => 2027, 'study_program_id' => 999];
         $response = $this->actingAs($user)->get(route('admin.curricula.index', $filters))->assertOk();
         $rows = $response->viewData('curricula');
         $this->assertCount(15, $rows);
         $this->assertSame(16, $rows->total());
         parse_str(parse_url($rows->nextPageUrl(), PHP_URL_QUERY), $query);
-        $this->assertSame(['search' => 'Informatika', 'status' => 'draft', 'year' => '2027', 'page' => '2'], $query);
+        $this->assertSame(['search' => 'Informatika', 'status' => 'archived', 'year' => '2027', 'page' => '2'], $query);
         $this->get($rows->nextPageUrl())->assertOk()->assertViewHas('curricula', fn ($rows): bool => $rows->count() === 1);
     }
 
@@ -185,7 +185,7 @@ class CurriculumIndexTest extends TestCase
         $this->get(route('admin.curricula.index'))->assertOk();
         $count = count(DB::getQueryLog());
         DB::disableQueryLog();
-        Curriculum::factory()->count(8)->create(['study_program_id' => $user->study_program_id]);
+        Curriculum::factory()->count(8)->create(['study_program_id' => $user->study_program_id, 'status' => CurriculumStatus::ARCHIVED]);
         $this->actingAs($user->fresh());
         DB::flushQueryLog();
         DB::enableQueryLog();

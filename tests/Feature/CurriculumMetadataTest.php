@@ -87,8 +87,9 @@ class CurriculumMetadataTest extends TestCase
             $this->assertDatabaseCount($table, 0);
         }
         $this->assertDatabaseHas('documents', ['curriculum_id' => $record->id, 'document_type' => Document::RATIFICATION_DECREE]);
-        $this->post(route('admin.curricula.store'), $this->data())->assertSessionHasNoErrors();
-        $this->assertDatabaseCount('curricula', 2);
+        $this->assertSame(1, $record->version_number);
+        $this->post(route('admin.curricula.store'), $this->data())->assertForbidden();
+        $this->assertDatabaseCount('curricula', 1);
     }
 
     public static function statuses(): array
@@ -121,7 +122,7 @@ class CurriculumMetadataTest extends TestCase
                 $this->assertSame($before, $record->fresh()->getAttributes());
             }
         }
-        $response = $this->get(route('admin.curricula.index'))->assertOk()->assertSee('Tambah Kurikulum');
+        $response = $this->get(route('admin.curricula.index'))->assertOk()->assertDontSee('Buat Kurikulum Awal');
         $link = 'href="'.route('admin.curricula.edit', $record).'"';
         if ($editable) {
             $response->assertSee($link, false);
@@ -255,14 +256,14 @@ class CurriculumMetadataTest extends TestCase
 
     public function test_validation_boundaries_and_json_errors(): void
     {
-        $this->actingAs($this->actor());
         foreach ([[0, 1, '0'], [65535, 255, '999.99']] as [$year, $semesters, $sks]) {
+            $this->actingAs($this->actor());
             $this->post(route('admin.curricula.store'), [...$this->data(), 'year' => $year, 'effective_year' => $year,
                 'total_semesters' => $semesters, 'total_sks' => $sks, 'description' => str_repeat('x', 10000)])
                 ->assertSessionHasNoErrors()->assertRedirect();
         }
         $this->assertDatabaseCount('curricula', 2);
-        $this->postJson(route('admin.curricula.store'), [...$this->data(), 'total_sks' => '1000', 'year' => -1])
+        $this->actingAs($this->actor())->postJson(route('admin.curricula.store'), [...$this->data(), 'total_sks' => '1000', 'year' => -1])
             ->assertUnprocessable()->assertJsonValidationErrors(['total_sks', 'year']);
     }
 

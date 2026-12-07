@@ -101,7 +101,7 @@ class FacultyReminderTest extends TestCase
         Curriculum::factory()->create(['study_program_id' => $this->program->id, 'status' => CurriculumStatus::PUBLISHED]);
         $factory = Curriculum::factory();
         $target = ($ready ? $factory->readyForReview() : $factory)->create(['study_program_id' => $this->program->id, 'status' => $status]);
-        Curriculum::factory()->create(['study_program_id' => $this->program->id, 'year' => 2040]);
+        Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $this->program->id, 'year' => 2040]);
         $before = DB::table('curricula')->orderBy('id')->get()->toJson();
         $this->send(['curriculum_id' => $target->id, 'reminder_type' => $type])->assertSessionHasNoErrors();
         $this->assertSame($target->id, Notification::sole()->data['curriculum_id']);
@@ -225,7 +225,7 @@ class FacultyReminderTest extends TestCase
     public function test_different_targets_and_changed_applicable_reason_have_separate_cooldowns(): void
     {
         $a = Curriculum::factory()->create(['study_program_id' => $this->program->id]);
-        $b = Curriculum::factory()->create(['study_program_id' => $this->program->id]);
+        $b = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $this->program->id]);
         foreach ([$a, $b] as $target) {
             $this->send(['curriculum_id' => $target->id, 'reminder_type' => 'curriculum_incomplete'])->assertSessionHasNoErrors();
         }
@@ -284,6 +284,11 @@ class FacultyReminderTest extends TestCase
             ->assertSee('&lt;img src=x onerror=alert(1)&gt;', false)->assertSee(route('admin.curricula.index'));
         $notification = Notification::sole();
         $this->assertNull($notification->read_at);
+
+        Curriculum::factory()->create(['study_program_id' => $this->program->id]);
+        $this->get(route('notifications.index'))->assertOk()->assertSee(route('admin.curricula.index'));
+        $this->get(route('admin.curricula.create'))->assertForbidden();
+
         $other = $this->recipient();
         $this->actingAs($other)->post(route('notifications.read', $notification))->assertNotFound();
         $this->actingAs($this->recipient)->post(route('notifications.read', $notification))->assertRedirect();

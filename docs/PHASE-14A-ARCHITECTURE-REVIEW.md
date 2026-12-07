@@ -1,5 +1,7 @@
 # Phase 14A — Requirement & Architecture Review
 
+This review records the proposals as made during Phase 14A. The subsequent [approved business rules](PHASE-14-BUSINESS-RULES.md) govern implementation where those proposals differ.
+
 ## Executive summary
 
 Use the Study Program as the entry point for one curriculum workspace. Keep the existing curriculum rows as versions, with one published version and at most one unfinished version after legacy conflicts are resolved. A dedicated action clones the active academic structure into a new draft. Continue to use Kaprodi review and University Admin publication. Model Monev cycles, obligations and report history separately so that reporting and verification can proceed independently of academic publication.

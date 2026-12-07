@@ -117,9 +117,9 @@ class RoleDashboardTest extends TestCase
         $other = StudyProgram::factory()->create(['name' => 'Prodi Rahasia Fakultas Lain']);
         $user = $this->userFor(UserRole::FACULTY_ADMIN, $own);
         Curriculum::factory()->create(['study_program_id' => $own->id, 'name' => 'Kurikulum Aktif Sendiri', 'status' => CurriculumStatus::PUBLISHED, 'created_at' => now()->subDays(2)]);
-        Curriculum::factory()->create(['study_program_id' => $own->id, 'status' => CurriculumStatus::REVISION]);
+        Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $own->id, 'status' => CurriculumStatus::REVISION]);
         Curriculum::factory()->create(['study_program_id' => $sibling->id, 'status' => CurriculumStatus::SUBMITTED]);
-        Curriculum::factory()->count(3)->create(['study_program_id' => $other->id, 'name' => 'Kurikulum Rahasia Fakultas Lain']);
+        Curriculum::factory()->legacyUnfinished()->count(3)->create(['study_program_id' => $other->id, 'name' => 'Kurikulum Rahasia Fakultas Lain']);
 
         $this->actingAs($user)->get(route('dashboard', ['faculty_id' => $other->faculty_id]))
             ->assertOk()->assertSee($own->name)->assertSee('Kurikulum Aktif Sendiri')
@@ -159,7 +159,7 @@ class RoleDashboardTest extends TestCase
         $other = StudyProgram::factory()->create(['faculty_id' => $own->faculty_id]);
         $user = $this->userFor(UserRole::HEAD_OF_STUDY_PROGRAM, $own);
         $pending = Curriculum::factory()->create(['study_program_id' => $own->id, 'name' => 'Pengajuan Sendiri', 'status' => CurriculumStatus::SUBMITTED]);
-        $approved = Curriculum::factory()->create(['study_program_id' => $own->id, 'name' => 'Review Sendiri', 'status' => CurriculumStatus::APPROVED]);
+        $approved = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $own->id, 'name' => 'Review Sendiri', 'status' => CurriculumStatus::APPROVED]);
         $published = Curriculum::factory()->create(['study_program_id' => $own->id, 'name' => 'Aktif Sendiri', 'status' => CurriculumStatus::PUBLISHED]);
         $foreign = Curriculum::factory()->create(['study_program_id' => $other->id, 'name' => 'Pengajuan Rahasia', 'status' => CurriculumStatus::SUBMITTED]);
         foreach ([$approved, $foreign] as $curriculum) {
@@ -247,7 +247,7 @@ class RoleDashboardTest extends TestCase
     {
         $program = StudyProgram::factory()->create();
         $user = $this->userFor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
-        $curricula = Curriculum::factory()->count(12)->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => now()]);
+        $curricula = Curriculum::factory()->legacyUnfinished()->count(12)->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => now()]);
         foreach ($curricula as $curriculum) {
             CurriculumReview::create(['curriculum_id' => $curriculum->id, 'reviewer_id' => $user->id, 'status' => 'revision', 'reviewed_at' => now()->subDay()]);
         }

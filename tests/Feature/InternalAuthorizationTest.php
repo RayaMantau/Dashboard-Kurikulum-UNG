@@ -143,7 +143,7 @@ class InternalAuthorizationTest extends TestCase
         $head = $this->userFor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
 
         foreach (CurriculumStatus::cases() as $status) {
-            $curriculum = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => $status]);
+            $curriculum = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'status' => $status]);
             $this->actingAs($admin)->get(route('admin.curricula.edit', $curriculum))
                 ->assertStatus(in_array($status, [CurriculumStatus::DRAFT, CurriculumStatus::REVISION], true) ? 200 : 403);
             $this->actingAs($head)->get(route('kaprodi.submissions.show', $curriculum))

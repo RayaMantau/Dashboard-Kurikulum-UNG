@@ -72,7 +72,7 @@ class SemesterManagementTest extends TestCase
             $this->put($this->url('update', $curriculum, $two), ['semester_number' => $number, 'total_sks' => 20])->assertSessionHasErrors('semester_number');
         }
         $this->put($this->url('update', $curriculum, $one), ['semester_number' => 1, 'total_sks' => 20])->assertSessionHasNoErrors();
-        $another = Curriculum::factory()->create(['study_program_id' => $user->study_program_id]);
+        $another = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $user->study_program_id]);
         $this->post($this->url('store', $another), ['semester_number' => 1, 'total_sks' => 0])->assertSessionHasNoErrors();
         $this->post($this->url('store', $curriculum), [])->assertSessionHasErrors(['semester_number', 'total_sks']);
         $this->post($this->url('store', $curriculum), ['semester_number' => 3, 'total_sks' => 1000])->assertSessionHasErrors('total_sks');
@@ -109,7 +109,7 @@ class SemesterManagementTest extends TestCase
     public function test_parent_injection_and_other_prodi_are_forbidden(): void
     {
         [$user, $curriculum] = $this->context();
-        $sameProdi = Curriculum::factory()->create(['study_program_id' => $user->study_program_id]);
+        $sameProdi = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $user->study_program_id]);
         $otherProdi = Curriculum::factory()->create();
         $this->actingAs($user);
         foreach ([$sameProdi, $otherProdi] as $other) {

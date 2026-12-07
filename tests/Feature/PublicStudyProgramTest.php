@@ -79,7 +79,7 @@ class PublicStudyProgramTest extends TestCase
     {
         $program = StudyProgram::factory()->create();
         foreach (CurriculumStatus::cases() as $status) {
-            Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => $status,
+            Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'status' => $status,
                 'name' => 'Version-'.$status->value, 'year' => $status === CurriculumStatus::PUBLISHED ? 2020 : 2030,
                 'effective_year' => 2021, 'total_sks' => 144, 'total_semesters' => 8]);
         }
@@ -119,7 +119,7 @@ class PublicStudyProgramTest extends TestCase
         $program = StudyProgram::factory()->create();
         foreach (CurriculumStatus::cases() as $status) {
             if ($status !== CurriculumStatus::PUBLISHED) {
-                Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => $status]);
+                Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'status' => $status]);
             }
         }
         $this->get(route('study-programs.index'))->assertOk()->assertSee('Kurikulum belum tersedia');

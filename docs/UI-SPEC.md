@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14B — Ruang kerja Kurikulum
+
+Gunakan shell internal dan tema marun. Pisahkan versi aktif dan pekerjaan berjalan dengan nomor versi, kedua tahun, tanggal pengesahan dan status. Tampilkan aksi melanjutkan untuk status yang dapat diedit. Pertahankan pencarian/filter dan tautan detail di riwayat. Peringatan konflik dan arsip saja mengarahkan pengguna ke Admin Universitas.
+
 ## Phase 12C - Form dan riwayat pengingat
 
 Index mempertahankan Lihat Detail dan menampilkan Kirim Notifikasi jika target

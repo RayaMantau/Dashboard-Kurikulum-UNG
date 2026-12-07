@@ -1,5 +1,7 @@
 # Deployment — Dashboard Kurikulum UNG
 
+Phase 14B reserves curriculum creation for initial entry. Wait for the replacement update workflow and the approved Phase 14 release gates before deploying. Rehearse the additive migration and legacy classification on disposable data.
+
 Phase 11 menambah migration nullable ratified_at dan external_document_url pada
 curricula. Jalankan migrate --force sesuai prosedur backup/maintenance di bawah
 sebelum mengaktifkan kode Phase 11; tidak ada backfill dari approved_at. Data lama

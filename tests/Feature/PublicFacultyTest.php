@@ -134,7 +134,7 @@ class PublicFacultyTest extends TestCase
     {
         $program = StudyProgram::factory()->create();
         foreach (CurriculumStatus::cases() as $status) {
-            Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => $status, 'name' => 'SECRET-'.$status->value]);
+            Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'status' => $status, 'name' => 'SECRET-'.$status->value]);
         }
         $tables = ['faculties', 'study_programs', 'curricula', 'audit_logs', 'notifications', 'curriculum_reviews'];
         $before = [];

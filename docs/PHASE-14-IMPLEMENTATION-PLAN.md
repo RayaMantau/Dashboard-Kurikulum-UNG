@@ -1,6 +1,6 @@
 # Phase 14 — Implementation Plan
 
-Phase 14A supplies the architecture review. Implementation starts only after explicit approval. Treat the proposed year rules, cycle anchors, report prerequisites, evidence rules and authorization details as pending until the stakeholder accepts them. Use the current branch baseline `c2ed52c` or a verified successor. Preserve the production release lineage from `v1.3.0-workflow` at `95445d5`. [Architecture review](PHASE-14A-ARCHITECTURE-REVIEW.md)
+Phase 14A supplies the architecture review. Phase 14B implementation is authorized. Use the approved [Phase 14 business rules](PHASE-14-BUSINESS-RULES.md) for year semantics, minor cycle carry-forward, report timing, evidence and report access. Exact dates, storage limits and legacy procedures require technical design in later phases. Use the current branch baseline `c2ed52c` or a verified successor. Preserve the production release lineage from `v1.3.0-workflow` at `95445d5`. [Architecture review](PHASE-14A-ARCHITECTURE-REVIEW.md)
 
 ## Order and dependencies
 
@@ -14,14 +14,14 @@ Phase 14A supplies the architecture review. Implementation starts only after exp
 | 14G | Rehearse legacy upgrade, concurrency, rollback and full regression | 14B–14F feature-complete |
 | 14H | Prepare release evidence and operator handoff | Passing 14G and separate authorization for any production action |
 
-Build cycle identity before report endpoints so reporting has a durable obligation to target. Switch the reminder reader/writer after verification is available so the sender can enforce completion suppression from its first run. If a verified report is required for a curriculum transition, add the gate in 14E using the publication and readiness hooks prepared in 14C–14D. Enable interdependent features together after 14G.
+Build cycle identity before report endpoints so reporting has a durable obligation to target. Switch the reminder reader/writer after verification is available so the sender can enforce completion suppression from its first run. Add the verified-report gate to publication in 14E. Keep draft preparation, submission and Kaprodi review available before verification. Enable interdependent features together after 14G. Phase 14B must not be released independently before the replacement update workflow is ready.
 
 ## 14B — Curriculum identity and workspace
 
 **Implementation**
 
-- Add an additive migration for nullable per-Prodi version numbering, source-version reference, update kind and, if portable in rehearsal, unique nullable publication and unfinished slot markers. Add the Prodi/status index if query and lock plans warrant it. Keep existing identifiers, academic years, FKs and paths.
-- Add a read-only legacy classifier and repeatable per-Prodi numbering/backfill operation. Use ascending curriculum ID, keep unresolved source lineage unset and report anomalies. Coordinate activation so every approved application writer honors the same constraints. Establish how mixed versions and records with unset slots are handled.
+- Add positive per-Prodi version numbering, an optional source-version reference and a generated nullable unfinished slot with a unique index. Preserve publication serialization under the existing Prodi lock. Keep existing IDs, years, relationships and paths.
+- Classify legacy conflicts in the workspace and backfill numbers in the guarded additive migration. Use ascending curriculum ID, keep unresolved source lineage unset and report anomalies. Coordinate activation so every approved application writer honors the same constraints. Establish how mixed versions and records with unset slots are handled.
 - Update `Curriculum`, `StudyProgram`, `CurriculumPolicy`, `CurriculumService`, `Admin/CurriculumController`, `CurriculumIndexRequest`, `routes/web.php`, curriculum index/detail/history views and Admin Prodi dashboard as needed. Guard initial creation with fresh actor and parent locking, keep the scoped historical list and ship workspace projections for empty, pending, active-only, active-plus-pending, archive-only and conflict cases. Preserve authenticated version and history links.
 
 **Acceptance and coverage**
@@ -35,7 +35,7 @@ Build cycle identity before report endpoints so reporting has a durable obligati
 
 - Add a dedicated start-update POST and clone service in `app/Services/Curriculum`. Validate expected active source, reserve the unfinished slot and version number, and preserve intentional retry behavior. Use a narrow snapshot-preserving assignment creation path and clone semester and assignment fields.
 - Adjust `DocumentService`, relevant Form Requests and Blade views to copy permitted ordinary PDFs to owner-specific paths, surface missing source files and require fresh SK/date and URL evidence under the approved rule. Include compensated failed copies and draft-only replacement. Apply approved year validation via shared readiness and keep current checks at submission, approval and publication.
-- Integrate `CurriculumSubmissionService`, `CurriculumReviewService`, `CurriculumPublicationService` and `CurriculumHistoryService` with the new workflow while preserving legacy review records and public endpoints. No new schema is expected here if 14B provides version lineage and slots.
+- Integrate `CurriculumSubmissionService`, `CurriculumReviewService`, `CurriculumPublicationService` and `CurriculumHistoryService` with the new workflow while preserving legacy review records and public endpoints. Reuse the 14B lineage and slot fields. Add the approved ordinary-update reason and update kind when the dedicated workflow needs them.
 
 **Acceptance and coverage**
 
@@ -59,7 +59,7 @@ Build cycle identity before report endpoints so reporting has a durable obligati
 **Implementation**
 
 - Add immutable submission attempts and one decision per attempt, using additive migrations with sequence, replay and unique verification constraints. Implement models, policies, Form Requests, Admin Prodi endpoints and University Admin queue, detail, download and decision endpoints within existing application directories. Use the private documents disk, validated owner paths and append-only files. Keep retention and file counts aligned with stakeholder approval.
-- Integrate obligation selection and report history into the workspace. Use `AuditLog` and Notification Center records in the report mutation transaction. Add any approved report prerequisite to a shared academic readiness/publication check. Apply closure semantics explicitly if both verification and publication are needed.
+- Integrate obligation selection and report history into the workspace. Use `AuditLog` and Notification Center records in the report mutation transaction. Enforce the verified-report prerequisite at publication for Monev-linked versions. Apply closure semantics explicitly if both verification and publication are needed.
 
 **Acceptance and coverage**
 

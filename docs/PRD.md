@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 14B — Ruang kerja Kurikulum
+
+Admin Prodi membuka satu ruang kerja untuk versi aktif, pekerjaan berjalan dan riwayat. Entri awal tersedia ketika Prodi belum memiliki versi. Nomor versi terpisah dari Tahun Berlaku dan Tahun Perbaikan. Publikasi tetap mengikuti alur Kaprodi dan Admin Universitas. Pembaruan otomatis dan laporan Monev mengikuti fase berikutnya. [Aturan bisnis Phase 14](PHASE-14-BUSINESS-RULES.md)
+
 ## Phase 12C - Pengingat manual Fakultas
 
 Admin Fakultas aktif dapat mengirim notifikasi internal kepada semua Admin Prodi

@@ -235,7 +235,7 @@ class CurriculumDocumentManagementTest extends TestCase
         $document = $this->upload($actor, $curriculum);
         [$foreignActor, $foreignCurriculum] = $this->context();
         $foreignDocument = $this->upload($foreignActor, $foreignCurriculum);
-        $sameProgramCurriculum = Curriculum::factory()->create(['study_program_id' => $actor->study_program_id]);
+        $sameProgramCurriculum = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $actor->study_program_id]);
         $sameProgramDocument = $this->upload($actor, $sameProgramCurriculum);
         $this->actingAs($actor);
         foreach ([$sameProgramDocument, $foreignDocument] as $other) {

@@ -3,11 +3,13 @@
 namespace Database\Seeders;
 
 use App\Enums\CourseType;
+use App\Enums\CurriculumStatus;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\Curriculum;
 use App\Models\CurriculumCourse;
+use App\Models\Document;
 use App\Models\Faculty;
 use App\Models\Semester;
 use App\Models\StudyProgram;
@@ -79,8 +81,8 @@ class DashboardKurikulumSeeder extends Seeder
                 ['TS', 'Arsip', 6, 'published', true],
                 ['TS', 'Aktif Minor', 3, 'published', true],
                 ['TS', 'Perlu Revisi', 0, 'revision', true],
-                ['TS', 'Menunggu Publikasi', 0, 'approved', true],
                 ['SI', 'Aktif Rekonstruksi', 5, 'published', true],
+                ['SI', 'Menunggu Publikasi', 0, 'approved', true],
                 ['TI', 'Aktif Terbaru', 1, 'published', true],
                 ['TE', 'Draft Lengkap', 0, 'draft', true],
                 ['MN', 'Draft Belum Lengkap', 0, 'draft', false],
@@ -128,12 +130,30 @@ class DashboardKurikulumSeeder extends Seeder
         try {
             file_put_contents($temporary, $this->pdf());
             $file = new UploadedFile($temporary, 'data-simulasi.pdf', 'application/pdf', null, true);
-            $curriculum = app(CurriculumService::class)->saveMetadata($admin, [
+            $metadata = [
                 'name' => 'DATA SIMULASI - '.$admin->studyProgram->name.' - '.$label,
                 'year' => $ratified->year, 'effective_year' => $ratified->year,
                 'ratified_at' => $ratified->toDateString(), 'external_document_url' => 'https://example.test/simulasi/kurikulum.pdf',
-                'total_sks' => 144, 'total_semesters' => 8, 'description' => 'DATA SIMULASI - bukan kurikulum resmi UNG.', 'sk' => $file,
-            ]);
+                'total_sks' => 144, 'total_semesters' => 8, 'description' => 'DATA SIMULASI - bukan kurikulum resmi UNG.',
+            ];
+            $program = StudyProgram::query()->lockForUpdate()->findOrFail($admin->study_program_id);
+            $previousVersion = (int) $program->curricula()->max('version_number');
+            if ($previousVersion === 0) {
+                $curriculum = app(CurriculumService::class)->saveMetadata($admin, $metadata + ['sk' => $file]);
+            } else {
+                // Seed synthetic versions for newly created demo programs through the same database constraints.
+                $curriculum = new Curriculum($metadata + [
+                    'study_program_id' => $program->id, 'status' => CurriculumStatus::DRAFT,
+                    'created_by' => $admin->id, 'updated_by' => $admin->id,
+                ]);
+                $curriculum->version_number = $previousVersion + 1;
+                $curriculum->save();
+                app(DocumentService::class)->upload($admin, $curriculum, 'SK Pengesahan Kurikulum', $file, Document::RATIFICATION_DECREE);
+                AuditLog::create([
+                    'user_id' => $admin->id, 'action' => 'curriculum.created', 'entity_type' => Curriculum::class,
+                    'entity_id' => $curriculum->id, 'new_values' => $curriculum->getAttributes(), 'created_at' => now(),
+                ]);
+            }
             if (! $complete) {
                 return $curriculum;
             }

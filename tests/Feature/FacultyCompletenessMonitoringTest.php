@@ -164,8 +164,8 @@ class FacultyCompletenessMonitoringTest extends TestCase
         $program = $this->program($actor);
         $published = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::PUBLISHED, 'year' => 2022]);
         $old = Curriculum::factory()->create(['study_program_id' => $program->id, 'year' => 2025, 'name' => 'Draft lama belum lengkap']);
-        $revision = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::REVISION, 'year' => 2026]);
-        $approved = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::APPROVED, 'year' => 2026]);
+        $revision = Curriculum::factory()->legacyUnfinished()->readyForReview()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::REVISION, 'year' => 2026]);
+        $approved = Curriculum::factory()->legacyUnfinished()->readyForReview()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::APPROVED, 'year' => 2026]);
         $response = $this->actingAs($actor)->get($this->index(['completeness' => 'incomplete']))->assertOk()->assertSee($published->name)->assertSee($approved->name)->assertSee('3 versi pengembangan');
         $row = $response->viewData('rows')[$program->id];
         $this->assertSame($approved->id, $row['representative']->id);
@@ -227,9 +227,9 @@ class FacultyCompletenessMonitoringTest extends TestCase
     {
         $actor = $this->actor();
         $program = $this->program($actor);
-        $revision = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'year' => 2030, 'status' => CurriculumStatus::REVISION]);
+        $revision = Curriculum::factory()->legacyUnfinished()->readyForReview()->create(['study_program_id' => $program->id, 'year' => 2030, 'status' => CurriculumStatus::REVISION]);
         CurriculumReview::create(['reviewer_id' => User::factory()->create(['role' => UserRole::HEAD_OF_STUDY_PROGRAM, 'study_program_id' => $program->id])->id, 'curriculum_id' => $revision->id, 'status' => CurriculumStatus::REVISION, 'notes' => '<script>private-note</script>']);
-        Curriculum::factory()->count(16)->create(['study_program_id' => $program->id, 'year' => 2024]);
+        Curriculum::factory()->legacyUnfinished()->count(16)->create(['study_program_id' => $program->id, 'year' => 2024]);
         $before = [];
         foreach (['curricula', 'curriculum_courses', 'documents', 'notifications', 'audit_logs', 'curriculum_reviews'] as $table) {
             $before[$table] = DB::table($table)->orderBy('id')->get()->toJson();
@@ -253,7 +253,7 @@ class FacultyCompletenessMonitoringTest extends TestCase
     {
         $actor = $this->actor();
         $program = $this->program($actor);
-        Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id]);
+        Curriculum::factory()->legacyUnfinished()->readyForReview()->create(['study_program_id' => $program->id]);
         $service = app(FacultyCompletenessService::class);
         DB::enableQueryLog();
         $service->listing($actor, []);
@@ -261,7 +261,7 @@ class FacultyCompletenessMonitoringTest extends TestCase
         DB::disableQueryLog();
         for ($i = 0; $i < 14; $i++) {
             $extra = $this->program($actor);
-            Curriculum::factory()->readyForReview()->count(2)->create(['study_program_id' => $extra->id]);
+            Curriculum::factory()->legacyUnfinished()->readyForReview()->count(2)->create(['study_program_id' => $extra->id]);
         }
         DB::flushQueryLog();
         DB::enableQueryLog();
@@ -277,8 +277,8 @@ class FacultyCompletenessMonitoringTest extends TestCase
     {
         $actor = $this->actor();
         $program = $this->program($actor);
-        Curriculum::factory()->count(201)->create(['study_program_id' => $program->id, 'year' => 2020]);
-        $latest = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'year' => 2030, 'status' => CurriculumStatus::APPROVED]);
+        Curriculum::factory()->legacyUnfinished()->count(201)->create(['study_program_id' => $program->id, 'year' => 2020]);
+        $latest = Curriculum::factory()->legacyUnfinished()->readyForReview()->create(['study_program_id' => $program->id, 'year' => 2030, 'status' => CurriculumStatus::APPROVED]);
         $response = $this->actingAs($actor)->get($this->index(['completeness' => 'incomplete']))->assertOk();
         $row = $response->viewData('rows')[$program->id];
         $this->assertSame(202, $row['pending_count']);

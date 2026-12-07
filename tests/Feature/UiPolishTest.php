@@ -107,11 +107,20 @@ class UiPolishTest extends TestCase
         $semester = Semester::factory()->create(['curriculum_id' => $curriculum->id]);
         $course = Course::factory()->create(['study_program_id' => $program->id]);
         $assignment = CurriculumCourse::factory()->create(['curriculum_id' => $curriculum->id, 'semester_id' => $semester->id, 'course_id' => $course->id]);
+        $emptyUser = User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'is_active' => true, 'study_program_id' => StudyProgram::factory()]);
+        $initialForm = $this->actingAs($emptyUser)->get(route('admin.curricula.create'))->assertOk();
+        $this->assertStyledLink($initialForm->getContent(), 'Batal', route('admin.curricula.index'));
+
         $this->actingAs($user);
         foreach (['admin.courses' => $course, 'admin.curricula' => $curriculum] as $prefix => $record) {
             $response = $this->get(route($prefix.'.index'))->assertOk()->assertDontSee('>Reset<', false);
             $this->assertStyledLink($response->getContent(), 'Edit', route($prefix.'.edit', $record));
             foreach (['create', 'edit'] as $action) {
+                if ($prefix === 'admin.curricula' && $action === 'create') {
+                    $this->get(route($prefix.'.create'))->assertForbidden();
+
+                    continue;
+                }
                 $response = $this->get(route($prefix.'.'.$action, $action === 'edit' ? $record : []))->assertOk();
                 $this->assertStyledLink($response->getContent(), 'Batal', route($prefix.'.index'));
                 $response->assertDontSee('Kembali ke Kurikulum')->assertDontSee('Kembali ke Mata Kuliah');

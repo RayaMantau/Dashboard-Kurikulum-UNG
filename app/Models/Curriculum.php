@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CurriculumStatus;
+use DomainException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Curriculum extends Model
 {
     use HasFactory;
+
+    protected $hidden = ['legacy_unfinished', 'unfinished_slot'];
 
     protected $fillable = [
         'study_program_id',
@@ -33,6 +36,8 @@ class Curriculum extends Model
     ];
 
     protected $casts = [
+        'version_number' => 'integer',
+        'source_curriculum_id' => 'integer',
         'year' => 'integer',
         'effective_year' => 'integer',
         'ratified_at' => 'immutable_date',
@@ -44,6 +49,32 @@ class Curriculum extends Model
         'published_at' => 'datetime',
         'archived_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $curriculum): void {
+            if (filter_var($curriculum->getAttributes()['version_number'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+                throw new DomainException('Nomor versi kurikulum harus berupa bilangan bulat positif.');
+            }
+            if ($curriculum->source_curriculum_id !== null && ! $curriculum->sourceCurriculum()
+                ->where('study_program_id', $curriculum->study_program_id)
+                ->where('version_number', '<', $curriculum->version_number)
+                ->whereKeyNot($curriculum->getKey() ?? 0)->exists()) {
+                throw new DomainException('Sumber harus merupakan versi terdahulu dari Program Studi yang sama.');
+            }
+        });
+
+        static::updating(function (self $curriculum): void {
+            if ($curriculum->isDirty(['study_program_id', 'version_number', 'source_curriculum_id'])) {
+                throw new DomainException('Identitas dan sumber versi kurikulum tidak dapat diubah.');
+            }
+        });
+    }
+
+    public function sourceCurriculum(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'source_curriculum_id');
+    }
 
     public function studyProgram(): BelongsTo
     {

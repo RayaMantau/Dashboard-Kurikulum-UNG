@@ -67,7 +67,7 @@ class PublicHomepageTest extends TestCase
         $inactiveProgram = StudyProgram::factory()->create(['faculty_id' => $faculty->id, 'is_active' => false, 'name' => 'HiddenProgramName']);
         $hiddenParent = StudyProgram::factory()->create(['faculty_id' => $inactiveFaculty->id, 'is_active' => true, 'name' => 'HiddenParentProgram']);
         foreach (CurriculumStatus::cases() as $status) {
-            Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => $status, 'name' => 'Version-'.$status->value]);
+            Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'status' => $status, 'name' => 'Version-'.$status->value]);
         }
         foreach ([$inactiveProgram, $hiddenParent] as $hidden) {
             Curriculum::factory()->create(['study_program_id' => $hidden->id, 'status' => CurriculumStatus::PUBLISHED, 'name' => 'HiddenPublished-'.$hidden->id]);

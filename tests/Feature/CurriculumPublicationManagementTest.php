@@ -63,10 +63,10 @@ class CurriculumPublicationManagementTest extends TestCase
     public function test_approved_queue_is_filtered_paginated_and_separate_from_review(): void
     {
         [, $head, $target] = $this->context();
-        $others = Curriculum::factory()->count(16)->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::APPROVED, 'approved_at' => now()]);
+        $others = Curriculum::factory()->legacyUnfinished()->count(16)->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::APPROVED, 'approved_at' => now()]);
         foreach (CurriculumStatus::cases() as $status) {
             if ($status !== CurriculumStatus::APPROVED) {
-                Curriculum::factory()->create(['study_program_id' => $head->study_program_id, 'status' => $status]);
+                Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $head->study_program_id, 'status' => $status]);
             }
         }
         $foreign = Curriculum::factory()->create(['status' => CurriculumStatus::APPROVED, 'name' => 'Rahasia Prodi Lain']);
@@ -232,7 +232,7 @@ class CurriculumPublicationManagementTest extends TestCase
     {
         [, $head, $target] = $this->context();
         $old = Curriculum::factory()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::PUBLISHED]);
-        $replacement = Curriculum::factory()->readyForReview()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::APPROVED]);
+        $replacement = Curriculum::factory()->legacyUnfinished()->readyForReview()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::APPROVED]);
         $this->actingAs($head)->get(route('university-admin.publications.show', $target))->assertOk()->assertSee($old->name);
         $secondHead = User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true, 'study_program_id' => $head->study_program_id]);
         app(CurriculumPublicationService::class)->publish($secondHead, $replacement);

@@ -44,7 +44,7 @@ class InternalCurriculumMonitoringTest extends TestCase
         $user = User::factory()->create(['role' => UserRole::FACULTY_ADMIN, 'is_active' => true, 'faculty_id' => $own->faculty_id]);
         $published = Curriculum::factory()->create(['study_program_id' => $own->id, 'status' => CurriculumStatus::PUBLISHED]);
         foreach ([CurriculumStatus::DRAFT, CurriculumStatus::SUBMITTED, CurriculumStatus::APPROVED, CurriculumStatus::REVISION, CurriculumStatus::ARCHIVED] as $status) {
-            Curriculum::factory()->create(['study_program_id' => $own->id, 'status' => $status, 'name' => 'Hidden '.$status->value]);
+            Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $own->id, 'status' => $status, 'name' => 'Hidden '.$status->value]);
         }
         $response = $this->actingAs($user)->get(route('faculty-admin.monitoring.index', ['faculty_id' => $other->faculty_id, 'study_program_id' => $other->id]))->assertOk()->assertSee($own->name)->assertSee($published->name)->assertDontSee($other->name)->assertSee('4 versi pengembangan');
         $this->assertSame([$own->id], $response->viewData('programs')->pluck('id')->all());

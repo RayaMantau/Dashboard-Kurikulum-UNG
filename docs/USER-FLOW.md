@@ -1,5 +1,9 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 14B — Alur Admin Prodi
+
+Buka **Kurikulum**. Jika belum ada versi, pilih **Buat Kurikulum Awal**. Versi Draft atau Perlu Revisi dapat dilanjutkan. Versi Menunggu Review Kaprodi atau Menunggu Publikasi menampilkan status dan detail baca saja. Bagian **Kurikulum Aktif** mengikuti status Dipublikasikan. Gunakan **Riwayat Kurikulum** untuk membuka detail, dokumen dan riwayat workflow. Pada konflik atau arsip saja, hubungi Admin Universitas.
+
 ## Phase 12C - Kirim pengingat Fakultas
 
 Monitoring Kurikulum -> Lihat Detail/Pilih target Kirim Notifikasi -> versi/reason

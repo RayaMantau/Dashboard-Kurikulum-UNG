@@ -1,5 +1,9 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Phase 14B — Kurikulum Admin Prodi
+
+`admin.curricula.index` menampilkan ruang kerja dan riwayat dengan pencarian serta filter. `admin.curricula.create/store` hanya tersedia untuk Prodi tanpa versi. `admin.curricula.show` menampilkan ringkasan, struktur, snapshot mata kuliah dan dokumen yang berhak diakses. `internal.curricula.history` tetap menyajikan riwayat workflow dan review. Rute publik dan monitoring menggunakan aturan akses yang berlaku.
+
 ## Phase 12C - Pengingat dalam monitoring existing
 
 - GET /faculty-admin/monitoring-kurikulum/{studyProgram}/reminders/create

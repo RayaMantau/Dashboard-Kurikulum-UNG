@@ -7,8 +7,9 @@
     <header class="dashboard-heading">
         <h1>Riwayat Kurikulum</h1>
         <h2>{{ $curriculum->name }}</h2>
-        <p>Program Studi {{ $curriculum->studyProgram->name }} &middot; Tahun {{ $curriculum->year }}</p>
-        <x-internal.status-badge :status="$curriculum->status" />
+        <p>Program Studi {{ $curriculum->studyProgram->name }} &middot; Versi {{ $curriculum->version_number }}</p>
+        <p>Tahun Perbaikan Kurikulum {{ $curriculum->year }} &middot; Tahun Berlaku {{ $curriculum->effective_year ?? 'Belum ditetapkan' }}</p>
+        <x-internal.status-badge :status="\App\Enums\CurriculumStatus::tryFrom((string) $curriculum->getRawOriginal('status'))" />
         <p>Dibuat: {{ $curriculum->created_at?->copy()->timezone(config('app.timezone'))->format('d/m/Y H:i') ?? 'Waktu belum tercatat' }}</p>
         <p>Riwayat versi ini bersifat hanya baca. Informasi status di atas tidak menambahkan peristiwa ke riwayat.</p>
     </header>

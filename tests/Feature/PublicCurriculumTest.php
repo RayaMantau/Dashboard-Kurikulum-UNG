@@ -27,7 +27,7 @@ class PublicCurriculumTest extends TestCase
     {
         $program = StudyProgram::factory()->create();
         foreach (CurriculumStatus::cases() as $status) {
-            Curriculum::factory()->create(['study_program_id' => $program->id, 'name' => 'VERSION-'.$status->value, 'status' => $status]);
+            Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'name' => 'VERSION-'.$status->value, 'status' => $status]);
         }
         $other = Curriculum::factory()->create(['status' => CurriculumStatus::ARCHIVED, 'name' => 'OTHER-PROGRAM']);
         $response = $this->get(route('study-programs.curricula.index', $program->slug))->assertOk()
@@ -114,7 +114,7 @@ class PublicCurriculumTest extends TestCase
     {
         $program = StudyProgram::factory()->create();
         foreach ([CurriculumStatus::DRAFT, CurriculumStatus::SUBMITTED, CurriculumStatus::REVISION, CurriculumStatus::APPROVED] as $status) {
-            Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => $status, 'name' => 'SECRET-'.$status->value]);
+            Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $program->id, 'status' => $status, 'name' => 'SECRET-'.$status->value]);
         }
         $url = route('study-programs.curricula.index', $program->slug);
         $this->get($url)->assertOk()->assertSee('Belum ada kurikulum publik yang tersedia.')->assertDontSee('SECRET-');

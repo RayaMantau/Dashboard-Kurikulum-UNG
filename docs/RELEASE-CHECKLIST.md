@@ -1,5 +1,8 @@
 # Release checklist dan manual QA
 
+- [ ] Rilis Phase 14 mencakup alur pembaruan pengganti. Phase 14B tidak dirilis sendiri.
+- [ ] Rehearsal additive, backup dan restore, identitas versi, pengecualian data lama, serta hasil konkurensi target tercatat.
+
 Checklist operator untuk setiap deployment. Kotak kosong berarti belum diverifikasi
 pada lingkungan tujuan; automated tests bukan bukti visual/server production.
 Catat release ID, tanggal, operator, lingkungan/database engine dan hasil di tiket

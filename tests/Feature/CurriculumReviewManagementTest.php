@@ -55,11 +55,11 @@ class CurriculumReviewManagementTest extends TestCase
     public function test_queue_is_scoped_submitted_only_ordered_and_paginated(): void
     {
         [, $head, $curriculum] = $this->fixture();
-        $others = Curriculum::factory()->count(16)->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => now()->subDay()]);
-        $legacy = Curriculum::factory()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => null]);
+        $others = Curriculum::factory()->legacyUnfinished()->count(16)->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => now()->subDay()]);
+        $legacy = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED, 'submitted_at' => null]);
         foreach (CurriculumStatus::cases() as $status) {
             if ($status !== CurriculumStatus::SUBMITTED) {
-                Curriculum::factory()->create(['study_program_id' => $head->study_program_id, 'status' => $status]);
+                Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $head->study_program_id, 'status' => $status]);
             }
         }
         $foreign = Curriculum::factory()->create(['status' => CurriculumStatus::SUBMITTED, 'name' => 'Rahasia Prodi Lain']);
@@ -89,7 +89,7 @@ class CurriculumReviewManagementTest extends TestCase
         [, $head, $curriculum] = $this->fixture();
         $curriculum->update(['status' => CurriculumStatus::APPROVED]);
         $this->actingAs($head)->get(route('kaprodi.submissions.index'))->assertOk()->assertSee('Tidak ada kurikulum yang menunggu review.');
-        $empty = Curriculum::factory()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED]);
+        $empty = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED]);
         $this->get(route('kaprodi.submissions.show', $empty))->assertOk()->assertSee('Belum ada semester')->assertSee('Belum ada dokumen');
     }
 
@@ -268,7 +268,7 @@ class CurriculumReviewManagementTest extends TestCase
         [, $head, $curriculum, , , $document] = $this->fixture();
         $url = route('kaprodi.submissions.documents.download', [$curriculum, $document]);
         $this->actingAs($head)->get($url.'?file_path=../../.env')->assertOk()->assertDownload($document->file_name)->assertStreamedContent('%PDF-1.7 review');
-        $other = Curriculum::factory()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED]);
+        $other = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $head->study_program_id, 'status' => CurriculumStatus::SUBMITTED]);
         $this->get(route('kaprodi.submissions.documents.download', [$other, $document]))->assertForbidden();
         $this->get(route('admin.curricula.documents.download', [$curriculum, $document]))->assertForbidden();
         Storage::disk('documents')->delete($document->file_path);

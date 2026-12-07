@@ -42,7 +42,7 @@ class NotificationTargetResolver
                     || $user->studyProgram?->faculty_id !== $user->faculty_id) {
                     continue;
                 }
-                if ($id === null && $notification->type === 'curriculum_missing' && Gate::forUser($user)->allows('create', Curriculum::class)) {
+                if ($id === null && $notification->type === 'curriculum_missing' && Gate::forUser($user)->allows('viewAny', Curriculum::class)) {
                     $targets[$notification->id] = route('admin.curricula.index');
                 } elseif ($curriculum && $curriculum->study_program_id === $user->study_program_id && Gate::forUser($user)->allows('view', $curriculum)) {
                     $targets[$notification->id] = route(Gate::forUser($user)->allows('update', $curriculum) ? 'admin.curricula.edit' : 'internal.curricula.history', $curriculum);

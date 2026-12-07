@@ -11,6 +11,12 @@ enum CurriculumStatus: string
     case PUBLISHED = 'published';
     case ARCHIVED = 'archived';
 
+    /** @return list<self> */
+    public static function unfinished(): array
+    {
+        return [self::DRAFT, self::SUBMITTED, self::REVISION, self::APPROVED];
+    }
+
     public function label(): string
     {
         return match ($this) {

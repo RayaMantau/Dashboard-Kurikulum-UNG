@@ -6,6 +6,7 @@ use App\Enums\CurriculumStatus;
 use App\Enums\UserRole;
 use App\Models\Curriculum;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class CurriculumPolicy
 {
@@ -31,10 +32,15 @@ class CurriculumPolicy
         return $curriculum->study_program_id === $user->study_program_id;
     }
 
-    public function create(User $user): bool
+    public function create(User $user): Response
     {
-        return $user->is_active
-            && $user->role === UserRole::STUDY_PROGRAM_ADMIN;
+        if (! $user->is_active || $user->role !== UserRole::STUDY_PROGRAM_ADMIN || $user->studyProgram === null) {
+            return Response::deny();
+        }
+
+        return $user->studyProgram->curricula()->exists()
+            ? Response::deny('Program studi telah memiliki data kurikulum. Silakan lanjutkan pengelolaan kurikulum yang tersedia.')
+            : Response::allow();
     }
 
     public function update(User $user, Curriculum $curriculum): bool
@@ -45,7 +51,7 @@ class CurriculumPolicy
 
         return $user->role === UserRole::STUDY_PROGRAM_ADMIN
             && $curriculum->study_program_id === $user->study_program_id
-            && in_array($curriculum->status, [
+            && in_array(CurriculumStatus::tryFrom((string) $curriculum->getRawOriginal('status')), [
                 CurriculumStatus::DRAFT,
                 CurriculumStatus::REVISION,
             ], true);

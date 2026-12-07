@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Curriculum;
 use App\Models\Document;
+use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Document\DocumentService;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,16 +23,26 @@ class CurriculumService
 {
     private const METADATA_FIELDS = ['name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'description', 'ratified_at', 'external_document_url'];
 
-    private const AUDIT_FIELDS = ['study_program_id', 'name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'description', 'status', 'created_by', 'updated_by', 'ratified_at', 'external_document_url'];
+    private const AUDIT_FIELDS = ['study_program_id', 'version_number', 'name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'description', 'status', 'created_by', 'updated_by', 'ratified_at', 'external_document_url'];
 
     /** @param array<string, mixed> $data */
     public function saveMetadata(User $actor, array $data, ?Curriculum $curriculum = null): Curriculum
     {
         return DB::transaction(function () use ($actor, $data, $curriculum): Curriculum {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
-            abort_unless($actor->study_program_id !== null && $actor->studyProgram !== null, 403);
+            abort_unless($actor->study_program_id !== null, 403);
+            if ($curriculum === null) {
+                $program = StudyProgram::query()->lockForUpdate()->find($actor->study_program_id);
+                abort_unless($program !== null, 403);
+                $actor->setRelation('studyProgram', $program);
+            } else {
+                abort_unless($actor->studyProgram !== null, 403);
+            }
             $record = $curriculum ? Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id) : new Curriculum;
             Gate::forUser($actor)->authorize($curriculum ? 'update' : 'create', $curriculum ? $record : Curriculum::class);
+            if ($curriculum === null && $program->curricula()->lockForUpdate()->first(['id']) !== null) {
+                abort(403, 'Program studi telah memiliki data kurikulum. Silakan lanjutkan pengelolaan kurikulum yang tersedia.');
+            }
             if ($record->exists && isset($data['total_semesters']) && (int) $data['total_semesters'] < (int) $record->semesters()->max('semester_number')) {
                 throw ValidationException::withMessages(['total_semesters' => 'Jumlah semester tidak boleh lebih kecil dari nomor semester tertinggi yang sudah ada.']);
             }
@@ -49,6 +60,7 @@ class CurriculumService
             $record->fill(Arr::only($data, self::METADATA_FIELDS));
             if (! $record->exists) {
                 $record->study_program_id = $actor->study_program_id;
+                $record->version_number = 1;
                 $record->status = CurriculumStatus::DRAFT;
                 $record->created_by = $actor->id;
                 $record->submitted_at = $record->approved_at = $record->published_at = $record->archived_at = null;
@@ -73,12 +85,12 @@ class CurriculumService
             ]);
 
             return $record;
-        });
+        }, 3);
     }
 
     /**
      * @param  array{search?: ?string, status?: ?string, year?: int|string|null, page?: int|string|null}  $filters
-     * @return array{curricula: LengthAwarePaginator, years: Collection}
+     * @return array{curricula: LengthAwarePaginator, years: Collection, active: ?Curriculum, unfinished: ?Curriculum, conflicts: list<string>, archivedOnly: bool}
      */
     public function overview(User $user, array $filters): array
     {
@@ -88,6 +100,18 @@ class CurriculumService
 
         $query = Curriculum::query()->where('study_program_id', $user->study_program_id);
         $years = (clone $query)->select('year')->distinct()->orderByDesc('year')->pluck('year');
+        $published = (clone $query)->where('status', CurriculumStatus::PUBLISHED)->orderBy('id')->limit(2)->get();
+        $pending = (clone $query)->whereIn('status', CurriculumStatus::unfinished())->orderBy('id')->limit(2)->get();
+        $conflicts = [];
+        if ($published->count() > 1) {
+            $conflicts[] = 'Terdapat lebih dari satu kurikulum berstatus Dipublikasikan.';
+        }
+        if ($pending->count() > 1) {
+            $conflicts[] = 'Terdapat lebih dari satu versi yang belum selesai.';
+        }
+        if ((clone $query)->whereNotIn('status', CurriculumStatus::cases())->exists()) {
+            $conflicts[] = 'Terdapat versi dengan status lama yang perlu diperiksa.';
+        }
 
         if (filled($filters['search'] ?? null)) {
             $search = '%'.trim($filters['search']).'%';
@@ -103,6 +127,10 @@ class CurriculumService
         return [
             'curricula' => $query->with('latestRevision')->withCount('documents')->orderByDesc('year')->orderByDesc('id')->paginate(15)->appends($filters),
             'years' => $years,
+            'active' => $published->count() === 1 ? $published->first() : null,
+            'unfinished' => $pending->count() === 1 ? $pending->first() : null,
+            'conflicts' => $conflicts,
+            'archivedOnly' => $years->isNotEmpty() && $published->isEmpty() && $pending->isEmpty() && $conflicts === [],
         ];
     }
 }

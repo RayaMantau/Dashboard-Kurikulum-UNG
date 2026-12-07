@@ -1,5 +1,9 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 14C — Pembaruan berscope
+
+Admin Prodi aktif dapat melihat konfirmasi dan membuat draft pembaruan dari versi aktif Prodi sendiri. Informasi sumber, jenis dan alasan tersedia di ruang kerja dan detail internal sesuai kebijakan akses. Kaprodi meninjau pengajuan Prodi sendiri. Admin Universitas memegang kewenangan publikasi. PDF salinan mengikuti kendali akses dokumen versi tujuan, dan SK tetap privat.
+
 ## Phase 14B — Entri awal dan detail versi
 
 Entri awal hanya untuk Admin Prodi aktif dengan penugasan valid dan tanpa kurikulum pada Prodinya. Kebijakan resource dan pemeriksaan ulang dalam transaksi melindungi penulisan. Detail, dokumen, pengeditan, review dan publikasi tetap mengikuti role, Prodi dan status yang berlaku. Unduhan laporan mengikuti [aturan bisnis Phase 14](PHASE-14-BUSINESS-RULES.md) saat fiturnya tersedia.

@@ -42,6 +42,12 @@
         @if($readiness['is_ready'])
             <form method="POST" action="{{ route('admin.curricula.submit.store', $curriculum) }}" data-pending-form>
                 @csrf
+                @if($hasCopiedDocuments)
+                    <div class="form-field">
+                        <p><a href="{{ route('admin.curricula.documents.index', $curriculum) }}">Periksa atau ganti PDF salinan di Kelola Dokumen</a></p>
+                        <label><input type="checkbox" name="confirm_copied_documents" value="1" required> Saya telah memeriksa semua PDF salinan yang masih digunakan dan memastikan isinya sesuai dengan versi ini.</label>
+                    </div>
+                @endif
                 <button type="submit" class="primary-button action-button" data-pending-label="Mengajukan...">Ajukan untuk Review</button>
             </form>
         @else

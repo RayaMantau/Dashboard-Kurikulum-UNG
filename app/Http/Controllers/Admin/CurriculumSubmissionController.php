@@ -20,6 +20,7 @@ class CurriculumSubmissionController extends Controller
             'curriculum' => $curriculum,
             'studyProgram' => $request->user()->studyProgram,
             'readiness' => $service->readiness($curriculum),
+            'hasCopiedDocuments' => $curriculum->documents()->where('copied_for_update', true)->exists(),
         ]);
     }
 
@@ -27,7 +28,7 @@ class CurriculumSubmissionController extends Controller
     {
         abort_unless($request->user()->study_program_id !== null && $request->user()->studyProgram !== null, 403);
         try {
-            $service->submit($request->user(), $curriculum);
+            $service->submit($request->user(), $curriculum, $request->input('confirm_copied_documents') === '1');
         } catch (DomainException $exception) {
             return redirect()->route('admin.curricula.submit.confirm', $curriculum)
                 ->withErrors(['submission' => $exception->getMessage()]);

@@ -31,6 +31,8 @@ Build cycle identity before report endpoints so reporting has a durable obligati
 
 ## 14C — Update drafts and academic workflow
 
+Implementation and validation evidence are recorded in [Phase 14C validation](PHASE-14C-VALIDATION.md). The existing publication workflow is available on isolated development data. Phase 14D–14F must connect the report and cycle requirements before the Phase 14 release.
+
 **Implementation**
 
 - Add a dedicated start-update POST and clone service in `app/Services/Curriculum`. Validate expected active source, reserve the unfinished slot and version number, and preserve intentional retry behavior. Use a narrow snapshot-preserving assignment creation path and clone semester and assignment fields.

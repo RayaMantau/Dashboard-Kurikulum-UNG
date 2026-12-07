@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CurriculumStatus;
+use App\Enums\CurriculumUpdateType;
 use DomainException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,7 @@ class Curriculum extends Model
     protected $casts = [
         'version_number' => 'integer',
         'source_curriculum_id' => 'integer',
+        'update_type' => CurriculumUpdateType::class,
         'year' => 'integer',
         'effective_year' => 'integer',
         'ratified_at' => 'immutable_date',
@@ -65,7 +67,7 @@ class Curriculum extends Model
         });
 
         static::updating(function (self $curriculum): void {
-            if ($curriculum->isDirty(['study_program_id', 'version_number', 'source_curriculum_id'])) {
+            if ($curriculum->isDirty(['study_program_id', 'version_number', 'source_curriculum_id', 'update_type', 'update_reason'])) {
                 throw new DomainException('Identitas dan sumber versi kurikulum tidak dapat diubah.');
             }
         });

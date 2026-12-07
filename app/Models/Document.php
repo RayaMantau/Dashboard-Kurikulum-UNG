@@ -27,6 +27,7 @@ class Document extends Model
 
     protected $casts = [
         'file_size' => 'integer',
+        'copied_for_update' => 'boolean',
     ];
 
     public function curriculum(): BelongsTo

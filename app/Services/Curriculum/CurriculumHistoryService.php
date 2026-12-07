@@ -14,6 +14,7 @@ class CurriculumHistoryService
 {
     private const EVENTS = [
         'curriculum.created' => 'Kurikulum dibuat',
+        'curriculum.update_draft_created' => 'Draft pembaruan kurikulum dibuat',
         'curriculum.submitted' => 'Kurikulum diajukan untuk review',
         'curriculum.revision_requested' => 'Kaprodi meminta revisi',
         'curriculum.approved' => 'Kurikulum disetujui',

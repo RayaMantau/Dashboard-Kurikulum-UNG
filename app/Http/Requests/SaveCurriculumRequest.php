@@ -32,7 +32,9 @@ class SaveCurriculumRequest extends FormRequest
             'sk' => [$this->route('curriculum')?->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists() ? 'prohibited' : 'required', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'extensions:pdf', 'max:10240'],
             'name' => ['required', 'string', 'max:255'],
             'year' => ['required', 'integer', 'between:0,65535'],
-            'effective_year' => ['nullable', 'integer', 'between:0,65535'],
+            'effective_year' => $this->route('curriculum')?->update_type?->requiresEffectiveYear()
+                ? ['required', 'integer', 'between:1,65535']
+                : ['nullable', 'integer', 'between:0,65535'],
             'total_sks' => ['required', 'numeric', 'between:0,999.99', 'decimal:0,2'],
             'total_semesters' => ['required', 'integer', 'between:1,255'],
             'description' => ['nullable', 'string', 'max:10000'],
@@ -61,8 +63,9 @@ class SaveCurriculumRequest extends FormRequest
             'year.required' => 'Tahun kurikulum wajib diisi.',
             'year.integer' => 'Tahun kurikulum harus berupa bilangan bulat.',
             'year.between' => 'Tahun kurikulum harus antara 0 dan 65535.',
+            'effective_year.required' => 'Tahun berlaku wajib diisi untuk pembaruan ini.',
             'effective_year.integer' => 'Tahun berlaku harus berupa bilangan bulat.',
-            'effective_year.between' => 'Tahun berlaku harus antara 0 dan 65535.',
+            'effective_year.between' => 'Tahun berlaku harus antara :min dan :max.',
             'total_sks.required' => 'Total SKS wajib diisi.',
             'total_sks.numeric' => 'Total SKS harus berupa angka.',
             'total_sks.between' => 'Total SKS harus antara 0 dan 999,99.',

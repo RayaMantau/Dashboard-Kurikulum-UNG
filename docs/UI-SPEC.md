@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14C — Konfirmasi dan ringkasan versi
+
+Ruang kerja menampilkan aksi pembaruan saat versi aktif memenuhi syarat dan aksi lanjut atau detail saat terdapat versi dalam proses. Form menggunakan komponen portal yang sama, menampilkan kedua tahun, status, jumlah data yang disalin dan bukti yang diperlukan. PDF salinan ditandai pada Kelola Dokumen dan dikonfirmasi melalui form pengajuan.
+
 ## Phase 14B — Ruang kerja Kurikulum
 
 Gunakan shell internal dan tema marun. Pisahkan versi aktif dan pekerjaan berjalan dengan nomor versi, kedua tahun, tanggal pengesahan dan status. Tampilkan aksi melanjutkan untuk status yang dapat diedit. Pertahankan pencarian/filter dan tautan detail di riwayat. Peringatan konflik dan arsip saja mengarahkan pengguna ke Admin Universitas.

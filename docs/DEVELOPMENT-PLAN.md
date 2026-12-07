@@ -1,5 +1,9 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 14C — Pembaruan Kurikulum
+
+Draft pembaruan, penyalinan akademik dan PDF privat, serta penggunaan kembali alur review dan publikasi dicatat di [validasi Phase 14C](PHASE-14C-VALIDATION.md). [Rencana Phase 14](PHASE-14-IMPLEMENTATION-PLAN.md) menetapkan tahap lanjutan sebelum rilis.
+
 ## Phase 12D - Final integration/readiness: BLOCKED
 
 4 December 2026: authorized quarantine completed for the exact two incident PDFs;

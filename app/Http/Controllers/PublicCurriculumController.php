@@ -17,7 +17,7 @@ class PublicCurriculumController extends Controller
     public function index(StudyProgram $studyProgram): View
     {
         $this->requirePublicProgram($studyProgram);
-        $columns = ['id', 'name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'status'];
+        $columns = ['id', 'name', 'version_number', 'year', 'effective_year', 'total_sks', 'total_semesters', 'status'];
         $current = $studyProgram->curricula()->where('status', CurriculumStatus::PUBLISHED)
             ->orderByDesc('published_at')->orderByDesc('id')->first($columns);
         $archives = $studyProgram->curricula()->where('status', CurriculumStatus::ARCHIVED)

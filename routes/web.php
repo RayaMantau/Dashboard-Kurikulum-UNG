@@ -108,6 +108,8 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
             Route::match(['put', 'patch'], '/mata-kuliah/{course}', [CourseController::class, 'update'])->can('update', 'course')->name('courses.update');
         });
         Route::get('/kurikulum', [CurriculumController::class, 'index'])->can('viewAny', Curriculum::class)->name('curricula.index');
+        Route::get('/kurikulum/{curriculum}/pembaruan', [CurriculumController::class, 'confirmUpdate'])->can('startUpdate', 'curriculum')->name('curricula.update-draft.confirm');
+        Route::post('/kurikulum/{curriculum}/pembaruan', [CurriculumController::class, 'startUpdate'])->can('startUpdate', 'curriculum')->name('curricula.update-draft.store');
         Route::get('/kurikulum/{curriculum}/submit', [CurriculumSubmissionController::class, 'confirm'])->can('submit', 'curriculum')->name('curricula.submit.confirm');
         Route::post('/kurikulum/{curriculum}/submit', [CurriculumSubmissionController::class, 'store'])->can('submit', 'curriculum')->name('curricula.submit.store');
         Route::prefix('kurikulum/{curriculum}/dokumen')->name('curricula.documents.')->group(function (): void {

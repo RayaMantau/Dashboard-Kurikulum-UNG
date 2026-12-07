@@ -15,14 +15,18 @@ use Illuminate\Support\Facades\DB;
 
 class CurriculumSubmissionService
 {
-    public function submit(User $user, Curriculum $curriculum): Curriculum
+    public function submit(User $user, Curriculum $curriculum, bool $confirmsCopiedDocuments = false): Curriculum
     {
-        return DB::transaction(function () use ($user, $curriculum) {
+        return DB::transaction(function () use ($user, $curriculum, $confirmsCopiedDocuments) {
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $this->authorize($user, $curriculum);
             $this->validateStatus($curriculum);
             $this->validateCompleteness($curriculum);
+            $copiedDocumentIds = $curriculum->documents()->where('copied_for_update', true)->orderBy('id')->pluck('id')->all();
+            if ($copiedDocumentIds !== [] && ! $confirmsCopiedDocuments) {
+                throw new DomainException('Konfirmasi bahwa seluruh PDF salinan sesuai dengan versi ini atau ganti dokumen sebelum mengajukan review.');
+            }
             $oldValues = $curriculum->getAttributes();
 
             $curriculum->update([
@@ -36,7 +40,7 @@ class CurriculumSubmissionService
                 'entity_type' => Curriculum::class,
                 'entity_id' => $curriculum->id,
                 'old_values' => $oldValues,
-                'new_values' => $curriculum->fresh()->getAttributes(),
+                'new_values' => $curriculum->fresh()->getAttributes() + ($copiedDocumentIds === [] ? [] : ['confirmed_copied_document_ids' => $copiedDocumentIds]),
                 'ip_address' => request()->ip(),
                 'user_agent' => request()->userAgent(),
                 'created_at' => now(),
@@ -94,6 +98,9 @@ class CurriculumSubmissionService
         }
         if (! $curriculum->year) {
             $metadataErrors[] = 'Tahun kurikulum wajib diisi.';
+        }
+        if ($curriculum->update_type?->requiresEffectiveYear() && ! $curriculum->effective_year) {
+            $metadataErrors[] = 'Tahun berlaku wajib diisi untuk pembaruan ini.';
         }
         if ((float) $curriculum->total_sks <= 0) {
             $metadataErrors[] = 'Total SKS kurikulum harus lebih dari 0.';

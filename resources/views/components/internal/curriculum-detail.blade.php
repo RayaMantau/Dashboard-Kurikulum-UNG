@@ -9,6 +9,12 @@
                     <tr><th scope="row">Fakultas</th><td>{{ $curriculum->studyProgram->faculty->name }}</td></tr>
                     <tr><th scope="row">Tanggal Pengesahan</th><td>{{ $curriculum->ratified_at?->format('d/m/Y') ?? '-' }}</td></tr>
                     <tr><th scope="row">Link File Kurikulum</th><td>@if($url = $curriculum->safeExternalDocumentUrl())<a class="primary-button action-button secondary-button" href="{{ $url }}" target="_blank" rel="noopener noreferrer">Buka File</a>@else Belum tersedia @endif</td></tr>
+                    <tr><th scope="row">Versi</th><td>{{ $curriculum->version_number }}</td></tr>
+                    @if($curriculum->update_type)
+                        <tr><th scope="row">Jenis Pembaruan</th><td>{{ $curriculum->update_type->label() }}</td></tr>
+                        <tr><th scope="row">Versi Sumber</th><td>{{ $curriculum->sourceCurriculum?->version_number }} &middot; {{ $curriculum->sourceCurriculum?->name }}</td></tr>
+                        <tr><th scope="row">Alasan Pembaruan</th><td>{{ $curriculum->update_reason }}</td></tr>
+                    @endif
                     <tr><th scope="row">Tahun</th><td>{{ $curriculum->year }}</td></tr>
                     <tr><th scope="row">Tahun Berlaku</th><td>{{ $curriculum->effective_year ?? '-' }}</td></tr>
                     <tr><th scope="row">Total SKS</th><td>{{ number_format((float) $curriculum->total_sks, 2, ',', '.') }}</td></tr>

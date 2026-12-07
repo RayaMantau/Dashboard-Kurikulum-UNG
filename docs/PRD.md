@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 14C — Pembaruan Kurikulum
+
+Admin Prodi membuat satu draft dari kurikulum aktif. Draft membawa data akademik, kedua tahun dan salinan PDF biasa. Jenis dan alasan pembaruan dicatat untuk pengguna internal yang berwenang. Admin Prodi melengkapi bukti pengesahan versi tersebut dan meninjau kembali PDF sebelum mengajukan review. Versi aktif tetap tersedia hingga publikasi versi baru. Integrasi laporan dan siklus Monev mengikuti fase berikutnya.
+
 ## Phase 14B — Ruang kerja Kurikulum
 
 Admin Prodi membuka satu ruang kerja untuk versi aktif, pekerjaan berjalan dan riwayat. Entri awal tersedia ketika Prodi belum memiliki versi. Nomor versi terpisah dari Tahun Berlaku dan Tahun Perbaikan. Publikasi tetap mengikuti alur Kaprodi dan Admin Universitas. Pembaruan otomatis dan laporan Monev mengikuti fase berikutnya. [Aturan bisnis Phase 14](PHASE-14-BUSINESS-RULES.md)

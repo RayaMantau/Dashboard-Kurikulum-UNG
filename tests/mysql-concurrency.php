@@ -3,6 +3,7 @@
 /** Standalone, opt-in MySQL or MariaDB contention rehearsal. Never loaded by PHPUnit. */
 require __DIR__.'/../vendor/autoload.php';
 
+use App\Enums\CurriculumUpdateType;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Curriculum;
@@ -14,6 +15,7 @@ use App\Models\User;
 use App\Services\Curriculum\CurriculumPublicationService;
 use App\Services\Curriculum\CurriculumReviewService;
 use App\Services\Curriculum\CurriculumService;
+use App\Services\Curriculum\CurriculumUpdateService;
 use App\Services\Curriculum\FacultyReminderService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Console\Scheduling\Schedule;
@@ -28,6 +30,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Process\Process;
@@ -46,9 +50,9 @@ verify(in_array($engineOption, ['', '--mariadb', '--mariadb-mysql-driver'], true
 $mariaDb = $engineOption !== '';
 $connection = $engineOption === '--mariadb' ? 'mariadb' : 'mysql';
 $port = $mariaDb ? 33317 : 33316;
-$runtimeRelative = $mariaDb ? 'storage/logs/phase13a-mariadb' : 'storage/logs/phase12d-mysql';
+$runtimeRelative = $mariaDb ? 'storage/logs/phase14c-mariadb' : 'storage/logs/phase14c-mysql';
 $runtime = $root.'/'.$runtimeRelative;
-$databasePrefix = $mariaDb ? 'simkur_phase13a_' : 'simkur_phase12d_';
+$databasePrefix = 'simkur_phase14c_';
 $password = $mariaDb ? getenv('SIMKUR_MARIADB_TEST_PASSWORD') : '';
 verify(PHP_SAPI === 'cli' && ! is_file($root.'/bootstrap/cache/config.php'), 'CLI and uncached configuration required.');
 verify(! $mariaDb || (is_string($password) && $password !== ''), 'MariaDB requires a disposable server password.');
@@ -127,6 +131,9 @@ if ($worker) {
                 'ratified_at' => '2026-01-01', 'external_document_url' => 'https://example.test/curriculum.pdf',
                 'sk' => UploadedFile::fake()->createWithContent('qa-decree.pdf', "%PDF-1.4\n%%EOF\n"),
             ]),
+            'update' => app(CurriculumUpdateService::class)->create(
+                User::findOrFail($actorId), Curriculum::findOrFail($targetId), CurriculumUpdateType::REGULAR, 'Concurrent curriculum update.'
+            ),
             'publication' => app(CurriculumPublicationService::class)->publish(User::findOrFail($actorId), Curriculum::findOrFail($targetId)),
             'manual' => app(FacultyReminderService::class)->send(User::findOrFail($actorId), StudyProgram::findOrFail($targetId), [
                 'reminder_type' => 'curriculum_missing', 'title' => 'Reminder', 'message' => 'Different message '.$actorId,
@@ -134,8 +141,11 @@ if ($worker) {
             'monev' => verify(Artisan::call('curriculum:send-monev-reminders', ['--no-interaction' => true]) === 0, Artisan::output()),
         };
         echo json_encode(['result' => 'success', 'connection' => $id]);
+    } catch (QueryException $exception) {
+        verify($scenario === 'update' && ($exception->errorInfo[0] ?? null) === '45000', $exception->getMessage());
+        echo json_encode(['result' => 'rejected', 'connection' => $id, 'reason' => 'Simulated audit failure']);
     } catch (AuthorizationException|DomainException|ValidationException|HttpException $exception) {
-        if ($exception instanceof HttpException && $exception->getStatusCode() !== 403) {
+        if ($exception instanceof HttpException && ! in_array($exception->getStatusCode(), [403, 409], true)) {
             throw $exception;
         }
         echo json_encode(['result' => 'rejected', 'connection' => $id, 'reason' => $exception->getMessage()]);
@@ -143,14 +153,14 @@ if ($worker) {
     exit;
 }
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
-verify(DB::table('migrations')->count() === 19, 'Fresh migration count');
+verify(DB::table('migrations')->count() === 20, 'Fresh migration count');
 function actor(UserRole $role, StudyProgram $program): User
 {
     return User::factory()->create(['role' => $role, 'is_active' => true,
         'faculty_id' => $role === UserRole::UNIVERSITY_ADMIN ? null : $program->faculty_id,
         'study_program_id' => in_array($role, [UserRole::STUDY_PROGRAM_ADMIN, UserRole::HEAD_OF_STUDY_PROGRAM], true) ? $program->id : null]);
 }
-function compete(string $scenario, StudyProgram $program, array $actors, array $targets): array
+function compete(string|array $scenario, StudyProgram $program, array $actors, array $targets): array
 {
     global $runtime, $database, $pdo, $mariaDb, $engineOption;
     $run = bin2hex(random_bytes(6));
@@ -161,7 +171,7 @@ function compete(string $scenario, StudyProgram $program, array $actors, array $
     $processes = [];
     try {
         foreach ($actors as $i => $actor) {
-            $command = [PHP_BINARY, __FILE__, 'worker', $database, $scenario, (string) $actor->id, (string) $targets[$i], $run];
+            $command = [PHP_BINARY, __FILE__, 'worker', $database, is_array($scenario) ? $scenario[$i] : $scenario, (string) $actor->id, (string) $targets[$i], $run];
             if ($mariaDb) {
                 $command[] = $engineOption;
             }
@@ -196,7 +206,7 @@ function compete(string $scenario, StudyProgram $program, array $actors, array $
         } while (microtime(true) < $deadline);
         if ($waits < 2) {
             $workerErrors = array_map(fn (Process $process): string => $process->getErrorOutput().$process->getOutput(), $processes);
-            throw new RuntimeException('Did not observe simultaneous independent lock contention in '.$scenario.': '.json_encode($workerErrors));
+            throw new RuntimeException('Did not observe simultaneous independent lock contention in '.json_encode($scenario).': '.json_encode($workerErrors));
         }
     } finally {
         DB::rollBack();
@@ -219,7 +229,7 @@ $old = Curriculum::factory()->create(['study_program_id' => $program->id, 'statu
 $target = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => 'approved']);
 $engines = DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('ENGINE');
 verify($engines->count() === 19 && $engines->every(fn (string $engine): bool => $engine === 'InnoDB'), 'Expected 19 InnoDB tables');
-$report = ['engine' => $identity, 'driver' => $connection, 'database' => $database, 'fresh_migrations' => 19, 'innodb_tables' => $engines->count(), 'session_timezone' => $effective->time_zone];
+$report = ['engine' => $identity, 'driver' => $connection, 'database' => $database, 'fresh_migrations' => 20, 'innodb_tables' => $engines->count(), 'session_timezone' => $effective->time_zone];
 $initialProgram = StudyProgram::factory()->create();
 $initialActors = [actor(UserRole::STUDY_PROGRAM_ADMIN, $initialProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $initialProgram)];
 $report['initial_creation'] = compete('initial', $initialProgram, $initialActors, [$initialProgram->id, $initialProgram->id]);
@@ -263,24 +273,68 @@ foreach ($recipients as $recipient) {
     $milestones = $recipient->notifications()->where('data->curriculum_id', $dueCurriculum->id)->pluck('type')->sort()->values()->all();
     verify($milestones === ['monev_minor_due', 'reconstruction_due'], 'Milestone count mismatch');
 }
+$updateProgram = StudyProgram::factory()->create();
+$updateAdmins = [actor(UserRole::STUDY_PROGRAM_ADMIN, $updateProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $updateProgram)];
+$source = Curriculum::factory()->readyForReview()->create(['study_program_id' => $updateProgram->id, 'status' => 'published', 'year' => 2024]);
+$sourcePdf = $source->documents()->where('document_type', Document::CURRICULUM)->sole();
+$sourcePath = 'curricula/'.$source->id.'/documents/'.Str::uuid().'.pdf';
+$sourcePdf->update(['file_path' => $sourcePath]);
+Storage::disk('documents')->put($sourcePath, "%PDF-1.4\n%%EOF\n");
+$priorFiles = Storage::disk('documents')->allFiles();
+$updateTargets = [$source->id, $source->id];
+DB::unprepared("CREATE TRIGGER phase14c_qa_audit_failure BEFORE INSERT ON audit_logs FOR EACH ROW BEGIN IF NEW.action = 'curriculum.update_draft_created' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'QA audit failure'; END IF; END");
+try {
+    $report['failed_updates'] = compete('update', $updateProgram, $updateAdmins, $updateTargets);
+    verify(array_column($report['failed_updates']['workers'], 'reason') === ['Simulated audit failure', 'Simulated audit failure'], 'Both workers must reach the forced database rejection');
+    verify($updateProgram->curricula()->count() === 1 && Storage::disk('documents')->allFiles() === $priorFiles, 'Failed concurrent update leaked drafts or files');
+    verify(AuditLog::where('action', 'curriculum.update_draft_created')->doesntExist(), 'Failed concurrent update left a successful audit');
+} finally {
+    DB::unprepared('DROP TRIGGER phase14c_qa_audit_failure');
+}
+$report['duplicate_updates'] = compete('update', $updateProgram, $updateAdmins, $updateTargets);
+verify(count(array_filter($report['duplicate_updates']['workers'], fn ($r) => $r['result'] === 'success')) === 1, 'Concurrent updates must succeed once');
+$draft = $updateProgram->curricula()->where('unfinished_slot', 1)->sole();
+verify($draft->version_number === 2 && $draft->source_curriculum_id === $source->id && $draft->year === $source->year, 'Wrong version identity after retry');
+$copy = $draft->documents()->sole();
+verify(Storage::disk('documents')->get($copy->file_path) === Storage::disk('documents')->get($sourcePath)
+    && count(Storage::disk('documents')->allFiles()) === count($priorFiles) + 1, 'Concurrent updates did not preserve independent PDFs');
+
+$raceProgram = StudyProgram::factory()->create();
+$editor = actor(UserRole::STUDY_PROGRAM_ADMIN, $raceProgram);
+$publisher = actor(UserRole::UNIVERSITY_ADMIN, $raceProgram);
+$raceSource = Curriculum::factory()->create(['study_program_id' => $raceProgram->id, 'status' => 'published']);
+$replacement = Curriculum::factory()->readyForReview()->create(['study_program_id' => $raceProgram->id, 'status' => 'approved']);
+$report['stale_update_vs_publication'] = compete(['update', 'publication'], $raceProgram, [$editor, $publisher], [$raceSource->id, $replacement->id]);
+verify(array_column($report['stale_update_vs_publication']['workers'], 'result') === ['rejected', 'success']
+    && $raceSource->fresh()->status->value === 'archived' && $replacement->fresh()->status->value === 'published'
+    && $raceProgram->curricula()->count() === 2, 'Stale update crossed publication lock');
+
+$mixedProgram = StudyProgram::factory()->create();
+$mixedActors = [actor(UserRole::STUDY_PROGRAM_ADMIN, $mixedProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $mixedProgram)];
+$mixedSource = Curriculum::factory()->create(['study_program_id' => $mixedProgram->id, 'status' => 'published']);
+$report['initial_vs_update'] = compete(['initial', 'update'], $mixedProgram, $mixedActors, [$mixedProgram->id, $mixedSource->id]);
+verify(array_column($report['initial_vs_update']['workers'], 'result') === ['rejected', 'success']
+    && $mixedProgram->curricula()->count() === 2, 'Independent initial version created alongside an update');
+
 $legacy = Curriculum::factory()->create(['status' => 'published', 'published_at' => '2020-01-02 03:04:05']);
 $document = Document::factory()->create(['curriculum_id' => $legacy->id]);
 $revision = Curriculum::factory()->create(['study_program_id' => $legacy->study_program_id, 'status' => 'revision', 'year' => $legacy->year]);
 $legacyConflict = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $legacy->study_program_id, 'status' => 'draft']);
-verify(Artisan::call('migrate:rollback', ['--step' => 3, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(Artisan::call('migrate:rollback', ['--step' => 4, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
 verify(DB::table('migrations')->count() === 16, 'Representative schema must have 16 migrations');
 $oldCurriculum = (array) DB::table('curricula')->find($legacy->id);
 $oldDocument = (array) DB::table('documents')->find($document->id);
 verify(! array_key_exists('ratified_at', $oldCurriculum) && ! array_key_exists('document_type', $oldDocument), 'Expected legacy schema');
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
-verify(DB::table('migrations')->count() === 19, 'Upgrade did not apply all three pending migrations');
+verify(DB::table('migrations')->count() === 20, 'Upgrade did not apply all four pending migrations');
 $upgraded = (array) DB::table('curricula')->find($legacy->id);
 verify([...$oldCurriculum, 'ratified_at' => null, 'external_document_url' => null] == array_intersect_key($upgraded, array_flip([...array_keys($oldCurriculum), 'ratified_at', 'external_document_url'])), 'Legacy metadata changed');
 verify($legacy->fresh()->version_number === 1 && $legacy->fresh()->status->value === 'published'
     && $revision->fresh()->version_number === 2 && $revision->fresh()->status->value === 'revision' && (int) $revision->fresh()->unfinished_slot === 1
     && $legacyConflict->fresh()->version_number === 3 && $legacyConflict->fresh()->status->value === 'draft' && $legacyConflict->fresh()->unfinished_slot === null
     && $revision->fresh()->source_curriculum_id === null, 'Legacy version backfill changed workflow or invented source lineage');
-verify([...$oldDocument, 'document_type' => 'curriculum'] == (array) DB::table('documents')->find($document->id), 'Legacy document changed');
+verify($upgraded['update_type'] === null && $upgraded['update_reason'] === null, 'Legacy update metadata must remain null');
+verify([...$oldDocument, 'document_type' => 'curriculum', 'copied_for_update' => 0] == (array) DB::table('documents')->find($document->id), 'Legacy document changed');
 $report['additive_upgrade'] = 'PASS: existing records, dates and document default preserved';
 $rollbackProgram = StudyProgram::factory()->create(['faculty_id' => $missing->faculty_id]);
 actor(UserRole::STUDY_PROGRAM_ADMIN, $rollbackProgram);
@@ -397,7 +451,7 @@ if ($mariaDb) {
     verify(Artisan::call('migrate:reset', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
     verify(DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('TABLE_NAME')->all() === ['migrations']
         && DB::table('migrations')->count() === 0, 'Full rollback left application tables or migration records');
-    $report['migration_reset'] = 'PASS: all 19 migrations rolled back on disposable database';
+    $report['migration_reset'] = 'PASS: all 20 migrations rolled back on disposable database';
 }
 $report['result'] = 'PASS';
 file_put_contents($isolated.'/result.json', json_encode($report, JSON_PRETTY_PRINT));

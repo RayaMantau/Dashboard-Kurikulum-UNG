@@ -192,7 +192,7 @@ class UiPolishTest extends TestCase
         $dom = new \DOMDocument;
         @$dom->loadHTML($response->getContent());
         $xpath = new \DOMXPath($dom);
-        $this->assertSame(9, $xpath->query('//table[contains(@class,"review-information")]/tbody/tr')->length);
+        $this->assertSame(10, $xpath->query('//table[contains(@class,"review-information")]/tbody/tr')->length);
         $actions = '//div[@class="review-actions"]';
         $this->assertSame(0, $xpath->query($actions.'/ancestor::form | '.$actions.'/ancestor::section[contains(@class,"portal-card")]')->length);
         $this->assertSame(['Setujui dan Ajukan Publikasi', 'Minta Revisi', 'Batal'], array_map(fn ($node) => trim($node->textContent), iterator_to_array($xpath->query($actions.'/*'))));

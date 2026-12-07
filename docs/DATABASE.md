@@ -1,5 +1,9 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Phase 14C — Metadata pembaruan
+
+`curricula.update_type` dan `curricula.update_reason` nullable untuk entri awal dan data lama. Draft pembaruan memasok keduanya bersama `source_curriculum_id` dan nomor versi. `documents.copied_for_update` bernilai false secara default dan menandai salinan pada draft. Kolom tanggal pengesahan dan link file yang sudah nullable tetap kosong saat draft pembaruan dibuat. Kedua tahun independen dari indeks identitas versi.
+
 ## Phase 14B — Identitas versi
 
 `curricula.version_number` adalah bilangan bulat positif dengan unique `(study_program_id, version_number)`. Nomor lama diisi menaik berdasarkan ID dalam Prodi. `source_curriculum_id` adalah FK nullable. Penulisan model hanya menerima sumber versi lebih tua pada Prodi yang sama. Tahun boleh berulang. Kolom virtual `unfinished_slot` membatasi satu Draft/Submitted/Revision/Approved lewat unique `(study_program_id, unfinished_slot)`. Migrasi memberi pengecualian `legacy_unfinished` hanya ke versi belum selesai tambahan yang telah ada. [Validasi dan prosedur konflik](PHASE-14B-VALIDATION.md)

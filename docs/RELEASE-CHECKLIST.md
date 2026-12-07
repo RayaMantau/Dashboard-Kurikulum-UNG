@@ -1,6 +1,6 @@
 # Release checklist dan manual QA
 
-- [ ] Rilis Phase 14 mencakup alur pembaruan pengganti. Phase 14B tidak dirilis sendiri.
+- [ ] Publikasi pembaruan terkait Monev mewajibkan laporan terverifikasi. Phase 14C merupakan tahap pengembangan dan menunggu integrasi Phase 14D–14F serta persetujuan rilis.
 - [ ] Rehearsal additive, backup dan restore, identitas versi, pengecualian data lama, serta hasil konkurensi target tercatat.
 
 Checklist operator untuk setiap deployment. Kotak kosong berarti belum diverifikasi

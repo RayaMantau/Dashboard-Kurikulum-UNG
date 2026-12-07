@@ -125,7 +125,7 @@ class CurriculumService
         }
 
         return [
-            'curricula' => $query->with('latestRevision')->withCount('documents')->orderByDesc('year')->orderByDesc('id')->paginate(15)->appends($filters),
+            'curricula' => $query->with(['latestRevision', 'sourceCurriculum'])->withCount('documents')->orderByDesc('year')->orderByDesc('id')->paginate(15)->appends($filters),
             'years' => $years,
             'active' => $published->count() === 1 ? $published->first() : null,
             'unfinished' => $pending->count() === 1 ? $pending->first() : null,

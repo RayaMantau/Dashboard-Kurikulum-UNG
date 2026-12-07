@@ -1,5 +1,12 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 14C — Alur pembaruan
+
+1. Admin Prodi memilih **Perbarui Kurikulum**, memeriksa versi sumber dan mengisi jenis serta alasan.
+2. Admin Prodi membuka draft yang sudah berisi metadata, struktur semester, mata kuliah dan salinan PDF. Periksa tahun akademik dan lengkapi SK, tanggal pengesahan, serta link versi ini.
+3. Konfirmasikan kesesuaian PDF salinan yang dipertahankan atau ganti PDF yang sudah tidak sesuai. Ajukan untuk review, lalu ulangi konfirmasi pada pengajuan kembali setelah revisi jika masih ada salinan.
+4. Kaprodi meninjau dan menyetujui. Admin Universitas mempublikasikan melalui alur publikasi dan versi terdahulu masuk arsip.
+
 ## Phase 14B — Alur Admin Prodi
 
 Buka **Kurikulum**. Jika belum ada versi, pilih **Buat Kurikulum Awal**. Versi Draft atau Perlu Revisi dapat dilanjutkan. Versi Menunggu Review Kaprodi atau Menunggu Publikasi menampilkan status dan detail baca saja. Bagian **Kurikulum Aktif** mengikuti status Dipublikasikan. Gunakan **Riwayat Kurikulum** untuk membuka detail, dokumen dan riwayat workflow. Pada konflik atau arsip saja, hubungi Admin Universitas.

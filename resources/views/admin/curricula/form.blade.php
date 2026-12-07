@@ -6,7 +6,7 @@
 </div>
 @foreach([
     'year' => ['Tahun Perbaikan Kurikulum', 0, 65535, 1, true],
-    'effective_year' => ['Tahun Berlaku', 0, 65535, 1, false],
+    'effective_year' => ['Tahun Berlaku', $curriculum->update_type?->requiresEffectiveYear() ? 1 : 0, 65535, 1, $curriculum->update_type?->requiresEffectiveYear() ?? false],
     'total_sks' => ['Total SKS', 0, 999.99, 0.01, true],
     'total_semesters' => ['Jumlah Semester', 1, 255, 1, true],
 ] as $field => [$label, $min, $max, $step, $required])
@@ -23,7 +23,7 @@
     <input id="ratified_at" name="ratified_at" type="date" required min="1000-01-01" max="9995-12-31"
         value="{{ is_string(old('ratified_at', $curriculum->ratified_at?->format('Y-m-d'))) ? old('ratified_at', $curriculum->ratified_at?->format('Y-m-d')) : '' }}"
         aria-invalid="{{ $errors->has('ratified_at') ? 'true' : 'false' }}" aria-describedby="ratified-help @error('ratified_at') ratified-error @enderror">
-    <p id="ratified-help">Tanggal pengesahan resmi, terpisah dari persetujuan review. Monev Minor dijadwalkan 2 tahun dan Rekonstruksi 4 tahun setelah tanggal ini.</p>
+    <p id="ratified-help">Tanggal pengesahan resmi, terpisah dari persetujuan review. @if($curriculum->update_type)Gunakan tanggal pada SK untuk versi ini.@else Monev Minor dijadwalkan 2 tahun dan Rekonstruksi 4 tahun setelah tanggal ini.@endif</p>
     @error('ratified_at')<p id="ratified-error" class="field-error" role="alert">{{ $message }}</p>@enderror
 </div>
 <div class="form-field">

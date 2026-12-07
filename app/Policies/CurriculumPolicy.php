@@ -57,6 +57,14 @@ class CurriculumPolicy
             ], true);
     }
 
+    public function startUpdate(User $user, Curriculum $curriculum): bool
+    {
+        return $user->is_active
+            && $user->role === UserRole::STUDY_PROGRAM_ADMIN
+            && $user->study_program_id === $curriculum->study_program_id
+            && $user->studyProgram !== null;
+    }
+
     public function submit(User $user, Curriculum $curriculum): bool
     {
         return $this->update($user, $curriculum)

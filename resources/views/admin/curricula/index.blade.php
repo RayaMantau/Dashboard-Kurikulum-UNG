@@ -16,6 +16,9 @@
                 <a class="primary-button action-button" href="{{ route('admin.curricula.create') }}">Buat Kurikulum Awal</a>
             @endcan
         @endif
+        @if($active && !$unfinished && $conflicts === [])
+            <a class="primary-button action-button" href="{{ route('admin.curricula.update-draft.confirm', $active) }}">Perbarui Kurikulum</a>
+        @endif
     </header>
     @if($conflicts !== [])
         <section class="portal-card dashboard-section" aria-labelledby="legacy-curriculum">
@@ -81,7 +84,11 @@
                         @foreach($curricula as $curriculum)
                             @php($status = \App\Enums\CurriculumStatus::tryFrom((string) $curriculum->getRawOriginal('status')))
                             <tr>
-                                <th scope="row">{{ $curriculum->year }}<small class="table-support">{{ $curriculum->name }} &middot; Versi {{ $curriculum->version_number }}</small></th>
+                                <th scope="row">{{ $curriculum->year }}<small class="table-support">{{ $curriculum->name }} &middot; Versi {{ $curriculum->version_number }}</small>
+                                    @if($curriculum->update_type)
+                                        <small class="table-support">{{ $curriculum->update_type->label() }} &middot; Sumber versi {{ $curriculum->sourceCurriculum?->version_number }}</small>
+                                    @endif
+                                </th>
                                 <td>{{ $curriculum->effective_year ?? '-' }}</td>
                                 <td>{{ number_format((float) $curriculum->total_sks, 2, ',', '.') }}</td>
                                 <td>

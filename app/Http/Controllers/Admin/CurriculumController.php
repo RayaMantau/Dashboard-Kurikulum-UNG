@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\CurriculumStatus;
+use App\Enums\CurriculumUpdateType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CurriculumIndexRequest;
 use App\Http\Requests\SaveCurriculumRequest;
+use App\Http\Requests\StoreCurriculumUpdateRequest;
 use App\Models\Curriculum;
 use App\Models\Document;
 use App\Services\Curriculum\CurriculumService;
+use App\Services\Curriculum\CurriculumUpdateService;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +19,26 @@ use Illuminate\View\View;
 
 class CurriculumController extends Controller
 {
+    public function confirmUpdate(Request $request, Curriculum $curriculum, CurriculumUpdateService $service): View
+    {
+        return view('admin.curricula.update-confirm', [
+            'source' => $service->preview($request->user(), $curriculum),
+            'types' => CurriculumUpdateType::cases(),
+        ]);
+    }
+
+    public function startUpdate(StoreCurriculumUpdateRequest $request, Curriculum $curriculum, CurriculumUpdateService $service): RedirectResponse
+    {
+        $draft = $service->create(
+            $request->user(),
+            $curriculum,
+            CurriculumUpdateType::from($request->validated('update_type')),
+            $request->validated('update_reason'),
+        );
+
+        return redirect()->route('admin.curricula.edit', $draft)->with('success', 'Draft pembaruan kurikulum berhasil dibuat.');
+    }
+
     public function create(Request $request): View
     {
         abort_unless($request->user()->studyProgram !== null, 403);

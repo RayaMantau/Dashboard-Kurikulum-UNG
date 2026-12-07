@@ -96,6 +96,41 @@ class DocumentService
         }
     }
 
+    public function copyForCurriculumUpdate(User $actor, Curriculum $source, Curriculum $draft, Document $document): void
+    {
+        $this->authorize($actor, $source, $document);
+        $this->authorize($actor, $draft, null, true);
+        abort_unless($draft->source_curriculum_id === $source->id && $document->document_type === Document::CURRICULUM, 403);
+
+        $disk = Storage::disk('documents');
+        $path = 'curricula/'.$draft->id.'/documents/'.Str::uuid().'.pdf';
+        try {
+            if (! $this->hasSafePath($document) || ! $disk->exists($document->file_path) || $disk->exists($path)) {
+                throw new RuntimeException('Invalid source or destination for curriculum document copy.');
+            }
+            Log::info('Curriculum update document copy started.', ['curriculum_id' => $draft->id, 'path' => $path]);
+            DB::afterRollBack(function () use ($disk, $path): void {
+                try {
+                    if (! $disk->delete($path)) {
+                        throw new RuntimeException('Document copy cleanup returned false.');
+                    }
+                } catch (Throwable $exception) {
+                    Log::error('Curriculum update document cleanup failed.', ['path' => $path, 'exception' => $exception]);
+                }
+            });
+
+            if (! $disk->copy($document->file_path, $path)) {
+                throw new RuntimeException('Curriculum document copy returned false.');
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+            throw ValidationException::withMessages(['update' => 'Dokumen kurikulum sumber gagal disalin. Periksa ketersediaan dokumen atau hubungi Admin Universitas.']);
+        }
+
+        $copy = $draft->documents()->make($document->only(['document_type', 'title', 'file_name', 'file_type', 'file_size']));
+        $copy->forceFill(['file_path' => $path, 'uploaded_by' => $actor->id, 'copied_for_update' => true])->save();
+    }
+
     public function download(User $actor, Curriculum $curriculum, Document $document): StreamedResponse
     {
         $this->authorize($actor, $curriculum, $document);

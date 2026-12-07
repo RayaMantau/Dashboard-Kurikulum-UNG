@@ -13,7 +13,14 @@ class SendMonevReminders extends Command
 
     public function handle(MonevReminderService $reminders): int
     {
-        $this->info($reminders->send().' notifikasi Monev dikirim.');
+        $ambiguous = 0;
+        $sent = $reminders->send(function (int $count) use (&$ambiguous): void {
+            $ambiguous += $count;
+        });
+        $this->info($sent.' notifikasi Monev dikirim.');
+        if ($ambiguous > 0) {
+            $this->warn($ambiguous.' pengingat ditahan karena pemetaan notifikasi lama perlu ditinjau.');
+        }
 
         return self::SUCCESS;
     }

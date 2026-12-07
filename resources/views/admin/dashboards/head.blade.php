@@ -8,6 +8,16 @@
         <p class="dashboard-empty">Belum ada kurikulum yang dipublikasikan.</p>
     @endif
 </section>
+@if($content['approvedMonev']->isNotEmpty())
+    <section class="portal-card dashboard-section">
+        <h2>Pembaruan Monev Disetujui Kaprodi</h2>
+        @foreach($content['approvedMonev'] as $curriculum)
+            <p><a href="{{ route('internal.curricula.history', $curriculum) }}">{{ $curriculum->name }}</a>
+                @include('internal.monev-academic-progress')
+            </p>
+        @endforeach
+    </section>
+@endif
 <div class="dashboard-columns">
     <section class="portal-card dashboard-section">
         <h2>Menunggu Review</h2>

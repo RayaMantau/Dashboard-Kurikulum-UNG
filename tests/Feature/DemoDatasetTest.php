@@ -11,8 +11,8 @@ use App\Models\Faculty;
 use App\Models\Notification;
 use App\Models\StudyProgram;
 use App\Models\User;
-use App\Services\Curriculum\CurriculumMonitoringService;
 use App\Services\Curriculum\CurriculumSubmissionService;
+use App\Services\Curriculum\MonevProgressService;
 use App\Services\NotificationTargetResolver;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,7 +60,8 @@ class DemoDatasetTest extends TestCase
             preg_match('/startxref\n(\d+)\n/', $content, $match);
             $this->assertSame('xref', substr($content, (int) $match[1], 4));
         }
-        $states = Curriculum::where('status', CurriculumStatus::PUBLISHED)->get()->map(fn ($c) => app(CurriculumMonitoringService::class)->schedule($c)['state'])->sort()->values()->all();
+        $states = StudyProgram::has('currentMonevCycle')->with('currentMonevCycle.obligations')->get()
+            ->map(fn (StudyProgram $program) => app(MonevProgressService::class)->publicSchedule($program->currentMonevCycle)['state'])->sort()->values()->all();
         $this->assertSame(['minor', 'reconstruction', 'upcoming'], $states);
         foreach (AuditLog::where('action', 'curriculum.published')->with('user')->get() as $audit) {
             $this->assertSame(UserRole::UNIVERSITY_ADMIN, $audit->user->role);

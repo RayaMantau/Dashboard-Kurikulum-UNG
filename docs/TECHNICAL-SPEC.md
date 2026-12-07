@@ -137,12 +137,7 @@ download publik untuk parent nonaktif. Jumlah dokumen memakai withCount, tanpa
 filesystem stat, uploader/path, atau query per baris. Lihat Dokumen menuju anchor
 detail publik, yang memakai streaming DocumentService existing.
 
-CurriculumMonitoringService::schedule menghitung dari immutable_date ratified_at:
-addYearsNoOverflow(2/4), dibandingkan hari ini pada config app.timezone (APP_TIMEZONE, default Asia/Makassar / WITA),
-date-only dan inklusif pada batas. 29 Februari 2024 -> Minor 28 Februari 2026,
-Rekonstruksi 29 Februari 2028; setiap jadwal dihitung dari tanggal asli.
-Null menghasilkan unknown tanpa exception. Tidak menambah CurriculumStatus,
-kolom status Monev, job, notifikasi, atau perubahan submission/review/publication.
+`MonevCycleService` menetapkan `due_on` saat siklus dibuat. Acuan 29 Februari 2024 menghasilkan Minor pada 28 Februari 2026 dan Rekonstruksi pada 29 Februari 2028. `MonevProgressService` membaca tanggal tersebut, menggunakan tanggal kalender WITA, dan mengambil status laporan serta penyelesaian dari bukti tersimpan. Kurikulum tanpa siklus mendapat status jadwal belum tersedia.
 
 SaveCurriculumRequest menerima tanggal YYYY-MM-DD nullable, rentang DATE MySQL
 1000-01-01 sampai 9995-12-31 agar +4 tahun masih dapat direpresentasikan. URL
@@ -994,14 +989,6 @@ only while draft/revision. Ordinary upload cannot forge document_type. Metadata,
 SK Document and audits share the DB transaction; DocumentService compensates files
 on rollback. No semesters, attachments or workflow notifications are created.
 
-MonevReminderService reuses CurriculumMonitoringService date calculations with
-addYearsNoOverflow. Eligibility: current published, active parents, non-null date.
-Recipients: active same-Prodi Admin Prodi/Kaprodi, same-Faculty Admin Fakultas.
-No University Admin recipient. Daily command checks both milestones independently;
-+4-year catch-up sends missing Minor and Reconstruction separately. A changed date
-does not resend an existing curriculum/recipient/milestone.
+`MonevReminderService` hanya mengirim untuk kewajiban lewat atau tepat tenggat pada siklus aktif, dengan Prodi/Fakultas aktif, kurikulum terbit, dan tanpa pengajuan atau penyelesaian. Admin Prodi, Kaprodi, dan Admin Fakultas aktif menerima notifikasi sesuai penugasan. Pengirim mengunci penerima dan Fakultas untuk pembacaan, lalu mengambil mutex Prodi. Identitas pengiriman unik per kewajiban, jenis, dan penerima. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
 
-NotificationTargetResolver checks ownership and current Policy before generating
-named internal links: Faculty monitoring filtered by Prodi name; Prodi/Kaprodi
-canonical curriculum history. Invalid/deleted/unauthorized targets have no Buka
-link. No URL from notification JSON is used.
+`NotificationTargetResolver` memeriksa pemilik dan Policy saat membuat tautan. Pengingat baru membuka kewajiban terkait. Pengingat lama tetap membuka pemantauan Fakultas atau riwayat kurikulum sesuai kebijakan akses. Target yang tidak sah kehilangan tautan “Buka”.

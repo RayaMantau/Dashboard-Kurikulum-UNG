@@ -1,5 +1,9 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 14F — Resolusi acuan historis dan pemantauan
+
+Admin Universitas aktif dapat menetapkan siklus pertama pada Prodi dan Fakultas aktif, dengan bukti kurikulum dalam Prodi, tanggal SK, alasan, dan konfirmasi. Policy diperiksa kembali dalam transaksi. Siklus yang telah tercatat memerlukan proses koreksi tersendiri. Admin Prodi, Kaprodi, dan Admin Fakultas membaca progres dan laporan sesuai scope Phase 14E. Pemantauan publik hanya memuat jadwal dan periode dari kewajiban tersimpan. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Akses laporan Monev
 
 | Peran | Lihat riwayat dan unduh | Tindakan |

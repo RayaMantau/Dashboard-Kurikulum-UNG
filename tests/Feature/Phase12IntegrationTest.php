@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\Curriculum\CurriculumSubmissionService;
 use App\Services\Curriculum\FacultyCompletenessService;
 use App\Services\Curriculum\FacultyReminderService;
+use App\Services\Curriculum\MonevCycleService;
 use App\Services\NotificationTargetResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -180,7 +181,9 @@ class Phase12IntegrationTest extends TestCase
                 $targets[] = [$program, $curriculum, $type, $admin];
             }
             if ($scenario === 'published_developing') {
-                Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => 'published', 'ratified_at' => '2020-01-01']);
+                $published = Curriculum::factory()->withRatification()->create(['study_program_id' => $program->id,
+                    'status' => 'published', 'ratified_at' => '2020-01-01', 'published_at' => '2020-01-02 00:00:00']);
+                app(MonevCycleService::class)->initialize($program, $published);
                 $head = $this->actor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
             }
             if ($scenario === 'multiple') {

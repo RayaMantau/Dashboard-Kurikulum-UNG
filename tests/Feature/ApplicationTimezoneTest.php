@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\Curriculum;
 use App\Models\Notification;
 use App\Models\User;
+use App\Services\Curriculum\MonevCycleService;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,7 +51,9 @@ class ApplicationTimezoneTest extends TestCase
     public function test_reminders_follow_local_date_without_shifting_ratification(string $utc, int $count): void
     {
         $this->travelTo(CarbonImmutable::parse($utc, 'UTC'));
-        $curriculum = Curriculum::factory()->create(['status' => CurriculumStatus::PUBLISHED, 'ratified_at' => '2024-02-29']);
+        $curriculum = Curriculum::factory()->withRatification()->create(['status' => CurriculumStatus::PUBLISHED,
+            'ratified_at' => '2024-02-29', 'published_at' => '2024-03-01 00:00:00']);
+        app(MonevCycleService::class)->initialize($curriculum->studyProgram, $curriculum);
         User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'is_active' => true,
             'faculty_id' => $curriculum->studyProgram->faculty_id, 'study_program_id' => $curriculum->study_program_id]);
 

@@ -13,6 +13,7 @@
                     @foreach($faculties as $faculty)<option value="{{ $faculty->id }}" @selected(($filters['faculty_id'] ?? '') == $faculty->id)>{{ $faculty->name }}</option>@endforeach
                 </select></div>
             @endif
+            @include('internal.monev-filter')
             <button type="submit" class="primary-button action-button">Terapkan</button>
         </form>
         @if($programs->isEmpty())<p class="dashboard-empty">Tidak ada Program Studi yang sesuai dengan pencarian atau filter.</p>
@@ -31,7 +32,7 @@
                                 <td>{{ $current?->ratified_at?->locale('id')->translatedFormat('j F Y') ?? 'Belum ditetapkan' }}</td>
                                 <td>@if($current && $current->documents_count > 0)<a class="primary-button action-button secondary-button" href="{{ route('study-programs.curricula.show', [$program->slug, $current->id]) }}#documents-title">Lihat Dokumen ({{ $current->documents_count }})</a>@else Belum tersedia @endif</td>
                                 <td>@if($current?->safeExternalDocumentUrl())<a class="primary-button action-button secondary-button" href="{{ $current->safeExternalDocumentUrl() }}" target="_blank" rel="noopener noreferrer">Buka File Kurikulum</a>@else Belum tersedia @endif</td>
-                                <td><x-monitoring-status :curriculum="$current" /></td>
+                                <td>@include('internal.monev-progress', ['monevProgram' => $program])</td>
                             </tr>
                         @endforeach
                     </tbody>

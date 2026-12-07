@@ -42,6 +42,6 @@ class MonevCycle extends Model
 
     public function obligations(): HasMany
     {
-        return $this->hasMany(MonevObligation::class);
+        return $this->hasMany(MonevObligation::class)->chaperone('cycle');
     }
 }

@@ -59,8 +59,9 @@ The local workflow uses append-only attempts, PDF metadata and immutable decisio
 
 **Implementation**
 
-- Add a delivery ledger with unique obligation/recipient identity. Integrate legacy delivery backfill, preserve old messages and senders, and centralize the application cutover in the existing `SendMonevReminders` entry point and `MonevReminderService`. Retain daily 08:00 WITA. Preserve the scoped Phase 14E report notifications and targets in the Notification Center.
-- Extend `FacultyCompletenessService` and role dashboard/monitoring queries and views with scoped report progress where appropriate. Preserve independent manual reminder/cooldown behavior. Update the sidebar, shared badges and responsive pages. Keep public monitoring limited to eligible schedule data.
+- `MonevReminderService` uses the unique obligation/event/recipient ledger and runs from the existing command at 08:00 WITA. It reconciles exact notices at dispatch time and holds ambiguous deliveries for review. Phase 14E event notifications retain their scoped links.
+- All role dashboards and Faculty completeness use the shared progress projection. Public monitoring reads the cycle schedule. The Faculty manual reminder contract stays independent.
+- LPMPP can initialize a historical cycle with supported same-Prodi evidence, explicit confirmation and an atomic audit record. [Phase 14F validation](PHASE-14F-VALIDATION.md)
 
 **Acceptance and coverage**
 

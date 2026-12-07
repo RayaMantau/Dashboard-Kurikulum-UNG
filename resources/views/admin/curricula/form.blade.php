@@ -23,7 +23,7 @@
     <input id="ratified_at" name="ratified_at" type="date" required min="1000-01-01" max="9995-12-31"
         value="{{ is_string(old('ratified_at', $curriculum->ratified_at?->format('Y-m-d'))) ? old('ratified_at', $curriculum->ratified_at?->format('Y-m-d')) : '' }}"
         aria-invalid="{{ $errors->has('ratified_at') ? 'true' : 'false' }}" aria-describedby="ratified-help @error('ratified_at') ratified-error @enderror">
-    <p id="ratified-help">Tanggal pengesahan resmi, terpisah dari persetujuan review. @if($curriculum->update_type)Gunakan tanggal pada SK untuk versi ini.@else Monev Minor dijadwalkan 2 tahun dan Rekonstruksi 4 tahun setelah tanggal ini.@endif</p>
+    <p id="ratified-help">Gunakan tanggal pengesahan pada SK untuk versi ini. Siklus Monev menggunakan tanggal SK kurikulum pembuka siklus.</p>
     @error('ratified_at')<p id="ratified-error" class="field-error" role="alert">{{ $message }}</p>@enderror
 </div>
 <div class="form-field">

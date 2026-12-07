@@ -84,6 +84,24 @@ class MonevObligation extends Model
         return $this->currentReport?->verificationState() ?? 'missing';
     }
 
+    public function isOverdue(): bool
+    {
+        return CarbonImmutable::today(self::TIMEZONE)->toDateString() > $this->due_on->toDateString();
+    }
+
+    public function progressState(): string
+    {
+        if ($this->completion !== null) {
+            return 'completed';
+        }
+
+        return match ($this->reportState()) {
+            'missing' => $this->isDue() ? 'awaiting_report' : 'upcoming',
+            'verified' => 'awaiting_publication',
+            default => $this->reportState(),
+        };
+    }
+
     public function completionLabel(): string
     {
         return match (true) {

@@ -44,6 +44,7 @@
 
         </select></div>
 
+        @include('internal.monev-filter')
         <button class="primary-button action-button" type="submit">Terapkan</button>
 
     </form>
@@ -56,7 +57,7 @@
 
     <div class="dashboard-table-wrap" tabindex="0" role="region" aria-label="Kelengkapan kurikulum fakultas">
 
-        <table class="dashboard-table completeness-table"><thead><tr><th scope="col">No.</th><th scope="col">Program Studi</th><th scope="col">Kurikulum Aktif</th><th scope="col">Kurikulum Pengembangan</th><th scope="col">Kelengkapan Versi Utama</th><th scope="col">Status Pengajuan</th><th scope="col">Aksi</th></tr></thead><tbody>
+        <table class="dashboard-table completeness-table"><thead><tr><th scope="col">No.</th><th scope="col">Program Studi</th><th scope="col">Kurikulum Aktif</th><th scope="col">Progres Monev</th><th scope="col">Kurikulum Pengembangan</th><th scope="col">Kelengkapan Versi Utama</th><th scope="col">Status Pengajuan</th><th scope="col">Aksi</th></tr></thead><tbody>
 
         @foreach($programs as $program)
 
@@ -66,7 +67,7 @@
 
                 <td>{{ $programs->firstItem() + $loop->index }}</td><th scope="row">{{ $program->name }}<p>{{ $program->code }}</p></th>
 
-                <td>@if($current = $row['current'])<strong>{{ $current->year }}</strong><p>{{ $current->name }}</p><p>{{ $current->ratified_at?->locale('id')->translatedFormat('j F Y') ?? 'Belum ditetapkan' }}</p><x-monitoring-status :curriculum="$current" />
+                <td>@if($current = $row['current'])<strong>{{ $current->year }}</strong><p>{{ $current->name }}</p><p>{{ $current->ratified_at?->locale('id')->translatedFormat('j F Y') ?? 'Belum ditetapkan' }}</p><p>Tahun Berlaku {{ $current->effective_year ?? '-' }} &middot; Versi {{ $current->version_number }}</p>
 
                     <p><a class="primary-button action-button secondary-button" href="{{ route('study-programs.curricula.show', [$program->slug, $current->id]) }}#documents-title">Lihat Dokumen</a></p>
 
@@ -74,6 +75,7 @@
 
                 @else Belum ada kurikulum yang dipublikasikan. @endif</td>
 
+                <td>@include('internal.monev-progress', ['monevProgram' => $program])</td>
                 <td>@if($row['pending_count'])<strong>{{ $row['representative']->year }}</strong><p>{{ $row['representative']->name }}</p><p>{{ $row['pending_count'] }} versi pengembangan</p><p>{{ $row['pending_incomplete'] }} belum lengkap &middot; {{ $row['unsubmitted_count'] }} belum mengajukan</p>
 
                     @else Tidak ada kurikulum pengembangan. @endif</td>

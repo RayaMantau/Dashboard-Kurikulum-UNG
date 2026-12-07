@@ -39,7 +39,12 @@ class PublicCurriculumController extends Controller
                 $document->file_name = $documentService->safeFilename($document->file_name);
             });
 
-        return view('public.curricula.show', compact('studyProgram', 'curriculum', 'semesters', 'documents'));
+        $cycle = $curriculum->status === CurriculumStatus::PUBLISHED
+            ? $studyProgram->currentMonevCycle()->with('obligations')->first()
+            : ($curriculum->openingMonevCycle()->where('study_program_id', $studyProgram->id)->with('obligations')->first()
+                ?? $curriculum->monevObligation?->cycle()->where('study_program_id', $studyProgram->id)->with('obligations')->first());
+
+        return view('public.curricula.show', compact('studyProgram', 'curriculum', 'semesters', 'documents', 'cycle'));
     }
 
     public function download(StudyProgram $studyProgram, Curriculum $curriculum, Document $document, DocumentService $service): StreamedResponse

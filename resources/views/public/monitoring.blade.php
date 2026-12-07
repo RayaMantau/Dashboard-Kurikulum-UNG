@@ -5,9 +5,9 @@
     <x-public.breadcrumbs :items="[['label' => 'Beranda', 'url' => route('home')], ['label' => 'Monitoring Kurikulum']]" />
     <header class="section-heading">
         <div><p class="public-eyebrow">MONITORING AKADEMIK</p><h1>Monitoring Kurikulum</h1></div>
-        <p>Kurikulum aktif per Program Studi. Monev Minor dijadwalkan 2 tahun dan Rekonstruksi 4 tahun setelah tanggal pengesahan resmi.</p>
+        <p>Kurikulum aktif per Program Studi. Jadwal Minor dan Rekonstruksi mengikuti siklus Monev Program Studi.</p>
     </header>
-    <p class="section-note">Versi arsip tetap tersedia melalui halaman Program Studi. Jadwal Monev menunjukkan periode yang telah dicapai, bukan bukti pelaksanaan evaluasi.</p>
+    <p class="section-note">Versi arsip tetap tersedia melalui halaman Program Studi. Jadwal Monev menunjukkan periode yang telah dicapai.</p>
     @if($programs->isEmpty())
         <p class="public-empty">Belum ada Program Studi yang tersedia.</p>
     @else

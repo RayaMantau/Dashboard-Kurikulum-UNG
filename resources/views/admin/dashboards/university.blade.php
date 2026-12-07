@@ -1,7 +1,21 @@
 <p><a class="primary-button action-button" href="{{ route('university-admin.publications.index') }}">Publikasi Kurikulum</a></p>
 <p><a href="{{ route('monitoring.index') }}">Monitoring Kurikulum Publik</a> — jadwal Monev kurikulum aktif seluruh Program Studi.</p>
 <div class="dashboard-columns">
-    <section class="portal-card dashboard-section">
+    <section class="portal-card dashboard-section" aria-labelledby="dashboard-monev">
+    <h2 id="dashboard-monev">Progres Monev</h2>
+    <p>Kategori kewajiban dapat tumpang tindih. Ringkasan mencakup siklus terkini Program Studi aktif di Fakultas aktif.</p>
+    <dl class="dashboard-stats">
+        @foreach($content['monevCounts'] as $state => $total)
+            <div>
+                <dt><a href="{{ route('university-admin.monitoring.index', ['monev' => $state]) }}">{{ \App\Services\Curriculum\MonevProgressService::FILTERS[$state] }}</a></dt>
+                <dd>{{ $total }} {{ $state === 'unresolved' ? 'Program Studi' : 'kewajiban' }}</dd>
+            </div>
+        @endforeach
+    </dl>
+    <p><a href="{{ route('university-admin.monev-reports.index', ['state' => 'pending']) }}">Buka Antrean Verifikasi Monev</a></p>
+</section>
+
+<section class="portal-card dashboard-section">
         <h2>Ringkasan Status Kurikulum</h2>
         <p class="dashboard-muted">Seluruh versi kurikulum di lingkungan universitas.</p>
         <dl class="dashboard-status-list">

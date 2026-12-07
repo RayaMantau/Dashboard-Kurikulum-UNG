@@ -1,5 +1,11 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Phase 14F — Persiapan peralihan scheduler
+
+Dalam jendela rilis yang disetujui, hentikan worker penulisan dan cron sebelum migrasi. Siapkan backup DB, konfigurasi, dan berkas privat yang sepadan. Verifikasi skema delivery, lalu telaah Prodi tanpa acuan historis dan notifikasi lama yang belum dapat dipetakan. Setelah kode dan migrasi selaras, verifikasi satu jadwal 08.00 WITA dengan `schedule:list`, lalu aktifkan kembali satu cron `schedule:run`. Catat jumlah pengingat tertahan dari keluaran perintah. Rekonsiliasi bukti yang ambigu bersama LPMPP sebelum mengubah kebijakan pengiriman.
+
+LPMPP menetapkan siklus pertama melalui form resolusi ketika SK dan riwayat publikasi mendukung tanggal pasti. Pertahankan kasus tanpa bukti aman dalam status perlu resolusi. Setelah bukti pengiriman ditulis, gunakan perbaikan maju atau pemulihan serentak dengan backup yang sesuai. Fase ini memberi bukti pengujian lokal. Peralihan produksi memerlukan persetujuan rilis dan verifikasi kapasitas unggah pada SAPI web cPanel. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Batas unggah laporan sebelum rilis
 
 Batas aplikasi sementara adalah 10 MiB per PDF, maksimal satu utama dan lima lampiran, serta 60 MiB total berkas. Sebelum persetujuan rilis, ukur batas efektif PHP pada SAPI web cPanel (`upload_max_filesize`, `post_max_size`, `max_file_uploads`), batas body web server/proxy, kapasitas direktori temporary, dan kapasitas disk privat. Sediakan ruang untuk overhead multipart dan uji respons di bawah serta di atas batas. Pertahankan laporan di disk privat saat backup dan pemulihan. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
@@ -244,21 +250,14 @@ of this source alone. Example Linux cron (replace paths and runtime user):
 * * * * * cd /var/www/simkur && /usr/bin/php artisan schedule:run >> /var/log/simkur-scheduler.log 2>&1
 ```
 
-The command `php artisan curriculum:send-monev-reminders` runs daily at 08:00 in
-`config('app.timezone')`, explicitly applied to the schedule, with withoutOverlapping.
-With `APP_TIMEZONE=Asia/Makassar`, this is 08:00 WITA / 00:00 UTC. Verify
+The command `php artisan curriculum:send-monev-reminders` is registered daily at 08:00 Asia/Makassar (00:00 UTC) with overlap protection. Verify
 `php artisan schedule:list` on the target after config:cache. The server cron
 continues invoking schedule:run every minute regardless of server timezone.
 Use an application-owned cache store for scheduler locks.
 Monitor scheduler exit/logs; no emails, queue worker, or external messaging needed.
 
 A manual run is supported and creates real notifications: run it only deliberately.
-A missed daily run catches up next run. At +4 years both missing milestones are
-sent once. Existing read notifications still suppress duplicates. Transactions
-are per program: a failure rolls back that program; already committed programs
-remain sent, and retry skips them. SQLite tests verify sequential idempotency and
-rollback, not production-engine concurrent lock contention; validate that on staging.
-Do not purge reminder notifications if lifetime duplicate suppression is required.
+A missed run catches up on due open obligations without reports. Existing deliveries protect each recipient and obligation across version changes. A failure rolls back the affected Prodi transaction. Keep delivery evidence and notification history in the same backup set.
 
 Rollback to code without SK visibility checks is unsafe while SK records exist.
 Keep access closed and restore a consistent backup or retain the protection.

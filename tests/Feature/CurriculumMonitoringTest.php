@@ -10,7 +10,8 @@ use App\Models\Document;
 use App\Models\Faculty;
 use App\Models\StudyProgram;
 use App\Models\User;
-use App\Services\Curriculum\CurriculumMonitoringService;
+use App\Services\Curriculum\MonevCycleService;
+use App\Services\Curriculum\MonevProgressService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -55,8 +56,11 @@ class CurriculumMonitoringTest extends TestCase
     public function test_monev_boundaries_are_date_only_and_do_not_mutate_ratification(string $ratified, string $today, string $state, string $minor, string $reconstruction): void
     {
         $this->travelTo(CarbonImmutable::parse($today.' 00:00:00', config('app.timezone')));
-        $curriculum = new Curriculum(['ratified_at' => $ratified]);
-        $schedule = app(CurriculumMonitoringService::class)->schedule($curriculum);
+        $curriculum = Curriculum::factory()->withRatification()->create([
+            'ratified_at' => $ratified, 'status' => CurriculumStatus::PUBLISHED, 'published_at' => now(),
+        ]);
+        $cycle = app(MonevCycleService::class)->initialize($curriculum->studyProgram, $curriculum);
+        $schedule = app(MonevProgressService::class)->publicSchedule($cycle->load('obligations'));
         $this->assertSame($state, $schedule['state']);
         $this->assertSame($minor, $schedule['minor']->toDateString());
         $this->assertSame($reconstruction, $schedule['reconstruction']->toDateString());
@@ -71,18 +75,19 @@ class CurriculumMonitoringTest extends TestCase
         $curriculum = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::PUBLISHED]);
         $this->assertNull($curriculum->fresh()->ratified_at);
         $this->assertNull($curriculum->fresh()->external_document_url);
-        $schedule = app(CurriculumMonitoringService::class)->schedule($curriculum);
+        $schedule = app(MonevProgressService::class)->publicSchedule($program->currentMonevCycle);
         $this->assertNull($schedule['minor']);
         $this->assertNull($schedule['reconstruction']);
         $this->get(route('monitoring.index'))->assertOk()->assertSee('Belum ditetapkan')
-            ->assertSee('Belum tersedia')->assertSee('Belum ada tanggal pengesahan')->assertSee('Belum dapat dihitung');
+            ->assertSee('Belum tersedia')->assertSee('Belum dapat dihitung');
     }
 
     public function test_public_table_has_required_columns_safe_links_and_controlled_document_access(): void
     {
         $this->travelTo(CarbonImmutable::parse('2028-07-15'));
-        $curriculum = Curriculum::factory()->create([...$this->metadata(), 'status' => CurriculumStatus::PUBLISHED]);
+        $curriculum = Curriculum::factory()->withRatification()->create([...$this->metadata(), 'status' => CurriculumStatus::PUBLISHED, 'published_at' => now()]);
         $program = $curriculum->studyProgram;
+        app(MonevCycleService::class)->initialize($program, $curriculum);
         Storage::fake('documents');
         $pdf = "%PDF-1.4\n%%EOF";
         $document = Document::factory()->create(['curriculum_id' => $curriculum->id,

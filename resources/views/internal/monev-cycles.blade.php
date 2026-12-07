@@ -9,11 +9,15 @@
             <p>Program Studi {{ $studyProgram->name }}</p>
         </div>
     </header>
-    <p>Pengingat otomatis sementara masih mengikuti tanggal pengesahan kurikulum aktif.</p>
     @if($unresolved)
         <section class="portal-card dashboard-section">
             <h2>Bukti Siklus Perlu Ditinjau</h2>
-            <p>{{ $unresolved }} Hubungi LPMPP untuk meninjau bukti historis.</p>
+            <p>Perlu Resolusi LPMPP. {{ $unresolved }}</p>
+            @if($anchors->isNotEmpty())
+                @include('internal.monev-resolution')
+            @else
+                <p>Hubungi LPMPP untuk meninjau bukti historis.</p>
+            @endif
         </section>
     @elseif($cycles->isEmpty())
         <p>Siklus tersedia setelah publikasi kurikulum awal dengan bukti pengesahan.</p>

@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 14F — Pengingat dan progres Monev
+
+Pemantauan internal merujuk pada siklus dan kewajiban tersimpan serta membedakan kalender, laporan, publikasi, dan penyelesaian. Pengingat jatuh tempo in-app menggunakan kewajiban dan penugasan aktif. LPMPP meninjau acuan historis melalui resolusi yang tercatat. Informasi publik tetap berupa jadwal dan periode. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Laporan dan verifikasi Monev
 
 Admin Prodi melaporkan kegiatan Minor atau Rekonstruksi pada kewajiban siklus aktif. LPMPP (Admin Universitas) memverifikasi atau meminta revisi. Minor tanpa perubahan akademik selesai setelah verifikasi. Minor dengan perbaikan dan Rekonstruksi baru selesai setelah versi yang sesuai dipublikasikan melalui alur akademik. Rekonstruksi membuka siklus pengganti dari tanggal pengesahan versi baru. Untuk sementara, Rekonstruksi tertahan selama kewajiban Minor lama terbuka. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)

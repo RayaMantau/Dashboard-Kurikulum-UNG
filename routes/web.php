@@ -62,6 +62,7 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
     Route::post('/internal/notifikasi/{notification}/read', [NotificationController::class, 'read'])->whereNumber('notification')->name('notifications.read');
     Route::get('/internal/kurikulum/{curriculum}/riwayat', CurriculumHistoryController::class)->can('view', 'curriculum')->name('internal.curricula.history');
     Route::get('/internal/program-studi/{studyProgram}/siklus-monev', MonevCycleController::class)->name('internal.monev-cycles.show');
+    Route::post('/internal/program-studi/{studyProgram}/siklus-monev/resolusi', [MonevCycleController::class, 'resolve'])->name('internal.monev-cycles.resolve');
     Route::prefix('/internal/program-studi/{studyProgram}/monev/{obligation}')->name('internal.monev-reports.')->group(function (): void {
         Route::get('/', [MonevReportController::class, 'show'])->name('show');
         Route::post('/', [MonevReportController::class, 'store'])->name('store');

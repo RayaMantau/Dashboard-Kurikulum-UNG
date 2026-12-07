@@ -1,6 +1,10 @@
 # Phase 14 — Approved Business Rules
 
-The project owner approved these rules for Phase 14. Implementation is authorized locally through Phase 14E. [Phase 14 implementation plan](PHASE-14-IMPLEMENTATION-PLAN.md)
+The project owner approved these rules for Phase 14. Implementation is authorized locally through Phase 14F. [Phase 14 implementation plan](PHASE-14-IMPLEMENTATION-PLAN.md)
+
+## Phase 14F implementation
+
+The twelve approved rules below apply unchanged. Due reminders use the persisted obligation date and are delivered in-app at most once per obligation, event and eligible recipient. A submitted report suppresses the due-upload reminder. Revised reports continue through the report-event workflow. LPMPP may initialize an unresolved historical cycle with supported evidence and an audit record. [Phase 14F validation](PHASE-14F-VALIDATION.md)
 
 ## Confirmed product requirements
 

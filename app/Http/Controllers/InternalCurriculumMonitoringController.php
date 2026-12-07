@@ -7,12 +7,13 @@ use App\Http\Requests\InternalMonitoringRequest;
 use App\Models\Faculty;
 use App\Models\StudyProgram;
 use App\Services\Curriculum\CurriculumMonitoringService;
+use App\Services\Curriculum\MonevProgressService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 class InternalCurriculumMonitoringController extends Controller
 {
-    public function __invoke(InternalMonitoringRequest $request, CurriculumMonitoringService $monitoring): View
+    public function __invoke(InternalMonitoringRequest $request, CurriculumMonitoringService $monitoring, MonevProgressService $progress): View
     {
         $university = $request->user()->role === UserRole::UNIVERSITY_ADMIN;
         $filters = $request->validated();
@@ -27,7 +28,7 @@ class InternalCurriculumMonitoringController extends Controller
         if (filled($filters['search'] ?? null)) {
             $query->whereLike('name', '%'.$filters['search'].'%');
         }
-        $programs = $monitoring->withCurrentCurriculum($query)
+        $programs = $progress->withCurrent($monitoring->withCurrentCurriculum($progress->filter($query, $filters['monev'] ?? null)))
             ->orderBy(Faculty::select('name')->whereColumn('faculties.id', 'study_programs.faculty_id'))
             ->orderBy('faculty_id')->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
 

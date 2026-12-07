@@ -8,6 +8,12 @@ use App\Models\User;
 
 class MonevCyclePolicy
 {
+    public function resolveForProgram(User $user, StudyProgram $program): bool
+    {
+        return $user->is_active && $user->role === UserRole::UNIVERSITY_ADMIN
+            && $program->is_active && $program->faculty?->is_active;
+    }
+
     public function viewForProgram(User $user, StudyProgram $program): bool
     {
         if (! $user->is_active) {

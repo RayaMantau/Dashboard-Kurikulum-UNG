@@ -55,9 +55,9 @@ verify(in_array($engineOption, ['', '--mariadb', '--mariadb-mysql-driver'], true
 $mariaDb = $engineOption !== '';
 $connection = $engineOption === '--mariadb' ? 'mariadb' : 'mysql';
 $port = $mariaDb ? 33327 : 33326;
-$runtimeRelative = $mariaDb ? 'storage/logs/phase14e-mariadb' : 'storage/logs/phase14e-mysql';
+$runtimeRelative = $mariaDb ? 'storage/logs/phase14f-mariadb' : 'storage/logs/phase14f-mysql';
 $runtime = $root.'/'.$runtimeRelative;
-$databasePrefix = 'simkur_phase14e_';
+$databasePrefix = 'simkur_phase14f_';
 $password = $mariaDb ? getenv('SIMKUR_MARIADB_TEST_PASSWORD') : '';
 verify(PHP_SAPI === 'cli' && ! is_file($root.'/bootstrap/cache/config.php'), 'CLI and uncached configuration required.');
 verify(! $mariaDb || (is_string($password) && $password !== ''), 'MariaDB requires a disposable server password.');
@@ -194,7 +194,7 @@ if ($worker) {
     exit;
 }
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
-verify(DB::table('migrations')->count() === 22, 'Fresh migration count');
+verify(DB::table('migrations')->count() === 23, 'Fresh migration count');
 function actor(UserRole $role, StudyProgram $program): User
 {
     return User::factory()->create(['role' => $role, 'is_active' => true,
@@ -271,8 +271,8 @@ $reviewer = actor(UserRole::HEAD_OF_STUDY_PROGRAM, $program);
 $old = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => 'published']);
 $target = Curriculum::factory()->readyForReview()->create(['study_program_id' => $program->id, 'status' => 'approved']);
 $engines = DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('ENGINE');
-verify($engines->count() === 25 && $engines->every(fn (string $engine): bool => $engine === 'InnoDB'), 'Expected 25 InnoDB tables');
-$report = ['engine' => $identity, 'driver' => $connection, 'database' => $database, 'fresh_migrations' => 22, 'innodb_tables' => $engines->count(), 'session_timezone' => $effective->time_zone];
+verify($engines->count() === 26 && $engines->every(fn (string $engine): bool => $engine === 'InnoDB'), 'Expected 26 InnoDB tables');
+$report = ['engine' => $identity, 'driver' => $connection, 'database' => $database, 'fresh_migrations' => 23, 'innodb_tables' => $engines->count(), 'session_timezone' => $effective->time_zone];
 $initialProgram = StudyProgram::factory()->create();
 $initialActors = [actor(UserRole::STUDY_PROGRAM_ADMIN, $initialProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $initialProgram)];
 $report['initial_creation'] = compete('initial', $initialProgram, $initialActors, [$initialProgram->id, $initialProgram->id]);
@@ -309,11 +309,14 @@ verify(count(array_filter($report['manual']['workers'], fn ($r) => $r['result'] 
 verify(AuditLog::where('action', FacultyReminderService::ACTION)->count() === 1 && Notification::where('type', 'curriculum_missing')->count() === 1, 'Manual group duplicated');
 $due = StudyProgram::factory()->create();
 $recipients = [actor(UserRole::FACULTY_ADMIN, $due), actor(UserRole::STUDY_PROGRAM_ADMIN, $due), actor(UserRole::HEAD_OF_STUDY_PROGRAM, $due)];
-$dueCurriculum = Curriculum::factory()->create(['study_program_id' => $due->id, 'status' => 'published', 'ratified_at' => '2020-01-01']);
+$dueCurriculum = Curriculum::factory()->withRatification()->create([
+    'study_program_id' => $due->id, 'status' => 'published', 'ratified_at' => '2020-01-01', 'published_at' => '2020-01-02 00:00:00',
+]);
+$dueCycle = app(MonevCycleService::class)->initialize($due, $dueCurriculum);
 $report['monev'] = compete('monev', $due, array_slice($recipients, 0, 2), [$due->id, $due->id]);
 verify(Notification::whereIn('type', ['monev_minor_due', 'reconstruction_due'])->count() === 6, 'Monev duplicates or missing recipients');
 foreach ($recipients as $recipient) {
-    $milestones = $recipient->notifications()->where('data->curriculum_id', $dueCurriculum->id)->pluck('type')->sort()->values()->all();
+    $milestones = $recipient->notifications()->whereIn('data->monev_obligation_id', $dueCycle->obligations->modelKeys())->pluck('type')->sort()->values()->all();
     verify($milestones === ['monev_minor_due', 'reconstruction_due'], 'Milestone count mismatch');
 }
 $cycleProgram = StudyProgram::factory()->create();
@@ -406,13 +409,13 @@ $legacy = Curriculum::factory()->create(['status' => 'published', 'published_at'
 $document = Document::factory()->create(['curriculum_id' => $legacy->id]);
 $revision = Curriculum::factory()->create(['study_program_id' => $legacy->study_program_id, 'status' => 'revision', 'year' => $legacy->year]);
 $legacyConflict = Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $legacy->study_program_id, 'status' => 'draft']);
-verify(Artisan::call('migrate:rollback', ['--step' => 6, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(Artisan::call('migrate:rollback', ['--step' => 7, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
 verify(DB::table('migrations')->count() === 16, 'Representative schema must have 16 migrations');
 $oldCurriculum = (array) DB::table('curricula')->find($legacy->id);
 $oldDocument = (array) DB::table('documents')->find($document->id);
 verify(! array_key_exists('ratified_at', $oldCurriculum) && ! array_key_exists('document_type', $oldDocument), 'Expected legacy schema');
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
-verify(DB::table('migrations')->count() === 22, 'Upgrade did not apply all six pending migrations');
+verify(DB::table('migrations')->count() === 23, 'Upgrade did not apply all seven pending migrations');
 $upgraded = (array) DB::table('curricula')->find($legacy->id);
 verify([...$oldCurriculum, 'ratified_at' => null, 'external_document_url' => null] == array_intersect_key($upgraded, array_flip([...array_keys($oldCurriculum), 'ratified_at', 'external_document_url'])), 'Legacy metadata changed');
 verify($legacy->fresh()->version_number === 1 && $legacy->fresh()->status->value === 'published'
@@ -422,7 +425,7 @@ verify($legacy->fresh()->version_number === 1 && $legacy->fresh()->status->value
 verify($upgraded['update_type'] === null && $upgraded['update_reason'] === null, 'Legacy update metadata must remain null');
 verify([...$oldDocument, 'document_type' => 'curriculum', 'copied_for_update' => 0] == (array) DB::table('documents')->find($document->id), 'Legacy document changed');
 $report['additive_upgrade'] = 'PASS: existing records, dates and document default preserved';
-verify(Artisan::call('migrate:rollback', ['--step' => 2, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(Artisan::call('migrate:rollback', ['--step' => 3, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
 verify(DB::table('migrations')->count() === 20, 'Expected Phase 14C schema');
 $migration14d = require database_path('migrations/2026_12_07_203855_create_monev_cycles_and_obligations.php');
 $migration14d->up();
@@ -442,10 +445,10 @@ try {
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
 verify($retryAnchor->fresh()->getRawOriginal() === $before14d
     && $retryAnchor->studyProgram->monevCycles()->sole()->obligations()->count() === 2
-    && DB::table('migrations')->count() === 22, 'Phase 14D retry did not preserve legacy data and reconstruct both obligations');
+    && DB::table('migrations')->count() === 23, 'Phase 14D retry did not preserve legacy data and reconstruct both obligations');
 $report['phase14d_upgrade_and_recovery'] = 'PASS: Phase 14C rollback, durable schema, injected obligation failure and retry';
 
-verify(Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(Artisan::call('migrate:rollback', ['--step' => 2, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
 verify(DB::table('migrations')->count() === 21, 'Expected Phase 14D schema');
 $priorObligations = DB::table('monev_obligations')->orderBy('id')->get()->toJson();
 $failReportDdl = true;
@@ -464,9 +467,31 @@ try {
     $failReportDdl = false;
 }
 verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
-verify(DB::table('migrations')->count() === 22 && DB::table('monev_obligations')->orderBy('id')->get()->toJson() === $priorObligations
+verify(DB::table('migrations')->count() === 23 && DB::table('monev_obligations')->orderBy('id')->get()->toJson() === $priorObligations
     && DB::table('monev_report_attempts')->doesntExist(), 'Report upgrade changed obligations or fabricated reports');
 $report['phase14e_upgrade_and_recovery'] = 'PASS: Phase 14D rollback, injected partial DDL failure, verified retry and preserved obligations';
+
+$beforeNotices = Notification::query()->orderBy('id')->get()->toJson();
+verify(Artisan::call('migrate:rollback', ['--step' => 1, '--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(DB::table('migrations')->count() === 22, 'Expected Phase 14E schema');
+$failDeliveryDdl = true;
+DB::connection()->beforeExecuting(function (string $query) use (&$failDeliveryDdl): void {
+    if ($failDeliveryDdl && str_contains($query, 'monev_delivery_notice_fk')) {
+        throw new RuntimeException('Injected delivery foreign key failure');
+    }
+});
+try {
+    (require database_path('migrations/2026_12_08_061429_create_monev_reminder_deliveries_table.php'))->up();
+    throw new LogicException('Expected partial reminder DDL failure');
+} catch (RuntimeException $exception) {
+    verify($exception->getMessage() === 'Injected delivery foreign key failure', $exception->getMessage());
+} finally {
+    $failDeliveryDdl = false;
+}
+verify(Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
+verify(DB::table('migrations')->count() === 23 && Notification::query()->orderBy('id')->get()->toJson() === $beforeNotices
+    && DB::table('monev_reminder_deliveries')->doesntExist(), 'Delivery migration changed historical notifications');
+$report['phase14f_upgrade_and_recovery'] = 'PASS: Phase 14E rollback, injected partial DDL failure, retry and notice preservation';
 
 $reportProgram = StudyProgram::factory()->create();
 $reportEditors = [actor(UserRole::STUDY_PROGRAM_ADMIN, $reportProgram), actor(UserRole::STUDY_PROGRAM_ADMIN, $reportProgram)];
@@ -688,7 +713,10 @@ if ($mariaDb) {
         Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
         verify($event->isDue($app) === $expected, 'Unexpected scheduler boundary at '.$utc.' UTC');
     }
-    $boundary = Curriculum::factory()->create(['status' => 'published', 'ratified_at' => '2024-02-29']);
+    $boundary = Curriculum::factory()->withRatification()->create([
+        'status' => 'published', 'ratified_at' => '2024-02-29', 'published_at' => '2024-03-01 00:00:00',
+    ]);
+    app(MonevCycleService::class)->initialize($boundary->studyProgram, $boundary);
     $boundaryRecipient = actor(UserRole::STUDY_PROGRAM_ADMIN, $boundary->studyProgram);
     foreach (['2026-02-27 15:59:59' => 0, '2026-02-27 16:00:00' => 1, '2028-02-28 15:59:59' => 1, '2028-02-28 16:00:00' => 2] as $utc => $expected) {
         Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
@@ -704,7 +732,7 @@ if ($mariaDb) {
 verify(Artisan::call('migrate:reset', ['--force' => true, '--no-interaction' => true]) === 0, Artisan::output());
 verify(DB::table('information_schema.TABLES')->where('TABLE_SCHEMA', $database)->pluck('TABLE_NAME')->all() === ['migrations']
     && DB::table('migrations')->count() === 0, 'Full rollback left application tables or migration records');
-$report['migration_reset'] = 'PASS: all 22 migrations rolled back on disposable database';
+$report['migration_reset'] = 'PASS: all 23 migrations rolled back on disposable database';
 $report['result'] = 'PASS';
 file_put_contents($isolated.'/result.json', json_encode($report, JSON_PRETTY_PRINT));
 echo json_encode($report, JSON_PRETTY_PRINT).PHP_EOL;

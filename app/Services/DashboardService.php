@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CurriculumStatus;
+use App\Enums\CurriculumUpdateType;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Course;
@@ -13,11 +14,14 @@ use App\Models\Faculty;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Curriculum\CurriculumMonitoringService;
+use App\Services\Curriculum\MonevProgressService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
 class DashboardService
 {
+    public function __construct(private MonevProgressService $progress) {}
+
     /**
      * @return array{
      *     role: UserRole, scopeName: string, missingScope: bool,
@@ -66,6 +70,8 @@ class DashboardService
             'scopeName' => $scopeName,
             'missingScope' => $missingScope,
             'statusCounts' => $statusCounts,
+            'monevProgram' => in_array($user->role, [UserRole::STUDY_PROGRAM_ADMIN, UserRole::HEAD_OF_STUDY_PROGRAM], true) && $user->studyProgram
+                ? $this->progress->forProgram($user->studyProgram, $user) : null,
             ...$data,
         ];
     }
@@ -100,6 +106,8 @@ class DashboardService
                     ->where('entity_type', Curriculum::class)->whereIn('action', array_keys($activityLabels))
                     ->with('user:id,name')->orderByDesc('created_at')->orderByDesc('id')->limit(5)->get(),
                 'activityLabels' => $activityLabels,
+                'monevCounts' => $this->progress->counts(StudyProgram::query()->where('is_active', true)
+                    ->whereHas('faculty', fn (Builder $query) => $query->where('is_active', true))),
             ],
         ];
     }
@@ -125,11 +133,11 @@ class DashboardService
                 'Perlu Revisi' => $counts['revision'],
             ],
             'content' => [
-                'programs' => $programs->select(['study_programs.id', 'study_programs.name', 'study_programs.slug', 'study_programs.faculty_id', 'study_programs.is_active'])->addSelect([
+                'programs' => $this->progress->withCurrent($programs->select(['study_programs.id', 'study_programs.name', 'study_programs.slug', 'study_programs.faculty_id', 'study_programs.is_active'])->addSelect([
                     'latest_curriculum_status' => Curriculum::query()->select('status')
                         ->whereColumn('study_program_id', 'study_programs.id')
                         ->orderByDesc('created_at')->orderByDesc('id')->limit(1),
-                ])->orderBy('name')->orderBy('id')->paginate(15),
+                ]))->orderBy('name')->orderBy('id')->paginate(15),
             ],
         ];
     }
@@ -183,6 +191,9 @@ class DashboardService
             ],
             'content' => [
                 'published' => $this->published($curricula),
+                'approvedMonev' => (clone $curricula)->where('status', CurriculumStatus::APPROVED)
+                    ->whereIn('update_type', [CurriculumUpdateType::MONEV_MINOR, CurriculumUpdateType::RECONSTRUCTION])
+                    ->with('monevObligation.cycle', 'monevObligation.currentReport.verification')->orderBy('id')->limit(10)->get(),
                 'queue' => (clone $curricula)->where('status', CurriculumStatus::SUBMITTED)
                     ->orderBy('submitted_at')->orderBy('id')->limit(10)->get(),
                 'reviews' => CurriculumReview::query()

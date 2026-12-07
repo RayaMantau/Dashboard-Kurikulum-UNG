@@ -113,9 +113,7 @@ diselesaikan oleh operator pada lingkungan tujuan.
 Homepage menampilkan monitoring current published pada unit aktif. Create/edit
 Admin Prodi memerlukan tanggal pengesahan, link HTTP/HTTPS, serta SK PDF privat
 (maks. 10 MB) jika belum tersedia. SK tidak ditampilkan/diunduh publik.
-Reminder in-app Minor +2 tahun dan Rekonstruksi +4 tahun dikirim sekali per
-penerima/milestone melalui `curriculum:send-monev-reminders`. Konfigurasikan
-Laravel scheduler di server; lihat [Deployment](docs/DEPLOYMENT.md).
+Pengingat in-app menggunakan tenggat kewajiban Monev pada siklus aktif. Laravel memeriksa kewajiban setiap hari pukul 08.00 WITA dan mengirim paling banyak satu pengingat per penerima dan kewajiban. Laporan yang sudah diajukan menghentikan pengingat unggah untuk kewajiban tersebut. [Deployment](docs/DEPLOYMENT.md)
 
 ## Validasi rilis Phase 12D
 

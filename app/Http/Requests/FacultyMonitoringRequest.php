@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\CurriculumStatus;
 use App\Services\Curriculum\FacultyCompletenessService;
+use App\Services\Curriculum\MonevProgressService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,6 +23,7 @@ class FacultyMonitoringRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in([...array_column(CurriculumStatus::cases(), 'value'), 'none', 'unsubmitted'])],
             'completeness' => ['nullable', Rule::in(['none', 'incomplete', 'complete'])],
+            'monev' => ['nullable', Rule::in(array_keys(MonevProgressService::FILTERS))],
             'page' => ['nullable', 'integer', 'min:1'],
             'reminders_page' => ['nullable', 'integer', 'min:1'],
         ];

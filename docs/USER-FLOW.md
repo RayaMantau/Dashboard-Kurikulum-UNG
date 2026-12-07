@@ -1,5 +1,9 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 14F — Meninjau progres dan menetapkan siklus historis
+
+Prodi dan Kaprodi membuka Progres Monev dari dasbor atau ruang kerja. LPMPP dan Fakultas dapat memfilter Monitoring Kurikulum. Pengingat jatuh tempo membuka detail kewajiban dan pengajuan yang tersedia. Pada kasus tanpa acuan, LPMPP meninjau SK dan riwayat publikasi, memilih kurikulum pembuka, lalu mengisi tanggal, alasan, dan pernyataan konfirmasi pada detail siklus. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Mengirim dan memverifikasi laporan
 
 1. Admin Prodi membuka kewajiban dari ruang kerja Kurikulum, mengisi tanggal kegiatan WITA dan hasil Minor jika berlaku, lalu mengirim PDF utama dan lampiran opsional.

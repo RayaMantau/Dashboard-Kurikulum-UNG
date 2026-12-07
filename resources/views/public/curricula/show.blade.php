@@ -19,7 +19,7 @@
                         <a href="{{ $externalUrl }}" target="_blank" rel="noopener noreferrer">Buka File Kurikulum</a>
                     @else Belum tersedia @endif
                 </dd></div>
-                <div><dt>Monev Kurikulum</dt><dd><x-monitoring-status :curriculum="$curriculum" /></dd></div>
+                <div><dt>Monev Kurikulum</dt><dd><x-monitoring-status :cycle="$cycle" /></dd></div>
                 @if($curriculum->effective_year !== null)<div><dt>Tahun berlaku</dt><dd>{{ $curriculum->effective_year }}</dd></div>@endif
                 <div><dt>Total SKS</dt><dd>{{ $curriculum->total_sks }}</dd></div>
                 <div><dt>Jumlah semester</dt><dd>{{ $curriculum->total_semesters }}</dd></div>

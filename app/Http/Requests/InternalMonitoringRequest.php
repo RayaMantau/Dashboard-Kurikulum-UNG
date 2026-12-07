@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Enums\UserRole;
+use App\Services\Curriculum\MonevProgressService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class InternalMonitoringRequest extends FormRequest
 {
@@ -25,6 +27,7 @@ class InternalMonitoringRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:255'],
             'faculty_id' => [$this->user()->role === UserRole::UNIVERSITY_ADMIN ? 'nullable' : 'exclude', 'integer', 'min:1'],
+            'monev' => ['nullable', Rule::in(array_keys(MonevProgressService::FILTERS))],
             'page' => ['nullable', 'integer', 'min:1'],
         ];
     }

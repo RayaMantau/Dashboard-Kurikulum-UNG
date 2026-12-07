@@ -118,7 +118,7 @@ class FacultyReminderService
             $program = StudyProgram::query()->lockForUpdate()->findOrFail($program->id);
             Gate::forUser($actor)->authorize('view', $program);
             abort_unless($program->is_active && $program->faculty_id === $faculty->id, 403);
-            $recipients = $this->recipients($program)->orderBy('id')->lockForUpdate()->get();
+            $recipients = $this->recipients($program)->orderBy('id')->sharedLock()->get();
             if ($recipients->isEmpty()) {
                 throw ValidationException::withMessages(['recipients' => 'Tidak ada Admin Prodi aktif dengan penugasan yang sesuai.']);
             }

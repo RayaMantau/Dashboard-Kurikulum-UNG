@@ -9,6 +9,7 @@ use App\Models\Document;
 use App\Models\Faculty;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\Curriculum\MonevCycleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -76,12 +77,13 @@ class InternalCurriculumMonitoringTest extends TestCase
     {
         $this->travelTo(now()->setDate(2026, 6, 1));
         $program = StudyProgram::factory()->create(['is_active' => true, 'faculty_id' => Faculty::factory()->create(['is_active' => true])->id]);
-        $curriculum = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::PUBLISHED, 'year' => 2024, 'ratified_at' => '2024-06-01', 'external_document_url' => 'https://example.org/kurikulum.pdf']);
+        $curriculum = Curriculum::factory()->withRatification()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::PUBLISHED, 'published_at' => now(), 'year' => 2024, 'ratified_at' => '2024-06-01', 'external_document_url' => 'https://example.org/kurikulum.pdf']);
+        app(MonevCycleService::class)->initialize($program, $curriculum);
         $document = Document::factory()->create(['curriculum_id' => $curriculum->id]);
         $user = User::factory()->create(['role' => UserRole::FACULTY_ADMIN, 'is_active' => true, 'faculty_id' => $program->faculty_id]);
-        $this->actingAs($user)->get(route('faculty-admin.monitoring.index'))->assertOk()->assertSee('2024')->assertSee('1 Juni 2024')->assertSee('Minor: 1 Juni 2026')->assertSee('Rekonstruksi: 1 Juni 2028')->assertSee('Monev Minor')->assertSee('noopener noreferrer')->assertSee('https://example.org/kurikulum.pdf')->assertSee(route('study-programs.curricula.show', [$program->slug, $curriculum->id]))->assertDontSee($document->file_path);
+        $this->actingAs($user)->get(route('faculty-admin.monitoring.index'))->assertOk()->assertSee('2024')->assertSee('1 Juni 2024')->assertSee('1 Juni 2026')->assertSee('1 Juni 2028')->assertSee('Monev Minor')->assertSee('noopener noreferrer')->assertSee('https://example.org/kurikulum.pdf')->assertSee(route('study-programs.curricula.show', [$program->slug, $curriculum->id]))->assertDontSee($document->file_path);
         $curriculum->update(['external_document_url' => 'javascript:alert(1)', 'ratified_at' => null]);
-        $this->get(route('faculty-admin.monitoring.index'))->assertOk()->assertDontSee('javascript:')->assertSee('Belum dapat dihitung')->assertSee('Belum ditetapkan');
+        $this->get(route('faculty-admin.monitoring.index'))->assertOk()->assertDontSee('javascript:')->assertSee('1 Juni 2026')->assertSee('1 Juni 2028')->assertSee('Belum ditetapkan');
         $this->get(route('monitoring.index'))->assertOk();
     }
 

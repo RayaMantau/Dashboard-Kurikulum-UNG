@@ -1,5 +1,9 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Phase 14F — Pemantauan dan resolusi siklus
+
+Dasbor menggunakan tautan filter `monev` pada Monitoring Kurikulum LPMPP atau Fakultas. Pengingat baru membuka detail kewajiban melalui `internal.monev-reports.show`. Form detail siklus mengirim POST ke `internal.monev-cycles.resolve` pada `/internal/program-studi/{studyProgram}/siklus-monev/resolusi`. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Laporan dan antrean Monev
 
 - `GET /university-admin/verifikasi-monev` membuka antrean LPMPP dengan filter Prodi, Fakultas, jenis, status dan pencarian.

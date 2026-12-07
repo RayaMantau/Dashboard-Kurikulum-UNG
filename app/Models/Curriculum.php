@@ -84,6 +84,11 @@ class Curriculum extends Model
         return $this->monev_obligation_id !== null || ! in_array($this->getRawOriginal('update_type'), [null, CurriculumUpdateType::REGULAR->value], true);
     }
 
+    public function openingMonevCycle(): HasOne
+    {
+        return $this->hasOne(MonevCycle::class, 'anchor_curriculum_id');
+    }
+
     public function monevObligation(): BelongsTo
     {
         return $this->belongsTo(MonevObligation::class);

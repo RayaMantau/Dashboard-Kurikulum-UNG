@@ -39,7 +39,15 @@
                         @if($externalUrl)<a class="{{ $internal ? 'primary-button action-button secondary-button' : 'public-button secondary' }}" href="{{ $externalUrl }}" target="_blank" rel="noopener noreferrer">Buka File Kurikulum</a>
                         @else Belum tersedia @endif
                     </td>
-                    <td><x-monitoring-status :curriculum="$current" /></td>
+                    <td>
+                        @if($internal)
+                            @if($public)
+                                @include('internal.monev-progress', ['monevProgram' => $program])
+                            @endif
+                        @else
+                            <x-monitoring-status :cycle="$current ? $program->currentMonevCycle : null" />
+                        @endif
+                    </td>
                     @if($internal)<td><x-internal.status-badge :status="$program->latest_curriculum_status" /></td>@endif
                 </tr>
             @endforeach

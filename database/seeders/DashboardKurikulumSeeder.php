@@ -78,8 +78,8 @@ class DashboardKurikulumSeeder extends Seeder
             }
             $today = CarbonImmutable::today(config('app.timezone'));
             $scenarios = [
-                ['TS', 'Arsip', 6, 'published', true],
-                ['TS', 'Aktif Minor', 3, 'published', true],
+                ['TS', 'Arsip', 3, 'published', true],
+                ['TS', 'Aktif Minor', 1, 'published', true],
                 ['TS', 'Perlu Revisi', 0, 'revision', true],
                 ['SI', 'Aktif Rekonstruksi', 5, 'published', true],
                 ['SI', 'Menunggu Publikasi', 0, 'approved', true],

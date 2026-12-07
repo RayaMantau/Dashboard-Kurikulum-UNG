@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14F — Progres Monev
+
+Dasbor per role dan monitoring internal menampilkan tanggal WITA, status kalender, status laporan, progres versi terkait, dan penyelesaian. Filter LPMPP dan Fakultas memilih Prodi yang memenuhi kondisi pada kewajiban siklus terkini. Ringkasan LPMPP mencantumkan unit kewajiban atau Prodi dan menjelaskan kategori tumpang tindih. Form resolusi terpisah ada pada detail siklus internal. Tabel publik memakai tanggal siklus dan label periode. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Laporan dan keputusan Monev
 
 Ruang kerja Kurikulum menampilkan tenggat, status kalender, status laporan, status penyelesaian, dan progres versi terkait. Detail kewajiban menyediakan unggahan atau unggah ulang saat memenuhi syarat. Riwayat menampilkan PDF utama, lampiran, pengirim, hasil, catatan, dan keputusan per pengajuan. Antrean LPMPP memiliki filter dan paginasi. Konfirmasi publikasi menampilkan tautan bukti dan alasan pemblokiran. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
@@ -397,7 +401,7 @@ karena capability browser tidak tersedia. Tidak ada klaim screenshot/visual QA.
 
 ### Phase 11.1: navigasi pengelolaan kurikulum
 
-Daftar Admin Prodi menggunakan sepuluh kolom: Tahun Perbaikan Kurikulum, Tahun Berlaku, Total SKS, Semester, Tanggal Pengesahan, Monev Kurikulum, Dokumen, Status, Terakhir Diperbarui, Aksi. Nama versi tetap sebagai teks pendukung tahun. Tanggal null ditulis Belum ditetapkan; Monev memakai komponen Phase 11. Dokumen dihitung melalui withCount.
+Daftar Admin Prodi menggunakan sepuluh kolom: Tahun Perbaikan Kurikulum, Tahun Berlaku, Total SKS, Semester, Tanggal Pengesahan, Kewajiban Monev Terkait, Dokumen, Status, Terakhir Diperbarui, Aksi. Nama versi tetap sebagai teks pendukung tahun. Tanggal null ditulis Belum ditetapkan. Kewajiban yang tertaut membuka detail laporan sesuai scope. Dokumen dihitung melalui withCount.
 
 Semester dan Dokumen memiliki tombol pada kolom masing-masing. Aksi berisi Edit, Riwayat, Ajukan Review sesuai Policy. Kurikulum terkunci menyediakan tautan Lihat, tanpa kontrol mutation. Tombol outline/primary memakai kelompok flex-wrap dan tabel scroll berlabel. Reset dan Kembali ke beranda di sidebar internal dihapus. Master Mata Kuliah tetap berada di sidebar.
 

@@ -14,6 +14,7 @@ use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Curriculum\CurriculumService;
 use App\Services\Curriculum\CurriculumSubmissionService;
+use App\Services\Curriculum\MonevCycleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -182,8 +183,9 @@ class MonitoringRequirementsTest extends TestCase
         $pb = StudyProgram::factory()->create(['faculty_id' => $b->id, 'name' => 'A Prodi']);
         $pa = StudyProgram::factory()->create(['faculty_id' => $a->id, 'name' => 'Z Prodi']);
         $curriculum = Curriculum::factory()->create(['study_program_id' => $pa->id, 'status' => CurriculumStatus::PUBLISHED,
-            'external_document_url' => 'https://example.test/file', 'ratified_at' => '2020-01-01']);
+            'external_document_url' => 'https://example.test/file', 'ratified_at' => '2020-01-01', 'published_at' => '2020-01-02 00:00:00']);
         $sk = Document::factory()->create(['curriculum_id' => $curriculum->id, 'document_type' => Document::RATIFICATION_DECREE, 'title' => 'PRIVATE-SK']);
+        app(MonevCycleService::class)->initialize($pa, $curriculum);
         Document::factory()->create(['curriculum_id' => $curriculum->id, 'title' => 'Dokumen Publik']);
         $response = $this->get(route('home'))->assertOk()->assertSee('monitoring-table', false)
             ->assertSee('Fakultas')->assertSee('Tahun Perbaikan Kurikulum')->assertSee('Tanggal Pengesahan')

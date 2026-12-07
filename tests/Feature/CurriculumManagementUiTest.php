@@ -34,8 +34,8 @@ class CurriculumManagementUiTest extends TestCase
         Document::factory()->count(2)->create(['curriculum_id' => $curriculum->id]);
         $this->travelTo(now()->setDate(2028, 7, 15));
         $response = $this->actingAs($user)->get(route('admin.curricula.index'))->assertOk()
-            ->assertSeeInOrder(['Tahun Perbaikan Kurikulum', 'Tahun Berlaku', 'Total SKS', 'Semester', 'Tanggal Pengesahan', 'Monev Kurikulum', 'Dokumen', 'Status', 'Terakhir Diperbarui', 'Aksi'])
-            ->assertSee('15 Juli 2026')->assertSee('Monev Minor')->assertSee('2 dokumen')
+            ->assertSeeInOrder(['Tahun Perbaikan Kurikulum', 'Tahun Berlaku', 'Total SKS', 'Semester', 'Tanggal Pengesahan', 'Kewajiban Monev Terkait', 'Dokumen', 'Status', 'Terakhir Diperbarui', 'Aksi'])
+            ->assertSee('15 Juli 2026')->assertDontSee('15 Juli 2028')->assertSee('2 dokumen')
             ->assertDontSee('Jumlah Semester')->assertDontSee('>Reset<', false)->assertDontSee('Kembali ke beranda')
             ->assertSee(route('admin.courses.index'))->assertDontSee(route('admin.curricula.courses.index', $curriculum));
         $dom = new \DOMDocument;

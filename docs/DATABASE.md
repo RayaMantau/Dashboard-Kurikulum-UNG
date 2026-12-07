@@ -1,5 +1,9 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Phase 14F — Bukti pengiriman pengingat
+
+`monev_reminder_deliveries` mengikat satu notifikasi ke kombinasi unik `monev_obligation_id`, `event_type`, dan `recipient_id`. Tabel memiliki FK ke kewajiban, pengguna, dan notifikasi serta indeks unik pada `notification_id`. Notifikasi baru dan bukti pengiriman ditulis dalam transaksi yang sama. Notifikasi lama yang cocok secara pasti dapat dirujuk dengan ID aslinya. Pemetaan ambigu ditahan untuk pemeriksaan dan tidak menghasilkan baris bukti. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Bukti laporan dan penyelesaian Monev
 
 - `monev_report_attempts` menyimpan pengirim, waktu pengiriman, tanggal kegiatan, hasil, dan catatan. Nomor upaya unik dalam kewajiban. Nomor tertinggi menetapkan pengajuan terkini.
@@ -11,7 +15,7 @@ Migrasi menambah empat tabel dan mempertahankan data lama. [Validasi Phase 14E](
 
 ## Phase 14D — Siklus dan kewajiban Monev
 
-`monev_cycles` menyimpan Prodi, kurikulum pembuka dalam Prodi yang sama, `anchor_on` (DATE), `closed_at` dan audit timestamps. Slot virtual unik per Prodi berlaku selama siklus terbuka. `monev_obligations` menyimpan jenis dan `due_on` (DATE) dengan keunikan jenis per siklus. `curricula.monev_obligation_id` adalah FK nullable untuk hubungan usulan Minor atau Rekonstruksi. Identitas dan tanggal dijaga oleh service dan model. Kalkulasi Phase 11 di bawah tetap berlaku untuk pengingat sementara dan tampilan kompatibilitas. [Skema dan backfill](PHASE-14D-VALIDATION.md)
+`monev_cycles` menyimpan Prodi, kurikulum pembuka dalam Prodi yang sama, `anchor_on` (DATE), `closed_at` dan audit timestamps. Slot virtual unik per Prodi berlaku selama siklus terbuka. `monev_obligations` menyimpan jenis dan `due_on` (DATE) dengan keunikan jenis per siklus. `curricula.monev_obligation_id` adalah FK nullable untuk hubungan usulan Minor atau Rekonstruksi. Identitas dan tanggal dijaga oleh service dan model. Phase 14F memakai kolom `due_on` untuk pemantauan dan pengingat. [Skema dan backfill](PHASE-14D-VALIDATION.md)
 
 ## Phase 14C — Metadata pembaruan
 
@@ -97,7 +101,7 @@ Phase 11 menambahkan `ratified_at DATE NULL` (tanggal pengesahan resmi, berbeda
 dari `approved_at`) dan `external_document_url VARCHAR(2048) NULL`. Migration
 baru additive; existing rows bernilai null tanpa backfill buatan. `year` dipakai
 kembali sebagai tahun versi/perbaikan; tidak ada revision_year duplikat dan
-tidak ada unique tahun. Monev +2/+4 tahun dihitung, tidak disimpan.
+tidak ada unique tahun. Tenggat Monev disimpan pada kewajiban siklus.
 
 -   id PK
 -   study_program_id FK
@@ -290,12 +294,7 @@ remain ordinary curriculum documents. Constants Document::CURRICULUM and
 Document::RATIFICATION_DECREE identify ordinary documents and internal SK. No title
 parsing, separate storage, new workflow status, or reminder table is introduced.
 
-Notifications use existing type and JSON data (curriculum_id, study_program_id,
-reminder_type, due_date). Logical uniqueness is recipient + curriculum + milestone.
-The reminder writer serializes each program using the same StudyProgram row lock
-as publication, then locks the current Curriculum and checks existing notifications.
-This is service-enforced uniqueness, not a new database unique constraint; other
-writers of these reminder types must use MonevReminderService.
+Historical reminder payloads retain their curriculum IDs, Prodi IDs, reminder types and due dates. Phase 14F adds obligation-based delivery identity using the ledger described above.
 
 Do not roll back the document_type migration while SK records exist: old code
 would treat them as ordinary public documents. Disable public document access and

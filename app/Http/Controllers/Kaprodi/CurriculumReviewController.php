@@ -8,6 +8,7 @@ use App\Http\Requests\RequestCurriculumRevisionRequest;
 use App\Models\Curriculum;
 use App\Models\Document;
 use App\Services\Curriculum\CurriculumReviewService;
+use App\Services\Curriculum\MonevProgressService;
 use App\Services\Document\DocumentService;
 use DomainException;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,12 +19,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CurriculumReviewController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, MonevProgressService $progress): View
     {
         $this->requireScope($request);
 
         return view('kaprodi.submissions.index', [
             'studyProgram' => $request->user()->studyProgram,
+            'monevProgram' => $progress->forProgram($request->user()->studyProgram, $request->user()),
             'curricula' => Curriculum::query()->where('study_program_id', $request->user()->study_program_id)
                 ->where('status', CurriculumStatus::SUBMITTED)
                 ->orderBy('submitted_at')->orderBy('id')->paginate(15),
@@ -35,6 +37,8 @@ class CurriculumReviewController extends Controller
         $this->requireScope($request);
         $curriculum->load([
             'studyProgram.faculty',
+            'monevObligation.cycle',
+            'monevObligation.currentReport.verification',
             'semesters' => fn (HasMany $query): HasMany => $query->orderBy('semester_number'),
             'semesters.curriculumCourses' => fn (HasMany $query): HasMany => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id'),
             'documents' => fn (HasMany $query): HasMany => $query->orderByDesc('id'),

@@ -12,6 +12,12 @@
         <p><a href="{{ route('internal.monev-cycles.show', $curriculum->studyProgram) }}">Lihat Siklus dan Laporan Monev</a></p>
         <x-internal.status-badge :status="$curriculum->status" />
     </header>
+    @if($curriculum->requiresMonevVerification())
+        <section class="portal-card dashboard-section">
+            <h2>Bukti Monev untuk Pembaruan Ini</h2>
+            <p>@include('internal.monev-academic-progress')</p>
+        </section>
+    @endif
     <x-internal.curriculum-detail :curriculum="$curriculum" download-route="kaprodi.submissions.documents.download" />
     @can('review', $curriculum)
         <section class="portal-card dashboard-section">

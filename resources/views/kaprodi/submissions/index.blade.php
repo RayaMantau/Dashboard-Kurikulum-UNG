@@ -9,6 +9,12 @@
         <p>Program Studi {{ $studyProgram->name }}</p>
         <p>Review pengajuan yang menunggu keputusan, dimulai dari yang paling lama.</p>
     </header>
+    @if($monevProgram)
+        <section class="portal-card dashboard-section">
+            <h2>Progres Monev</h2>
+            @include('internal.monev-progress', ['detailedMonev' => true])
+        </section>
+    @endif
     <section class="portal-card">
         @if($curricula->isEmpty())
             <p class="dashboard-empty">Tidak ada kurikulum yang menunggu review.</p>

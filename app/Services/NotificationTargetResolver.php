@@ -8,6 +8,7 @@ use App\Models\MonevObligation;
 use App\Models\Notification;
 use App\Models\User;
 use App\Services\Curriculum\FacultyReminderService;
+use App\Services\Curriculum\MonevReminderService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
@@ -36,10 +37,14 @@ class NotificationTargetResolver
         }
 
         foreach ($notifications as $notification) {
-            if (in_array($notification->type, ['monev_report_submitted', 'monev_report_resubmitted', 'monev_report_revision', 'monev_report_verified', 'monev_obligation_completed'], true)) {
+            if (in_array($notification->type, ['monev_report_submitted', 'monev_report_resubmitted', 'monev_report_revision', 'monev_report_verified', 'monev_obligation_completed'], true)
+                || (in_array($notification->type, MonevReminderService::TYPES, true) && isset($notification->data['monev_obligation_id']))) {
                 $reportId = data_get($notification->data, 'monev_obligation_id');
                 $obligation = is_int($reportId) ? $obligations->get($reportId) : null;
-                if ($notification->user_id === $user->id && $obligation !== null && Gate::forUser($user)->allows('view', $obligation)) {
+                if ($notification->user_id === $user->id && $obligation !== null
+                    && (! in_array($notification->type, MonevReminderService::TYPES, true)
+                        || ($notification->data['study_program_id'] ?? null) === $obligation->cycle->study_program_id)
+                    && Gate::forUser($user)->allows('view', $obligation)) {
                     $targets[$notification->id] = route('internal.monev-reports.show', [$obligation->cycle->study_program_id, $obligation]);
                 }
 
@@ -67,7 +72,7 @@ class NotificationTargetResolver
                 continue;
             }
 
-            if (in_array($notification->type, ['monev_minor_due', 'reconstruction_due'], true)) {
+            if (in_array($notification->type, MonevReminderService::TYPES, true)) {
                 $targets[$notification->id] = $user->role === UserRole::FACULTY_ADMIN
                     ? route('faculty-admin.monitoring.index', ['search' => $curriculum->studyProgram->name])
                     : route('internal.curricula.history', $curriculum);

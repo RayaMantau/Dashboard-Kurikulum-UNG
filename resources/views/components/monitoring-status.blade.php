@@ -1,9 +1,9 @@
-@props(['curriculum'])
-@php($schedule = app(\App\Services\Curriculum\CurriculumMonitoringService::class)->schedule($curriculum))
+@props(['cycle' => null])
+@php($schedule = app(\App\Services\Curriculum\MonevProgressService::class)->publicSchedule($cycle))
 <span class="monitoring-status monitoring-{{ $schedule['state'] }}">{{ $schedule['label'] }}</span>
 @if($schedule['minor'])
-    <small>Minor: {{ $schedule['minor']->locale('id')->translatedFormat('j F Y') }}</small>
-    <small>Rekonstruksi: {{ $schedule['reconstruction']->locale('id')->translatedFormat('j F Y') }}</small>
-@else
-    <small>Belum dapat dihitung</small>
+    <small class="table-support">Minor: {{ $schedule['minor']->locale('id')->translatedFormat('j F Y') }}</small>
+@endif
+@if($schedule['reconstruction'])
+    <small class="table-support">Rekonstruksi: {{ $schedule['reconstruction']->locale('id')->translatedFormat('j F Y') }}</small>
 @endif

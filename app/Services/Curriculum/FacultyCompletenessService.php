@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
 
 class FacultyCompletenessService
 {
-    public function __construct(private CurriculumSubmissionService $submission) {}
+    public function __construct(private CurriculumSubmissionService $submission, private MonevProgressService $progress) {}
 
     public function faculty(User $actor): Faculty
     {
@@ -48,7 +48,7 @@ class FacultyCompletenessService
         }
         $query = Curriculum::query()->whereIn('study_program_id', $this->programs($faculty)->select('id'))
             ->select(['id', 'study_program_id', 'name', 'year', 'total_sks', 'total_semesters',
-                'ratified_at', 'external_document_url', 'status', 'published_at']);
+                'ratified_at', 'external_document_url', 'status', 'published_at', 'effective_year', 'version_number']);
         // Retain only current/representative/archive summaries per program, never every version or document.
         $this->submission->withReadiness($query)->chunkById(200, function (Collection $versions) use (&$states): void {
             foreach ($versions as $version) {
@@ -97,7 +97,7 @@ class FacultyCompletenessService
             $search = '%'.$filters['search'].'%';
             $query->where(fn (Builder $query) => $query->whereLike('name', $search)->orWhereLike('code', $search));
         }
-        $programs = $query->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
+        $programs = $this->progress->withCurrent($this->progress->filter($query, $filters['monev'] ?? null))->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
         $rows = $rows->only($programs->pluck('id')->all());
 
         return compact('faculty', 'summary', 'programs', 'rows', 'filters');
@@ -156,6 +156,8 @@ class FacultyCompletenessService
             $assessments[$version->id] = $this->submission->readiness($version);
         }
 
-        return compact('faculty', 'program', 'current', 'versions', 'assessments');
+        $monevProgram = $this->progress->forProgram($program, $actor);
+
+        return compact('faculty', 'program', 'current', 'versions', 'assessments', 'monevProgram');
     }
 }

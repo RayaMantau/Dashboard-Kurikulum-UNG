@@ -25,9 +25,8 @@
             <h2 id="workspace-monev">Siklus Monev</h2>
             @if($cycle)
                 @include('internal.monev-cycle-dates')
-                <p>Pengingat otomatis sementara masih mengikuti tanggal pengesahan kurikulum aktif.</p>
             @else
-                <p>{{ $unresolvedCycle }} Hubungi LPMPP untuk meninjau bukti historis.</p>
+                <p>Perlu Resolusi LPMPP. {{ $unresolvedCycle }} Hubungi LPMPP untuk meninjau bukti historis.</p>
             @endif
             <a href="{{ route('internal.monev-cycles.show', $studyProgram) }}">Lihat siklus dan kewajiban Monev</a>
         </section>
@@ -91,7 +90,7 @@
             <div class="dashboard-table-wrap" role="region" aria-label="Daftar versi kurikulum" tabindex="0">
                 <table class="dashboard-table curriculum-table">
                     <caption class="sr-only">Versi kurikulum Program Studi {{ $studyProgram->name }}</caption>
-                    <thead><tr><th scope="col">Tahun Perbaikan Kurikulum</th><th scope="col">Tahun Berlaku</th><th scope="col">Total SKS</th><th scope="col">Semester</th><th scope="col">Tanggal Pengesahan</th><th scope="col">Monev Kurikulum (jadwal per versi)</th><th scope="col">Dokumen</th><th scope="col">Status</th><th scope="col">Terakhir Diperbarui</th><th scope="col">Aksi</th></tr></thead>
+                    <thead><tr><th scope="col">Tahun Perbaikan Kurikulum</th><th scope="col">Tahun Berlaku</th><th scope="col">Total SKS</th><th scope="col">Semester</th><th scope="col">Tanggal Pengesahan</th><th scope="col">Kewajiban Monev Terkait</th><th scope="col">Dokumen</th><th scope="col">Status</th><th scope="col">Terakhir Diperbarui</th><th scope="col">Aksi</th></tr></thead>
                     <tbody>
                         @foreach($curricula as $curriculum)
                             @php($status = \App\Enums\CurriculumStatus::tryFrom((string) $curriculum->getRawOriginal('status')))
@@ -111,7 +110,13 @@
                                     <small class="table-support">{{ $curriculum->total_semesters }} semester</small>
                                 </td>
                                 <td>{{ $curriculum->ratified_at?->locale('id')->translatedFormat('j F Y') ?? 'Belum ditetapkan' }}</td>
-                                <td><x-monitoring-status :curriculum="$curriculum" /></td>
+                                <td>
+                                    @if(($obligation = $curriculum->monevObligation) && $obligation->cycle->study_program_id === $studyProgram->id)
+                                        <a href="{{ route('internal.monev-reports.show', [$studyProgram, $obligation]) }}">{{ $obligation->type->label() }}</a>
+                                    @else
+                                        &ndash;
+                                    @endif
+                                </td>
                                 <td>
                                     <a class="primary-button action-button table-button secondary-button" href="{{ route('admin.curricula.documents.index', $curriculum) }}">@can('update', $curriculum)Kelola Dokumen
                                     @else

@@ -1,5 +1,13 @@
 # Release checklist dan manual QA
 
+## Phase 14F — Gerbang rilis scheduler dan resolusi
+
+- [ ] Siapkan backup SQL dan penyimpanan privat, kemudian latih restore sepadan.
+- [ ] Verifikasi migrasi Phase 14F dan peralihan satu scheduler 08.00 WITA, termasuk kompatibilitas tautan dan jumlah pemetaan ambigu.
+- [ ] LPMPP meninjau daftar Prodi tanpa siklus dan memakai bukti SK dan publikasi yang mendukung setiap inisialisasi. Koreksi siklus yang sudah terbentuk memerlukan prosedur terpisah.
+- [ ] Verifikasi batas unggah 10 MiB per PDF, enam berkas, agregat 60 MiB, overhead multipart, dan kapasitas temp/disk pada SAPI web cPanel dan seluruh jalur proxy.
+- [ ] Pemilik proyek meninjau keputusan institusional yang masih terbuka dan menyetujui rilis secara terpisah. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+
 ## Phase 14E — Gerbang rilis laporan
 
 - Konfirmasi kapasitas unggah web cPanel dan keputusan institusi untuk Rekonstruksi dengan Minor terbuka, koreksi keputusan terverifikasi, serta penyelesaian acuan historis.

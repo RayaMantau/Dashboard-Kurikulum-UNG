@@ -20,6 +20,13 @@
         @endforeach
     </section>
 
+    @if($monevProgram)
+        <section class="portal-card dashboard-section">
+            <h2>Progres Monev</h2>
+            @include('internal.monev-progress', ['detailedMonev' => true])
+        </section>
+    @endif
+
     @switch($role)
         @case(\App\Enums\UserRole::UNIVERSITY_ADMIN)
             @include('admin.dashboards.university')

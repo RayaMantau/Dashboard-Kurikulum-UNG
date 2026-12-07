@@ -15,18 +15,20 @@ use Illuminate\Support\Facades\DB;
 
 class CurriculumPublicationService
 {
-    public function __construct(private MonevCycleService $cycles) {}
+    public function __construct(private MonevCycleService $cycles, private MonevPublicationEvidence $evidence) {}
 
     public function publish(User $user, Curriculum $curriculum): Curriculum
     {
-        return DB::transaction(function () use ($user, $curriculum) {
+        // Resolve the parent before opening the InnoDB transaction so its first consistent read follows the parent lock.
+        $programId = Curriculum::query()->whereKey($curriculum->id)->value('study_program_id');
+
+        return DB::transaction(function () use ($user, $curriculum, $programId) {
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
             if (! $user->is_active || $user->role !== UserRole::UNIVERSITY_ADMIN) {
                 throw new DomainException('Hanya Admin Universitas aktif yang dapat mempublikasikan kurikulum.');
             }
 
             // A stable parent lock also serializes first publications when no published row exists.
-            $programId = Curriculum::query()->whereKey($curriculum->id)->value('study_program_id');
             $program = StudyProgram::query()->lockForUpdate()->find($programId);
             if ($program === null) {
                 throw new DomainException('Penugasan Program Studi tidak tersedia.');
@@ -43,9 +45,7 @@ class CurriculumPublicationService
                 throw new DomainException('Anda tidak memiliki akses untuk mempublikasikan kurikulum ini.');
             }
             $this->validateStatus($curriculum);
-            if ($curriculum->requiresMonevVerification()) {
-                throw new DomainException('Publikasi pembaruan Monev menunggu laporan terverifikasi. Verifikasi laporan belum tersedia.');
-            }
+            $evidence = $curriculum->requiresMonevVerification() ? $this->evidence->validate($curriculum, true) : null;
 
             app(CurriculumSubmissionService::class)->validateCompleteness($curriculum);
 
@@ -77,6 +77,9 @@ class CurriculumPublicationService
 
             if ($previousPublishedCurricula->isEmpty() && $curriculum->getRawOriginal('update_type') === null) {
                 $this->cycles->initialize($program, $curriculum);
+            }
+            if ($evidence !== null) {
+                $this->evidence->complete($user, $program, $curriculum, ...$evidence);
             }
 
             if (! $curriculum->legacy_unfinished) {

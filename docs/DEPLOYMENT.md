@@ -1,5 +1,9 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Phase 14E — Batas unggah laporan sebelum rilis
+
+Batas aplikasi sementara adalah 10 MiB per PDF, maksimal satu utama dan lima lampiran, serta 60 MiB total berkas. Sebelum persetujuan rilis, ukur batas efektif PHP pada SAPI web cPanel (`upload_max_filesize`, `post_max_size`, `max_file_uploads`), batas body web server/proxy, kapasitas direktori temporary, dan kapasitas disk privat. Sediakan ruang untuk overhead multipart dan uji respons di bawah serta di atas batas. Pertahankan laporan di disk privat saat backup dan pemulihan. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 Phase 14D adds persistent cycles and obligations for local development. Production remains on the approved release pending verified reports, reminder cutover, rehearsal and release approval. Rehearse additive migration, legacy classification and private file reconciliation on disposable data. [Phase 14D validation](PHASE-14D-VALIDATION.md)
 
 Phase 11 menambah migration nullable ratified_at dan external_document_url pada

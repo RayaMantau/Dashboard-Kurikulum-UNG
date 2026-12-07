@@ -1,5 +1,13 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Phase 14E — Laporan dan antrean Monev
+
+- `GET /university-admin/verifikasi-monev` membuka antrean LPMPP dengan filter Prodi, Fakultas, jenis, status dan pencarian.
+- `GET /internal/program-studi/{studyProgram}/monev/{obligation}` membuka detail kewajiban dan riwayat pengajuan. POST pada URL yang sama mengirim laporan.
+- Di bawah URL kewajiban, POST `/versi/{curriculum}` mengaitkan draf lama yang memenuhi syarat, POST `/laporan/{attempt}/keputusan` menyimpan keputusan LPMPP, dan GET `/laporan/{attempt}/berkas/{file}` mengunduh bukti privat.
+
+[Cakupan akses](PERMISSIONS.md)
+
 ## Phase 14D — Siklus Monev internal
 
 `GET /internal/program-studi/{studyProgram}/siklus-monev` (`internal.monev-cycles.show`) menampilkan siklus dan kewajiban pada Prodi terpilih untuk pengguna internal dalam scope. Tautan tersedia di ruang kerja Kurikulum dan riwayat versi. [Cakupan akses](PERMISSIONS.md)

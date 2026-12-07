@@ -13,7 +13,7 @@ class MonevCycleController extends Controller
     public function __invoke(StudyProgram $studyProgram, MonevCycleService $service): View
     {
         Gate::authorize('viewForProgram', [MonevCycle::class, $studyProgram]);
-        $cycles = $studyProgram->monevCycles()->with(['anchorCurriculum', 'obligations'])
+        $cycles = $studyProgram->monevCycles()->with(['anchorCurriculum', 'obligations.currentReport.verification', 'obligations.completion', 'obligations.curriculumUpdates'])
             ->orderByDesc('current_slot')->orderByDesc('id')->get();
 
         return view('internal.monev-cycles', [

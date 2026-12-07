@@ -20,7 +20,8 @@ class MonevCycleService
 {
     public function current(StudyProgram $program): ?MonevCycle
     {
-        return $program->monevCycles()->where('current_slot', 1)->with(['anchorCurriculum', 'obligations'])->first();
+        return $program->monevCycles()->where('current_slot', 1)
+            ->with(['anchorCurriculum', 'obligations.currentReport.verification', 'obligations.completion', 'obligations.curriculumUpdates'])->first();
     }
 
     public function initialize(StudyProgram $program, Curriculum $curriculum): ?MonevCycle
@@ -131,6 +132,12 @@ class MonevCycleService
                 ->lockForUpdate()->find($obligationId);
 
             if ($obligation !== null) {
+                if (! $obligation->acceptsCurriculumUpdate()) {
+                    throw ValidationException::withMessages([
+                        'monev_obligation_id' => 'Kewajiban sudah selesai atau memiliki laporan tanpa perubahan akademik. Hubungi LPMPP untuk mengklarifikasi hasil laporan.',
+                    ]);
+                }
+
                 return;
             }
         }
@@ -143,7 +150,7 @@ class MonevCycleService
     }
 
     /**
-     * Phase 14E must validate the verified report under the Prodi lock before applying this academic transition.
+     * Caller validates the verified report under the Prodi lock before applying this transition.
      *
      * @return array{close_cycle_id: int, closed_at: CarbonImmutable, anchor_curriculum_id: int, anchor_on: string, deadlines: array{minor: string, reconstruction: string}}
      */

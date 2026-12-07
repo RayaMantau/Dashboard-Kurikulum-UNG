@@ -7,6 +7,7 @@ use App\Enums\CurriculumUpdateType;
 use App\Models\AuditLog;
 use App\Models\Curriculum;
 use App\Models\Document;
+use App\Models\MonevObligation;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Document\DocumentService;
@@ -102,6 +103,45 @@ class CurriculumUpdateService
             ]);
 
             return $draft;
+        }, 3);
+    }
+
+    public function linkLegacyObligation(User $actor, MonevObligation $obligation, Curriculum $candidate): void
+    {
+        DB::transaction(function () use ($actor, $obligation, $candidate): void {
+            $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            $program = StudyProgram::query()->lockForUpdate()->findOrFail($candidate->study_program_id);
+            $candidate = $program->curricula()->lockForUpdate()->findOrFail($candidate->id);
+            Gate::forUser($actor)->authorize('update', $candidate);
+            abort_unless($program->is_active && $program->faculty->is_active, 403);
+            $type = CurriculumUpdateType::tryFrom((string) $candidate->getRawOriginal('update_type'));
+            abort_unless(in_array($type, [CurriculumUpdateType::MONEV_MINOR, CurriculumUpdateType::RECONSTRUCTION], true)
+                && $candidate->monev_obligation_id === null
+                && $candidate->approved_at === null
+                && ! $candidate->reviews()->where('status', CurriculumStatus::APPROVED)->exists()
+                && $program->curricula()->whereKey($candidate->source_curriculum_id)
+                    ->where('version_number', '<', $candidate->version_number)
+                    ->where('status', CurriculumStatus::PUBLISHED)->exists(),
+                409, 'Versi ini memerlukan peninjauan LPMPP sebelum dapat dikaitkan.');
+
+            $this->cycles->validateAssociation($program, $type, $obligation->id);
+
+            // This explicit legacy transition is the sole path for setting the otherwise immutable link.
+            $program->curricula()->whereKey($candidate->id)->update([
+                'monev_obligation_id' => $obligation->id,
+                'updated_by' => $actor->id,
+            ]);
+            AuditLog::create([
+                'user_id' => $actor->id,
+                'action' => 'curriculum.monev_obligation_linked',
+                'entity_type' => Curriculum::class,
+                'entity_id' => $candidate->id,
+                'old_values' => ['monev_obligation_id' => null],
+                'new_values' => ['monev_obligation_id' => $obligation->id],
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'created_at' => now(),
+            ]);
         }, 3);
     }
 

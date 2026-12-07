@@ -20,8 +20,11 @@
     @forelse($previousCurricula as $previous)<p>Kurikulum <strong>{{ $previous->name }}</strong> ({{ $previous->year }}) akan Diarsipkan.</p>@empty<p>Belum ada kurikulum aktif yang akan diarsipkan.</p>@endforelse
     <p>Publikasi menjadikan kurikulum ini aktif. Snapshot, dokumen privat, dan riwayat versi sebelumnya tetap disimpan.</p>
     @if(!$readiness['is_ready'])<div role="alert"><p>Kurikulum belum memenuhi prasyarat publikasi:</p><ul>@foreach($readiness['errors'] as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
-    @if($requiresMonevVerification)
-        <p role="status">Publikasi pembaruan Monev menunggu laporan terverifikasi. Verifikasi laporan belum tersedia.</p>
+    @if($monevObligation)
+        <p><a href="{{ route('internal.monev-reports.show', [$curriculum->studyProgram, $monevObligation]) }}">Lihat bukti laporan Monev</a> &middot; {{ \App\Models\MonevReportAttempt::STATES[$monevObligation->reportState()] }}</p>
+    @endif
+    @if($monevBlocker)
+        <p role="status">{{ $monevBlocker }}</p>
     @endif
     <form method="POST" action="{{ route('university-admin.publications.store', $curriculum) }}" data-pending-form>
         @csrf
@@ -29,7 +32,7 @@
             <label class="checkbox-label"><input type="checkbox" name="confirm" value="1" required> Saya telah memeriksa dan mengonfirmasi publikasi kurikulum ini.</label>
         </div>
         <div class="form-actions">
-            <button type="submit" class="primary-button action-button" data-pending-label="Mempublikasikan..." @disabled(!$readiness['is_ready'] || $requiresMonevVerification)>Publikasikan Kurikulum</button>
+            <button type="submit" class="primary-button action-button" data-pending-label="Mempublikasikan..." @disabled(!$readiness['is_ready'] || $monevBlocker)>Publikasikan Kurikulum</button>
         </div>
     </form>
 </section>

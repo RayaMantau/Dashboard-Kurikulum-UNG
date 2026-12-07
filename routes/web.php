@@ -15,6 +15,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InternalCurriculumMonitoringController;
 use App\Http\Controllers\Kaprodi\CurriculumReviewController;
 use App\Http\Controllers\MonevCycleController;
+use App\Http\Controllers\MonevReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicCurriculumController;
 use App\Http\Controllers\PublicCurriculumMonitoringController;
@@ -61,7 +62,15 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
     Route::post('/internal/notifikasi/{notification}/read', [NotificationController::class, 'read'])->whereNumber('notification')->name('notifications.read');
     Route::get('/internal/kurikulum/{curriculum}/riwayat', CurriculumHistoryController::class)->can('view', 'curriculum')->name('internal.curricula.history');
     Route::get('/internal/program-studi/{studyProgram}/siklus-monev', MonevCycleController::class)->name('internal.monev-cycles.show');
+    Route::prefix('/internal/program-studi/{studyProgram}/monev/{obligation}')->name('internal.monev-reports.')->group(function (): void {
+        Route::get('/', [MonevReportController::class, 'show'])->name('show');
+        Route::post('/', [MonevReportController::class, 'store'])->name('store');
+        Route::post('/versi/{curriculum}', [MonevReportController::class, 'link'])->name('link');
+        Route::post('/laporan/{attempt}/keputusan', [MonevReportController::class, 'decide'])->name('decide');
+        Route::get('/laporan/{attempt}/berkas/{file}', [MonevReportController::class, 'download'])->name('download');
+    });
     Route::prefix('university-admin')->name('university-admin.')->middleware('can:access-role,"university_admin"')->group(function (): void {
+        Route::get('/verifikasi-monev', [MonevReportController::class, 'index'])->name('monev-reports.index');
         Route::get('/monitoring-kurikulum', InternalCurriculumMonitoringController::class)->name('monitoring.index');
         Route::get('/publikasi-kurikulum', [CurriculumPublicationController::class, 'index'])->name('publications.index');
         Route::get('/publikasi-kurikulum/{curriculum}', [CurriculumPublicationController::class, 'show'])->can('view', 'curriculum')->name('publications.show');

@@ -1,6 +1,6 @@
 # Phase 14 — Implementation Plan
 
-Phase 14A supplies the architecture review. Phase 14B implementation is authorized. Use the approved [Phase 14 business rules](PHASE-14-BUSINESS-RULES.md) for year semantics, minor cycle carry-forward, report timing, evidence and report access. Exact dates, storage limits and legacy procedures require technical design in later phases. Use the current branch baseline `c2ed52c` or a verified successor. Preserve the production release lineage from `v1.3.0-workflow` at `95445d5`. [Architecture review](PHASE-14A-ARCHITECTURE-REVIEW.md)
+Phase 14A supplies the architecture review. Local implementation is authorized through Phase 14E. Use the approved [Phase 14 business rules](PHASE-14-BUSINESS-RULES.md) for year semantics, minor cycle carry-forward, report timing, evidence and report access. Preserve the production release lineage from `v1.3.0-workflow` at `95445d5`. [Architecture review](PHASE-14A-ARCHITECTURE-REVIEW.md)
 
 ## Order and dependencies
 
@@ -53,21 +53,13 @@ Implementation and validation evidence are recorded in [Phase 14C validation](PH
 
 ## 14E — Private report submission and verification
 
-**Implementation**
-
-- Add immutable submission attempts and one decision per attempt, using additive migrations with sequence, replay and unique verification constraints. Implement models, policies, Form Requests, Admin Prodi endpoints and University Admin queue, detail, download and decision endpoints within existing application directories. Use the private documents disk, validated owner paths and append-only files. Keep retention and file counts aligned with stakeholder approval.
-- Integrate obligation selection and report history into the workspace. Use `AuditLog` and Notification Center records in the report mutation transaction. Enforce the verified-report prerequisite at publication for Monev-linked versions. Apply closure semantics explicitly if both verification and publication are needed.
-
-**Acceptance and coverage**
-
-- Both obligation types support authorized first submission, revision, resubmission and verification. Preserve every attempt and decision plus audit/notification data. File and DB failures leave consistent state. Race two verifiers, retry upload with matching and stale keys, and verify exact attempt identity. Verification leaves academic fields and publication state untouched.
-- Cover inactive users and units, wrong Prodi/Faculty, unauthorized roles, guessed IDs, invalid nesting, path validation, MIME/extension/size, missing-file responses, escaping and CSRF. Public requests cannot obtain report data or bytes.
+The local workflow uses append-only attempts, PDF metadata and immutable decisions. The expected predecessor helps reject replayed uploads. Publication consumes only the current, compatible verified decision and records the exact version. Normal Reconstruction completes the old obligation and opens the next cycle atomically. The provisional open Minor restriction and production checks are recorded with the implementation and validation evidence. [Phase 14E validation](PHASE-14E-VALIDATION.md)
 
 ## 14F — Notifications and role progress
 
 **Implementation**
 
-- Add a delivery ledger with unique obligation/recipient identity. Integrate legacy delivery backfill, preserve old messages and senders, and centralize the application cutover in the existing `SendMonevReminders` entry point and `MonevReminderService`. Retain daily 08:00 WITA. Integrate report events and new authorized targets in `NotificationTargetResolver` and Notification Center views as needed.
+- Add a delivery ledger with unique obligation/recipient identity. Integrate legacy delivery backfill, preserve old messages and senders, and centralize the application cutover in the existing `SendMonevReminders` entry point and `MonevReminderService`. Retain daily 08:00 WITA. Preserve the scoped Phase 14E report notifications and targets in the Notification Center.
 - Extend `FacultyCompletenessService` and role dashboard/monitoring queries and views with scoped report progress where appropriate. Preserve independent manual reminder/cooldown behavior. Update the sidebar, shared badges and responsive pages. Keep public monitoring limited to eligible schedule data.
 
 **Acceptance and coverage**

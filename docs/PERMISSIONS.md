@@ -1,5 +1,17 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 14E — Akses laporan Monev
+
+| Peran | Lihat riwayat dan unduh | Tindakan |
+| --- | --- | --- |
+| Admin Prodi aktif | Prodi penugasan | Kirim, unggah ulang setelah revisi, konfirmasi kaitan draf lama yang memenuhi syarat |
+| Kaprodi aktif | Prodi penugasan | Review akademik melalui alur yang ada |
+| Admin Fakultas aktif | Prodi aktif pada Fakultas aktif penugasan | Pemantauan |
+| Admin Universitas aktif | Seluruh Prodi | Verifikasi atau minta revisi pengajuan terkini, publikasi akademik jika semua syarat terpenuhi |
+| Publik | — | — |
+
+Pengiriman dan pengaitan dilakukan pada Prodi dan Fakultas aktif. Setiap unduhan memeriksa pasangan Prodi, kewajiban, pengajuan, dan berkas. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 ## Phase 14D — Akses siklus
 
 Admin Prodi dan Kaprodi aktif membaca siklus Prodi penugasan. Admin Fakultas aktif membaca siklus Prodi aktif dalam Fakultas aktif penugasan. Admin Universitas aktif membaca seluruh Prodi. Admin Prodi memilih kewajiban aktif yang cocok saat membuat draft berklasifikasi. Publikasi Minor dan Rekonstruksi memerlukan laporan terverifikasi. Antarmuka Phase 14D hanya membaca siklus. Resolusi bukti oleh LPMPP dan verifikasi laporan mengikuti fase berikutnya. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)

@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 14E — Laporan dan verifikasi Monev
+
+Admin Prodi melaporkan kegiatan Minor atau Rekonstruksi pada kewajiban siklus aktif. LPMPP (Admin Universitas) memverifikasi atau meminta revisi. Minor tanpa perubahan akademik selesai setelah verifikasi. Minor dengan perbaikan dan Rekonstruksi baru selesai setelah versi yang sesuai dipublikasikan melalui alur akademik. Rekonstruksi membuka siklus pengganti dari tanggal pengesahan versi baru. Untuk sementara, Rekonstruksi tertahan selama kewajiban Minor lama terbuka. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 ## Phase 14D — Siklus Monev
 
 Tanggal pengesahan versi pembuka menetapkan siklus Prodi dan tenggat Monev Minor setelah dua tahun serta Rekonstruksi setelah empat tahun. Tahun akademik dan publikasi Reguler tidak menggeser tenggat. Admin Prodi dapat menyiapkan pembaruan terhadap kewajiban siklus aktif. Publikasi pembaruan Monev menunggu verifikasi laporan dari fase berikutnya. Jika bukti awal belum memadai, ruang kerja mengarahkan pengguna ke LPMPP. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)

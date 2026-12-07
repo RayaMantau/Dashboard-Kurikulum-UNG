@@ -1,5 +1,9 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 14E — Laporan, verifikasi dan publikasi
+
+Implementasi lokal mencakup PDF privat, riwayat pengajuan dan keputusan, resolusi kaitan draf lama, penyelesaian Minor, serta publikasi dan pergantian siklus Rekonstruksi. Kebijakan institusional untuk Minor yang masih terbuka menghalangi kesiapan rilis. Peralihan pengingat dan agregasi pemantauan tetap dalam cakupan Phase 14F. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 ## Phase 14D — Siklus dan kewajiban
 
 Phase 14D menambahkan siklus dengan tanggal pasti, kewajiban persisten, backfill konservatif, jadwal dalam ruang kerja, dan penjagaan publikasi berklasifikasi. Phase 14E menghubungkan verifikasi laporan dan penyelesaian siklus. Phase 14F mengalihkan pembaca jadwal dan pengiriman pengingat ke kewajiban. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)

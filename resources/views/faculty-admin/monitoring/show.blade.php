@@ -3,6 +3,7 @@
 @php($breadcrumbs = [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Monitoring Kurikulum', 'url' => route('faculty-admin.monitoring.index')], ['label' => $program->name]])
 @section('content')
 <header class="dashboard-heading"><h1>{{ $program->name }}</h1><p>{{ $faculty->name }} &middot; {{ $program->code }} &middot; {{ $program->degree }}</p><p>Detail kelengkapan kurikulum, hanya baca.</p></header>
+<p><a href="{{ route('internal.monev-cycles.show', $program) }}">Lihat Siklus dan Laporan Monev</a></p>
 <section class="portal-card dashboard-section"><h2>Kurikulum Aktif</h2>
     @if($current)<h3>{{ $current->name }} ({{ $current->year }})</h3><x-monitoring-status :curriculum="$current" />
         <p>Dipublikasikan: {{ $current->published_at?->format('d/m/Y H:i') ?? 'Belum tercatat' }}</p>

@@ -10,6 +10,7 @@ use App\Models\Document;
 use App\Models\Faculty;
 use App\Services\Curriculum\CurriculumPublicationService;
 use App\Services\Curriculum\CurriculumSubmissionService;
+use App\Services\Curriculum\MonevPublicationEvidence;
 use App\Services\Document\DocumentService;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,7 +39,7 @@ class CurriculumPublicationController extends Controller
         ]);
     }
 
-    public function show(Curriculum $curriculum, CurriculumSubmissionService $submission): View
+    public function show(Curriculum $curriculum, CurriculumSubmissionService $submission, MonevPublicationEvidence $evidence): View
     {
         $curriculum->load([
             'studyProgram.faculty',
@@ -49,10 +50,25 @@ class CurriculumPublicationController extends Controller
             'reviews.reviewer:id,name',
         ]);
 
+        $monevBlocker = null;
+        $monevObligation = null;
+        if ($curriculum->requiresMonevVerification()) {
+            $monevObligation = $curriculum->monevObligation;
+            if ($monevObligation?->cycle->study_program_id !== $curriculum->study_program_id) {
+                $monevObligation = null;
+            }
+            try {
+                $evidence->validate($curriculum);
+            } catch (DomainException $exception) {
+                $monevBlocker = $exception->getMessage();
+            }
+        }
+
         return view('university-admin.publications.show', [
             'curriculum' => $curriculum,
             'readiness' => $submission->readiness($curriculum),
-            'requiresMonevVerification' => $curriculum->requiresMonevVerification(),
+            'monevBlocker' => $monevBlocker,
+            'monevObligation' => $monevObligation,
             'previousCurricula' => Curriculum::query()->where('study_program_id', $curriculum->study_program_id)
                 ->where('status', CurriculumStatus::PUBLISHED)->orderBy('id')->get(),
         ]);

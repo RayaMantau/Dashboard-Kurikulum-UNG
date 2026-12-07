@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\UserRole;
 use App\Models\Curriculum;
+use App\Models\MonevObligation;
 use App\Models\Notification;
 use App\Models\User;
 use App\Services\Curriculum\FacultyReminderService;
@@ -21,6 +22,9 @@ class NotificationTargetResolver
         $ids = $notifications->map(fn (Notification $notification) => data_get($notification->data, 'curriculum_id'))
             ->filter(fn ($id) => is_scalar($id) && filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false);
         $curricula = Curriculum::query()->with('studyProgram')->whereIn('id', $ids)->get()->keyBy('id');
+        $reportIds = $notifications->map(fn (Notification $notification) => data_get($notification->data, 'monev_obligation_id'))
+            ->filter(fn ($id): bool => is_int($id) && $id > 0);
+        $obligations = MonevObligation::query()->with('cycle.studyProgram.faculty')->whereIn('id', $reportIds)->get()->keyBy('id');
         $targets = [];
         $hasScope = match ($user->role) {
             UserRole::UNIVERSITY_ADMIN => true,
@@ -32,6 +36,15 @@ class NotificationTargetResolver
         }
 
         foreach ($notifications as $notification) {
+            if (in_array($notification->type, ['monev_report_submitted', 'monev_report_resubmitted', 'monev_report_revision', 'monev_report_verified', 'monev_obligation_completed'], true)) {
+                $reportId = data_get($notification->data, 'monev_obligation_id');
+                $obligation = is_int($reportId) ? $obligations->get($reportId) : null;
+                if ($notification->user_id === $user->id && $obligation !== null && Gate::forUser($user)->allows('view', $obligation)) {
+                    $targets[$notification->id] = route('internal.monev-reports.show', [$obligation->cycle->study_program_id, $obligation]);
+                }
+
+                continue;
+            }
             $id = data_get($notification->data, 'curriculum_id');
             $curriculum = is_scalar($id) ? $curricula->get($id) : null;
             if (data_get($notification->data, 'source') === FacultyReminderService::SOURCE) {

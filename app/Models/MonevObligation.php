@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class MonevObligation extends Model
 {
@@ -49,5 +50,57 @@ class MonevObligation extends Model
     public function curriculumUpdates(): HasMany
     {
         return $this->hasMany(Curriculum::class);
+    }
+
+    public function reportAttempts(): HasMany
+    {
+        return $this->hasMany(MonevReportAttempt::class);
+    }
+
+    public function currentReport(): HasOne
+    {
+        return $this->hasOne(MonevReportAttempt::class)->ofMany('attempt_number', 'max');
+    }
+
+    public function completion(): HasOne
+    {
+        return $this->hasOne(MonevCompletion::class, 'id');
+    }
+
+    public function calendarLabel(): string
+    {
+        $today = CarbonImmutable::today(self::TIMEZONE)->toDateString();
+
+        return match (true) {
+            $today < $this->due_on->toDateString() => 'Belum Jatuh Tempo',
+            $today === $this->due_on->toDateString() => 'Jatuh Tempo',
+            $this->completion !== null => 'Jatuh Tempo Telah Lewat',
+            default => 'Terlambat',
+        };
+    }
+
+    public function reportState(): string
+    {
+        return $this->currentReport?->verificationState() ?? 'missing';
+    }
+
+    public function completionLabel(): string
+    {
+        return match (true) {
+            $this->completion !== null => 'Selesai',
+            $this->reportState() === 'verified' && $this->currentReport->outcome !== 'no_changes' => 'Menunggu Publikasi Kurikulum',
+            default => 'Belum Selesai',
+        };
+    }
+
+    public function acceptsSubmission(): bool
+    {
+        return $this->cycle->closed_at === null && $this->completion === null
+            && in_array($this->reportState(), ['missing', 'revision'], true);
+    }
+
+    public function acceptsCurriculumUpdate(): bool
+    {
+        return $this->completion === null && ($this->currentReport?->outcome !== 'no_changes' || $this->reportState() === 'revision');
     }
 }

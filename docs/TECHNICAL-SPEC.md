@@ -1,5 +1,11 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14E — Transaksi laporan dan bukti publikasi
+
+Mutasi laporan dan publikasi memakai lock pengguna lalu Prodi. Pemeriksaan ruang lingkup, status dan bukti dilakukan ulang di dalam transaksi. Rekam pengajuan baru dengan nomor pendahulu yang diharapkan. Simpan PDF privat di namespace `monev-reports`, satu direktori UUID per operasi. Kompensasi kegagalan hanya menyentuh path operasi yang tidak memiliki referensi DB. Audit dan entri Notification Center menjadi terlihat bersama commit.
+
+Publikasi mengambil keputusan **Terverifikasi** dari pengajuan terkini pada kewajiban aktif yang sesuai. Transaksi mengarsipkan versi lama, menerbitkan versi baru, dan mencatat hubungan permanen antara kewajiban, keputusan dan versi yang diterbitkan. Rekonstruksi menutup siklus lama setelah Minor selesai dan membuat siklus dengan dua tenggat baru. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 ## Phase 14D — Transaksi siklus Monev
 
 `MonevCycleService` mengunci Prodi dan memuat ulang kandidat kurikulum, membuat siklus dan dua kewajiban di dalam transaksi publikasi awal. Pembentukan ulang aman dengan identitas pembuka dan slot aktif unik. Pembuatan usulan berklasifikasi memvalidasi jenis, Prodi dan siklus aktif setelah mengunci Prodi dan kurikulum. Publikasi Minor/Rekonstruksi berhenti sebelum arsip, audit atau notifikasi. Rencana transisi Rekonstruksi baru dapat diterapkan setelah verifikasi nyata terhubung pada Phase 14E. `MonevReminderService` masih menggunakan tanggal pengesahan publikasi aktif selama masa kompatibilitas. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)

@@ -2,13 +2,14 @@ document.querySelectorAll('[data-pending-form]').forEach((form) => {
     const button = [...form.elements].find((control) => control.matches('[data-pending-label]'));
     if (!button) return;
     const originalLabel = button.textContent;
+    const initiallyDisabled = button.disabled;
     form.addEventListener('submit', () => {
         button.disabled = true;
         button.textContent = button.dataset.pendingLabel;
         form.setAttribute('aria-busy', 'true');
     });
     window.addEventListener('pageshow', () => {
-        button.disabled = false;
+        button.disabled = initiallyDisabled;
         button.textContent = originalLabel;
         form.removeAttribute('aria-busy');
     });

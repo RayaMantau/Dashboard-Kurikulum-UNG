@@ -1,5 +1,14 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Phase 14E — Bukti laporan dan penyelesaian Monev
+
+- `monev_report_attempts` menyimpan pengirim, waktu pengiriman, tanggal kegiatan, hasil, dan catatan. Nomor upaya unik dalam kewajiban. Nomor tertinggi menetapkan pengajuan terkini.
+- `monev_report_files` menyimpan metadata PDF dan path privat. Posisi unik dalam pengajuan, dengan posisi 0 sebagai utama.
+- `monev_verifications` memakai ID pengajuan sebagai PK sekaligus FK dan mencatat satu keputusan, pelaku, waktu, dan catatan.
+- `monev_completions` memakai ID kewajiban sebagai PK. FK membatasi keputusan ke pengajuan kewajiban itu. ID verifikasi dan ID kurikulum publikasi masing-masing unik. ID kurikulum kosong untuk Minor tanpa perubahan.
+
+Migrasi menambah empat tabel dan mempertahankan data lama. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 ## Phase 14D — Siklus dan kewajiban Monev
 
 `monev_cycles` menyimpan Prodi, kurikulum pembuka dalam Prodi yang sama, `anchor_on` (DATE), `closed_at` dan audit timestamps. Slot virtual unik per Prodi berlaku selama siklus terbuka. `monev_obligations` menyimpan jenis dan `due_on` (DATE) dengan keunikan jenis per siklus. `curricula.monev_obligation_id` adalah FK nullable untuk hubungan usulan Minor atau Rekonstruksi. Identitas dan tanggal dijaga oleh service dan model. Kalkulasi Phase 11 di bawah tetap berlaku untuk pengingat sementara dan tampilan kompatibilitas. [Skema dan backfill](PHASE-14D-VALIDATION.md)

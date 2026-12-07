@@ -1,5 +1,11 @@
 # Release checklist dan manual QA
 
+## Phase 14E — Gerbang rilis laporan
+
+- Konfirmasi kapasitas unggah web cPanel dan keputusan institusi untuk Rekonstruksi dengan Minor terbuka, koreksi keputusan terverifikasi, serta penyelesaian acuan historis.
+- Verifikasi pencadangan dan pemulihan bersama untuk riwayat laporan, keputusan, catatan penyelesaian, dan PDF privat.
+- Latih tiga hasil Monev dengan data sintetis, termasuk revisi dan penolakan akses lintas scope. Rilis memerlukan fase lanjutan dan persetujuan tersendiri. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 - [ ] Publikasi pembaruan terkait Monev mewajibkan laporan terverifikasi. Phase 14D adalah tahap pengembangan lokal. Rilis menunggu verifikasi laporan, integrasi pengingat, rehearsal dan persetujuan rilis.
 - [ ] Rehearsal additive, backup dan restore, identitas versi, pengecualian data lama, serta hasil konkurensi target tercatat.
 

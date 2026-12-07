@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14E — Laporan dan keputusan Monev
+
+Ruang kerja Kurikulum menampilkan tenggat, status kalender, status laporan, status penyelesaian, dan progres versi terkait. Detail kewajiban menyediakan unggahan atau unggah ulang saat memenuhi syarat. Riwayat menampilkan PDF utama, lampiran, pengirim, hasil, catatan, dan keputusan per pengajuan. Antrean LPMPP memiliki filter dan paginasi. Konfirmasi publikasi menampilkan tautan bukti dan alasan pemblokiran. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 ## Phase 14D — Tampilan siklus Monev
 
 Ruang kerja Admin Prodi menampilkan kurikulum pembuka, tanggal acuan, tenggat Minor dan Rekonstruksi, serta panduan LPMPP ketika bukti sejarah perlu ditinjau. Kolom riwayat tetap memberi konteks jadwal per versi. Form pembaruan meminta kewajiban sesuai jenis Minor/Rekonstruksi dan menyediakan pilihan tanpa kewajiban untuk Reguler. Halaman internal siklus menampilkan riwayat dalam scope pengguna dan menjelaskan sumber pengingat otomatis sementara. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)

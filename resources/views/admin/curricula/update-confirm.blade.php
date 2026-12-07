@@ -44,7 +44,7 @@
             <select id="monev_obligation_id" name="monev_obligation_id" aria-invalid="{{ $errors->has('monev_obligation_id') ? 'true' : 'false' }}" aria-describedby="monev-obligation-help @error('monev_obligation_id') monev-obligation-error @enderror">
                 <option value="">Tanpa kewajiban (Reguler)</option>
                 @foreach($cycle?->obligations ?? [] as $obligation)
-                    <option value="{{ $obligation->id }}" @selected((string) old('monev_obligation_id') === (string) $obligation->id)>{{ $obligation->type->label() }} · {{ $obligation->due_on->locale('id')->translatedFormat('j F Y') }}</option>
+                    <option value="{{ $obligation->id }}" @disabled(!$obligation->acceptsCurriculumUpdate()) @selected((string) old('monev_obligation_id') === (string) $obligation->id)>{{ $obligation->type->label() }} · {{ $obligation->due_on->locale('id')->translatedFormat('j F Y') }}@if(!$obligation->acceptsCurriculumUpdate()) · {{ $obligation->completionLabel() }} / {{ \App\Models\MonevReportAttempt::STATES[$obligation->reportState()] }}@endif</option>
                 @endforeach
             </select>
             <p id="monev-obligation-help">

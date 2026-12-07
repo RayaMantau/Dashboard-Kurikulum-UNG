@@ -9,6 +9,7 @@
         <p>Program Studi {{ $curriculum->studyProgram->name }}</p>
         <h2>{{ $curriculum->name }}</h2>
         <p><a class="primary-button action-button secondary-button" href="{{ route('internal.curricula.history', $curriculum) }}">Riwayat Kurikulum</a></p>
+        <p><a href="{{ route('internal.monev-cycles.show', $curriculum->studyProgram) }}">Lihat Siklus dan Laporan Monev</a></p>
         <x-internal.status-badge :status="$curriculum->status" />
     </header>
     <x-internal.curriculum-detail :curriculum="$curriculum" download-route="kaprodi.submissions.documents.download" />

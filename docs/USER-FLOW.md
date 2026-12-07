@@ -1,5 +1,14 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 14E — Mengirim dan memverifikasi laporan
+
+1. Admin Prodi membuka kewajiban dari ruang kerja Kurikulum, mengisi tanggal kegiatan WITA dan hasil Minor jika berlaku, lalu mengirim PDF utama dan lampiran opsional.
+2. LPMPP membuka **Verifikasi Monev**, memilih pengajuan terkini, lalu memverifikasi atau meminta revisi dengan catatan. Admin Prodi dapat mengirim pengajuan baru setelah diminta revisi. Pengajuan lama tetap tersedia.
+3. Minor tanpa perubahan selesai pada verifikasi. Untuk perbaikan atau Rekonstruksi, Kaprodi memberi persetujuan akademik dan Admin Universitas menerbitkan versi terkait dengan bukti laporan terverifikasi. Waktu persetujuan akademik dapat mendahului verifikasi.
+4. Admin Prodi dapat mengonfirmasi hubungan draf berklasifikasi lama yang masih dapat diedit dengan kewajiban yang cocok. Untuk versi yang sudah diajukan atau disetujui, atau siklus yang belum memiliki acuan, hubungi LPMPP.
+
+[Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+
 ## Phase 14D — Meninjau jadwal Monev
 
 Admin Prodi membuka ruang kerja Kurikulum, memeriksa siklus dan tenggat, lalu memilih kewajiban aktif ketika menyiapkan draft Minor atau Rekonstruksi. Draft dapat melewati pengajuan dan review Kaprodi. Publikasi berklasifikasi menunggu verifikasi laporan. Pengguna internal berwenang dapat membuka riwayat siklus dari riwayat kurikulum. Jika tanggal awal belum dapat ditetapkan, hubungi LPMPP dengan bukti pengesahan dan publikasi. [Validasi Phase 14D](PHASE-14D-VALIDATION.md)

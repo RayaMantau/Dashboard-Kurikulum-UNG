@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Enums\UserRole;
+use App\Models\MonevObligation;
 use App\Models\User;
+use App\Policies\MonevReportPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(MonevObligation::class, MonevReportPolicy::class);
+
         Gate::define('access-internal-dashboard', fn (User $user): bool => $user->is_active
             && UserRole::tryFrom((string) $user->getRawOriginal('role')) !== null);
 

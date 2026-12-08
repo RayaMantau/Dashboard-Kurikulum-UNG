@@ -38,7 +38,7 @@ class CurriculumReviewController extends Controller
         $curriculum->load([
             'studyProgram.faculty',
             'monevObligation.cycle',
-            'monevObligation.currentReport.verification',
+            'monevObligation.currentReport.verification.revocation',
             'semesters' => fn (HasMany $query): HasMany => $query->orderBy('semester_number'),
             'semesters.curriculumCourses' => fn (HasMany $query): HasMany => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id'),
             'documents' => fn (HasMany $query): HasMany => $query->orderByDesc('id'),

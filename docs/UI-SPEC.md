@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14G — Detail laporan Monev
+
+Detail menampilkan status **Verifikasi Dibatalkan**, keputusan penerimaan asli, waktu, aktor dan alasan pembatalan. Form LPMPP **Batalkan Verifikasi** menjelaskan dampak publikasi, pengajuan ulang dan retensi riwayat. Admin Prodi melihat **Unggah Ulang Laporan**. Form **Rekonsiliasi Pengingat Lama** menunjukkan ID notifikasi, penerima dan data sumber yang tersedia, serta meminta keputusan, alasan dan konfirmasi bukti. [Alur pengguna](USER-FLOW.md)
+
 ## Phase 14F — Progres Monev
 
 Dasbor per role dan monitoring internal menampilkan tanggal WITA, status kalender, status laporan, progres versi terkait, dan penyelesaian. Filter LPMPP dan Fakultas memilih Prodi yang memenuhi kondisi pada kewajiban siklus terkini. Ringkasan LPMPP mencantumkan unit kewajiban atau Prodi dan menjelaskan kategori tumpang tindih. Form resolusi terpisah ada pada detail siklus internal. Tabel publik memakai tanggal siklus dan label periode. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)

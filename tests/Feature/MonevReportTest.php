@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\Curriculum\CurriculumPublicationService;
 use App\Services\Curriculum\CurriculumReviewService;
 use App\Services\Curriculum\MonevCycleService;
+use App\Services\Curriculum\MonevReportService;
 use App\Services\NotificationTargetResolver;
 use DomainException;
 use Illuminate\Database\QueryException;
@@ -164,6 +165,9 @@ class MonevReportTest extends TestCase
         foreach ($requests as [$payload, $error]) {
             $this->postReport($this->minor, $payload)->assertSessionHasErrors($error);
         }
+        $pdf = $this->pdf();
+        $partial = new UploadedFile($pdf->getPathname(), 'lampiran-partial.pdf', 'application/pdf', UPLOAD_ERR_PARTIAL, true);
+        $this->postReport($this->minor, ['attachments' => [$partial]])->assertSessionHasErrors('attachments.0');
         $this->postReport($this->reconstruction, ['outcome' => 'improvement'])->assertSessionHasErrors('outcome');
         config(['monev.max_submission_kib' => 3]);
         $this->postReport($this->minor, ['primary' => $this->pdf()->size(2), 'attachments' => [$this->pdf()->size(2)]])->assertSessionHasErrors('attachments');
@@ -226,6 +230,96 @@ class MonevReportTest extends TestCase
         $reuse = $this->candidate($this->minor, CurriculumUpdateType::MONEV_MINOR, $candidate);
         $this->approve($reuse);
         $this->assertPublicationBlocked($reuse, 'buktinya sudah digunakan');
+    }
+
+    public function test_revoked_verification_requires_new_evidence_for_the_same_approved_curriculum(): void
+    {
+        $candidate = $this->candidate($this->minor, CurriculumUpdateType::MONEV_MINOR);
+        $this->approve($candidate);
+        $first = $this->submit($this->minor, ['outcome' => 'improvement', 'attachments' => [$this->pdf()]]);
+        $url = route('internal.monev-reports.revoke', [$this->program, $this->minor, $first]);
+        $this->actingAs($this->verifier)->post($url, ['reason' => 'Bukti tertukar.'])->assertConflict();
+        $this->decide($this->minor, $first, 'verified', 'Keputusan awal')->assertRedirect();
+        $accepted = $first->verification()->sole()->getRawOriginal();
+        $files = $first->files->pluck('path')->all();
+        $this->get($this->detail($this->minor))->assertSee('Batalkan Verifikasi');
+        $this->post($url, ['reason' => '   '])->assertSessionHasErrors('reason');
+        foreach ([$this->editor, $this->head, $this->actor(UserRole::FACULTY_ADMIN), $this->actor(UserRole::UNIVERSITY_ADMIN, active: false)] as $unauthorized) {
+            $this->actingAs($unauthorized)->post($url, ['reason' => 'Bukti tertukar.'])->assertForbidden();
+        }
+        $this->actingAs($this->verifier)->post(route('internal.monev-reports.revoke', [$this->program, $this->reconstruction, $first]),
+            ['reason' => 'Bukti tertukar.'])->assertNotFound();
+        $this->post($url, ['reason' => 'Bukti tertukar.'])->assertRedirect($this->detail($this->minor));
+        $this->post($url, ['reason' => 'Keputusan berbeda.'])->assertConflict();
+        $this->assertSame($accepted, $first->verification()->sole()->getRawOriginal());
+        $this->assertDatabaseHas('monev_verification_revocations', ['id' => $first->id, 'revoked_by' => $this->verifier->id, 'reason' => 'Bukti tertukar.']);
+        $this->assertDatabaseCount('monev_verification_revocations', 1);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'monev.report_verification_revoked', 'entity_id' => $this->minor->id]);
+        $this->assertPublicationBlocked($candidate, 'Verifikasi laporan dibatalkan');
+        $this->assertSame(CurriculumStatus::APPROVED, $candidate->fresh()->status);
+        $notice = Notification::query()->where('user_id', $this->editor->id)->where('type', 'monev_report_verification_revoked')->sole();
+        $this->assertSame(['monev_obligation_id' => $this->minor->id], $notice->data);
+        $this->assertSame([$notice->id => $this->detail($this->minor)], app(NotificationTargetResolver::class)->resolve($this->editor, collect([$notice])));
+        $this->travelTo(now()->addDays(14));
+        $this->artisan('curriculum:send-monev-reminders')->assertSuccessful();
+        $this->assertDatabaseMissing('notifications', ['type' => 'monev_minor_due']);
+
+        $queue = route('university-admin.monev-reports.index');
+        $this->get($queue.'?state=verified')->assertDontSee($this->detail($this->minor));
+        $this->get($queue.'?state=revoked')->assertSee($this->detail($this->minor));
+        $this->actingAs($this->editor)->get($this->detail($this->minor))
+            ->assertOk()->assertSee('Unggah Ulang Laporan')->assertSee('Keputusan awal')->assertSee('Bukti tertukar.')->assertDontSee('Batalkan Verifikasi');
+        $second = $this->submit($this->minor, ['expected_attempt' => 1, 'outcome' => 'improvement']);
+        $this->assertSame(2, $second->attempt_number);
+        $this->assertNotContains($second->files->sole()->path, $files);
+        $this->assertPublicationBlocked($candidate, 'menunggu laporan terverifikasi');
+        $this->decide($this->minor, $second, 'verified')->assertRedirect();
+        $this->post(route('university-admin.publications.store', $candidate), ['confirm' => '1'])
+            ->assertRedirect(route('university-admin.publications.index'));
+        $this->assertSame($second->id, $this->minor->fresh()->completion->monev_verification_id);
+        $this->post(route('internal.monev-reports.revoke', [$this->program, $this->minor, $second]), ['reason' => 'Sudah digunakan.'])->assertConflict();
+        $this->get(route('internal.monev-reports.download', [$this->program, $this->minor, $first, $first->files[1]]))->assertOk();
+        Storage::disk('documents')->assertExists($files);
+    }
+
+    public function test_revocation_is_rejected_after_immediate_minor_completion(): void
+    {
+        $attempt = $this->submit($this->minor);
+        $this->decide($this->minor, $attempt, 'verified')->assertRedirect();
+        $this->get($this->detail($this->minor))->assertDontSee('Batalkan Verifikasi');
+        $this->post(route('internal.monev-reports.revoke', [$this->program, $this->minor, $attempt]), ['reason' => 'Bukti sudah digunakan.'])->assertConflict();
+        $this->assertDatabaseCount('monev_verification_revocations', 0);
+    }
+
+    public function test_revocation_notification_failure_rolls_back_evidence_and_allows_retry(): void
+    {
+        $attempt = $this->submit($this->minor, ['outcome' => 'improvement']);
+        $this->decide($this->minor, $attempt, 'verified')->assertRedirect();
+        DB::unprepared("CREATE TRIGGER fail_monev_revocation_notice BEFORE INSERT ON notifications WHEN NEW.type = 'monev_report_verification_revoked' BEGIN SELECT RAISE(ABORT, 'revocation notice failure'); END");
+        try {
+            app(MonevReportService::class)->revoke($this->verifier, $this->program, $this->minor, $attempt, 'Bukti perlu diganti.');
+            $this->fail('Expected notification failure.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('revocation notice failure', $exception->getMessage());
+        } finally {
+            DB::unprepared('DROP TRIGGER fail_monev_revocation_notice');
+        }
+
+        $this->assertSame('verified', $attempt->fresh()->verificationState());
+        $this->assertDatabaseCount('monev_verification_revocations', 0);
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'monev.report_verification_revoked']);
+        $this->assertDatabaseMissing('notifications', ['type' => 'monev_report_verification_revoked']);
+        $this->post(route('internal.monev-reports.revoke', [$this->program, $this->minor, $attempt]), ['reason' => 'Bukti perlu diganti.'])->assertRedirect();
+        $this->assertSame('revoked', $attempt->fresh()->verificationState());
+    }
+
+    public function test_report_accepts_six_pdfs_at_the_file_and_aggregate_limits(): void
+    {
+        $content = "%PDF-1.4\n".str_repeat(' ', 10 * 1024 * 1024 - 16)."\n%%EOF\n";
+        $files = array_map(fn (int $index) => UploadedFile::fake()->createWithContent("bukti-{$index}.pdf", $content), range(0, 5));
+        $attempt = $this->submit($this->minor, ['primary' => array_shift($files), 'attachments' => $files]);
+        $this->assertSame(6, $attempt->files->count());
+        $this->assertSame(60 * 1024 * 1024, $attempt->files->sum('size_bytes'));
     }
 
     public function test_conflicting_minor_requires_explicit_correction_and_legacy_draft_can_be_linked(): void

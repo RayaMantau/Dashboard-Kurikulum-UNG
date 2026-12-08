@@ -68,6 +68,8 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
         Route::post('/', [MonevReportController::class, 'store'])->name('store');
         Route::post('/versi/{curriculum}', [MonevReportController::class, 'link'])->name('link');
         Route::post('/laporan/{attempt}/keputusan', [MonevReportController::class, 'decide'])->name('decide');
+        Route::post('/laporan/{attempt}/pembatalan-verifikasi', [MonevReportController::class, 'revoke'])->name('revoke');
+        Route::post('/pengingat/{notification}/rekonsiliasi', [MonevReportController::class, 'reconcileReminder'])->name('reconcile-reminder');
         Route::get('/laporan/{attempt}/berkas/{file}', [MonevReportController::class, 'download'])->name('download');
     });
     Route::prefix('university-admin')->name('university-admin.')->middleware('can:access-role,"university_admin"')->group(function (): void {

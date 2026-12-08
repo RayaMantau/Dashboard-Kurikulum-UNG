@@ -1,12 +1,16 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 14G — Aturan final dan rehearsal upgrade
+
+Pengembangan lokal mencakup pembatalan verifikasi, rekonsiliasi pengingat lama dan aturan publikasi Rekonstruksi setelah Minor selesai. Rehearsal dari `v1.3.0-workflow` memverifikasi backup sepadan, pemulihan dan upgrade dengan data sintetis. Phase 14H memerlukan persetujuan tersendiri dan verifikasi hosting. [Validasi Phase 14G](PHASE-14G-VALIDATION.md) · [Rehearsal upgrade](PHASE-14G-UPGRADE-REHEARSAL.md)
+
 ## Phase 14F — Pengingat dan pemantauan progres
 
-Pengingat memakai kewajiban, bukti pengiriman atomik, dan kompatibilitas notifikasi lama. Progres internal, publik, dan inisialisasi historis LPMPP memakai siklus persisten. Phase 14G dan rilis produksi memerlukan persetujuan terpisah. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
+Pengingat memakai kewajiban, bukti pengiriman atomik, dan kompatibilitas notifikasi lama. Progres internal, publik, dan inisialisasi historis LPMPP memakai siklus persisten. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)
 
 ## Phase 14E — Laporan, verifikasi dan publikasi
 
-Implementasi lokal mencakup PDF privat, riwayat pengajuan dan keputusan, resolusi kaitan draf lama, penyelesaian Minor, serta publikasi dan pergantian siklus Rekonstruksi. Kebijakan institusional untuk Minor yang masih terbuka menghalangi kesiapan rilis. Peralihan pengingat dan agregasi pemantauan tetap dalam cakupan Phase 14F. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+Implementasi lokal mencakup PDF privat, riwayat pengajuan dan keputusan, resolusi kaitan draf lama, penyelesaian Minor, serta publikasi dan pergantian siklus Rekonstruksi. Aturan BR-14-13 menetapkan penyelesaian Minor sebagai syarat publikasi Rekonstruksi. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
 
 ## Phase 14D — Siklus dan kewajiban
 

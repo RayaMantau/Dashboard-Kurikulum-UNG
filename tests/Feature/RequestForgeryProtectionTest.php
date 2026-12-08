@@ -30,6 +30,8 @@ class RequestForgeryProtectionTest extends TestCase
         $this->post(route('login.store'), ['email' => $faculty->email, 'password' => 'password'])->assertStatus(419);
         $this->actingAs($faculty)->post(route('faculty-admin.monitoring.reminders.store', $program), ['reminder_type' => 'curriculum_missing'])->assertStatus(419);
         $this->post(route('university-admin.publications.store', $curriculum), ['confirm' => '1'])->assertStatus(419);
+        $this->post(route('internal.monev-reports.revoke', [$program, 1, 1]), ['reason' => 'forged'])->assertStatus(419);
+        $this->post(route('internal.monev-reports.reconcile-reminder', [$program, 1, 1]), ['confirm_reconciliation' => '1'])->assertStatus(419);
         $this->put(route('admin.curricula.update', $curriculum), ['name' => 'forged'])->assertStatus(419);
         $this->delete(route('admin.courses.destroy', 999))->assertStatus(419);
         $this->post(route('logout'))->assertStatus(419);

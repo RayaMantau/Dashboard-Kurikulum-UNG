@@ -47,6 +47,50 @@ class MonevReminderTest extends TestCase
             'study_program_id' => $role === UserRole::FACULTY_ADMIN ? null : $program->id]);
     }
 
+    public function test_reconciliation_preserves_notices_and_resumes_only_normal_scheduled_delivery(): void
+    {
+        $curriculum = $this->published('2020-01-01');
+        $program = $curriculum->studyProgram;
+        $minor = $program->currentMonevCycle()->sole()->obligations()->where('type', 'minor')->sole();
+        $editor = $this->recipient($program, UserRole::STUDY_PROGRAM_ADMIN);
+        $head = $this->recipient($program, UserRole::HEAD_OF_STUDY_PROGRAM);
+        $outside = $this->recipient(StudyProgram::factory()->create(), UserRole::STUDY_PROGRAM_ADMIN);
+        $operator = User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]);
+        $notices = collect([$editor, $head, $outside])->map(fn (User $recipient) => Notification::create([
+            'user_id' => $recipient->id,
+            'type' => 'monev_minor_due',
+            'title' => 'Pengingat Lama',
+            'message' => 'Bukti historis rekonsiliasi',
+            'data' => ['study_program_id' => $program->id],
+            'read_at' => now()->subDay(),
+        ]));
+        $original = $notices->map(fn (Notification $notice) => $notice->fresh()->getRawOriginal())->all();
+        $this->artisan('curriculum:send-monev-reminders')->assertSuccessful();
+        $this->assertDatabaseMissing('monev_reminder_deliveries', ['monev_obligation_id' => $minor->id]);
+        $detail = route('internal.monev-reports.show', [$program, $minor]);
+        $match = route('internal.monev-reports.reconcile-reminder', [$program, $minor, $notices[0]]);
+        $unrelated = route('internal.monev-reports.reconcile-reminder', [$program, $minor, $notices[1]]);
+        $payload = ['decision' => 'matched', 'reason' => 'Register LPMPP mengonfirmasi kasus ini.', 'confirm_reconciliation' => '1'];
+        $this->actingAs($editor)->get($detail)->assertDontSee('Rekonsiliasi Pengingat Lama');
+        $this->post($match, $payload)->assertForbidden();
+        $this->actingAs($operator)->get($detail)->assertOk()->assertSee('Rekonsiliasi Pengingat Lama')->assertSee($match)->assertSee($unrelated);
+        $this->post($match, array_diff_key($payload, ['confirm_reconciliation' => true]))->assertSessionHasErrors('confirm_reconciliation');
+        $this->post(route('internal.monev-reports.reconcile-reminder', [$program, $minor, $notices[2]]), $payload)->assertConflict();
+        $this->post($match, $payload)->assertRedirect($detail);
+        $this->post($match, [...$payload, 'decision' => 'unrelated'])->assertConflict();
+        $this->post($unrelated, [...$payload, 'decision' => 'unrelated'])->assertRedirect($detail);
+        $this->assertDatabaseCount('monev_reminder_reconciliations', 2);
+        $this->assertSame(2, DB::table('audit_logs')->where('action', 'monev.reminder_reconciled')->count());
+        $this->assertDatabaseMissing('monev_reminder_deliveries', ['monev_obligation_id' => $minor->id]);
+
+        $this->artisan('curriculum:send-monev-reminders')->assertSuccessful();
+        $this->artisan('curriculum:send-monev-reminders')->assertSuccessful();
+        $this->assertDatabaseHas('monev_reminder_deliveries', ['monev_obligation_id' => $minor->id, 'notification_id' => $notices[0]->id]);
+        $this->assertDatabaseMissing('monev_reminder_deliveries', ['notification_id' => $notices[1]->id]);
+        $this->assertSame(1, Notification::query()->where('user_id', $head->id)->where('data->monev_obligation_id', $minor->id)->count());
+        $this->assertSame($original, $notices->map(fn (Notification $notice) => $notice->fresh()->getRawOriginal())->all());
+    }
+
     public static function dates(): array
     {
         return [

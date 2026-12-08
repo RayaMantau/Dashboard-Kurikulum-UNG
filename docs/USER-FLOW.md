@@ -1,5 +1,11 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Phase 14G — Batalkan verifikasi dan periksa pengingat lama
+
+1. LPMPP membuka detail laporan yang diterima dan belum digunakan, lalu memilih **Batalkan Verifikasi**, mengisi alasan dan mengonfirmasi.
+2. Admin Prodi membuka tautan notifikasi, membaca riwayat, dan mengunggah pengajuan baru. LPMPP memverifikasi bukti baru. Publikasi menunggu verifikasi yang berlaku dan Rekonstruksi juga menunggu penyelesaian Minor pada siklus yang sama.
+3. Dari detail kewajiban, LPMPP membuka **Rekonsiliasi Pengingat Lama**. Periksa notifikasi, penerima, kewajiban dan bukti historis. Konfirmasikan kecocokan atau ketidakterkaitan dengan alasan. Jika bukti belum cukup, biarkan pengingat tertahan. [Aturan bisnis](PHASE-14-BUSINESS-RULES.md)
+
 ## Phase 14F — Meninjau progres dan menetapkan siklus historis
 
 Prodi dan Kaprodi membuka Progres Monev dari dasbor atau ruang kerja. LPMPP dan Fakultas dapat memfilter Monitoring Kurikulum. Pengingat jatuh tempo membuka detail kewajiban dan pengajuan yang tersedia. Pada kasus tanpa acuan, LPMPP meninjau SK dan riwayat publikasi, memilih kurikulum pembuka, lalu mengisi tanggal, alasan, dan pernyataan konfirmasi pada detail siklus. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)

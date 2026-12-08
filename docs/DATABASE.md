@@ -1,5 +1,11 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Phase 14G — Bukti pembatalan dan rekonsiliasi
+
+`monev_verification_revocations.id` adalah PK dan FK ke `monev_verifications.id`, yang juga mengidentifikasi pengajuan. Satu pembatalan menyimpan Admin Universitas di `revoked_by`, alasan dan `revoked_at`. Penerimaan asli dan berkasnya tetap menjadi bukti historis.
+
+`monev_reminder_reconciliations` memakai PK gabungan `monev_obligation_id, notification_id`. Keputusan `matched` atau `unrelated` menyimpan aktor, alasan dan waktu. Penerima berasal dari relasi notifikasi asli. FK pada kedua tabel membatasi penghapusan baris bukti yang dirujuk. Migrasi menambah dua tabel kosong tanpa backfill, dan penulisan mencatat audit dalam transaksi yang sama. [Rehearsal upgrade](PHASE-14G-UPGRADE-REHEARSAL.md)
+
 ## Phase 14F — Bukti pengiriman pengingat
 
 `monev_reminder_deliveries` mengikat satu notifikasi ke kombinasi unik `monev_obligation_id`, `event_type`, dan `recipient_id`. Tabel memiliki FK ke kewajiban, pengguna, dan notifikasi serta indeks unik pada `notification_id`. Notifikasi baru dan bukti pengiriman ditulis dalam transaksi yang sama. Notifikasi lama yang cocok secara pasti dapat dirujuk dengan ID aslinya. Pemetaan ambigu ditahan untuk pemeriksaan dan tidak menghasilkan baris bukti. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)

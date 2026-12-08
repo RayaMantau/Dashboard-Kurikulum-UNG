@@ -1,5 +1,11 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Phase 14G — Recovery point and public assets
+
+Before an approved cutover, pause web writes, workers and cron. Record the current application identity, then produce and verify one matched backup of the old application, SQL dump, private storage, public assets and encrypted environment configuration. Restore the set to a disposable location and test old-release reads and private downloads. If a migration fails, keep writers paused and check the migration log, foreign keys, and table state before retrying or restoring. Preserve all accepted post-cutover writes and their files before any recovery that uses the pre-cutover snapshot. [Upgrade rehearsal](PHASE-14G-UPGRADE-REHEARSAL.md)
+
+For a separate cPanel `public_html`, stage the candidate `public/build/` tree with both manifests and their referenced files. Check every manifest reference and file checksum before promotion. Publish the hashed assets first, then promote the manifests as a set. Sync these release-owned static files from the same candidate: `brand.css`, `internal.css`, `internal.js`, `public.css`, `public.js`, `robots.txt`, `favicon.ico` and `images/ung-logo.png`. Keep the hosting-specific `index.php`, `.htaccess`, `.user.ini` and PHP handler. Keep the previous compatible build available for recovery and verify asset HTTP responses before reopening writes. The PHP runtime serves built output and needs no Node or Multiplex service.
+
 ## Phase 14F — Persiapan peralihan scheduler
 
 Dalam jendela rilis yang disetujui, hentikan worker penulisan dan cron sebelum migrasi. Siapkan backup DB, konfigurasi, dan berkas privat yang sepadan. Verifikasi skema delivery, lalu telaah Prodi tanpa acuan historis dan notifikasi lama yang belum dapat dipetakan. Setelah kode dan migrasi selaras, verifikasi satu jadwal 08.00 WITA dengan `schedule:list`, lalu aktifkan kembali satu cron `schedule:run`. Catat jumlah pengingat tertahan dari keluaran perintah. Rekonsiliasi bukti yang ambigu bersama LPMPP sebelum mengubah kebijakan pengiriman.
@@ -8,7 +14,7 @@ LPMPP menetapkan siklus pertama melalui form resolusi ketika SK dan riwayat publ
 
 ## Phase 14E — Batas unggah laporan sebelum rilis
 
-Batas aplikasi sementara adalah 10 MiB per PDF, maksimal satu utama dan lima lampiran, serta 60 MiB total berkas. Sebelum persetujuan rilis, ukur batas efektif PHP pada SAPI web cPanel (`upload_max_filesize`, `post_max_size`, `max_file_uploads`), batas body web server/proxy, kapasitas direktori temporary, dan kapasitas disk privat. Sediakan ruang untuk overhead multipart dan uji respons di bawah serta di atas batas. Pertahankan laporan di disk privat saat backup dan pemulihan. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
+BR-14-19 menetapkan satu PDF utama, maksimal lima lampiran, 10 MiB per PDF dan 60 MiB total konten berkas. Pada Phase 14H, ukur pengaturan efektif pada permintaan HTTPS melalui PHP SAPI web cPanel. Periksa `upload_max_filesize` dan kapasitas body `post_max_size`, web server serta proxy di seluruh jalur, termasuk overhead multipart di atas 60 MiB. Periksa `max_file_uploads` agar PHP meneruskan setidaknya tujuh bagian berkas sehingga aplikasi dapat menolak lampiran keenam, serta `max_multipart_body_parts` bila aktif. Ukur `memory_limit`, `max_input_time`, `max_execution_time`, batas request proxy, ruang tulis dan kapasitas temp untuk permintaan bersamaan, kuota akun dan disk privat. Uji penerimaan enam PDF dengan total 60 MiB, penolakan berkas di atas batas, jumlah berlebih, badan terlalu besar dan unggahan parsial. Hasil PHP CLI hanya bukti untuk CLI. [Validasi Phase 14G](PHASE-14G-VALIDATION.md)
 
 Phase 14D adds persistent cycles and obligations for local development. Production remains on the approved release pending verified reports, reminder cutover, rehearsal and release approval. Rehearse additive migration, legacy classification and private file reconciliation on disposable data. [Phase 14D validation](PHASE-14D-VALIDATION.md)
 
@@ -110,10 +116,9 @@ Tidak perlu `storage:link` untuk PDF kurikulum. Jangan expose private-documents
 melalui alias/symlink web server. Download aplikasi memeriksa scope/status dan
 nested ownership, termasuk pada akses publik published/archived.
 
-Batas aplikasi 10 MiB PDF (10240 KiB). Atur PHP upload_max_filesize=10M dan
-post_max_size setidaknya 12M atau 16M; request body web server/reverse proxy juga
-harus mengizinkan multipart tersebut. Periksa timeout/disk quota. Tidak ada
-konfigurasi mesin yang otomatis diubah oleh aplikasi.
+Batas per berkas adalah 10 MiB. Untuk kandidat Monev, verifikasi `upload_max_filesize`,
+`post_max_size` dan batas request body menggunakan enam berkas dan overhead multipart
+sesuai BR-14-19. Periksa timeout dan kuota disk pada jalur HTTPS.
 
 Database/filesystem bukan satu transaksi atomic. Upload memiliki cleanup bila
 DB/audit gagal. Delete melakukan mutation + audit dalam transaksi DB, lalu
@@ -237,8 +242,8 @@ HTTP/HTTPS URL and SK before save/submission. Never fabricate legacy SK or dates
 SK is internal-only; no storage:link or public storage URL is needed.
 
 Upload SK uses PDF content/MIME + extension validation, maximum 10 MiB (10,240 KB).
-Set PHP upload_max_filesize >= 10M, post_max_size >= 12M, and web-server body limit
->= 12M; check proxy limits and writable private storage. DB mutation/audit rollback
+For individual SK uploads, verify the effective per-file limit and allow multipart
+overhead. Apply the larger BR-14-19 request limits to the Monev candidate. DB mutation/audit rollback
 compensates a new file using DocumentService. DB/filesystem are not one atomic
 transaction: crashes or cleanup failure require operator reconciliation of private
 orphan files. Errors are logged; no public URL is created.
@@ -289,8 +294,8 @@ MySQL 8.0.30 tidak mengesahkan MariaDB atau versi hosting lain.
    mendapat alias HTTP. storage dan bootstrap/cache writable tanpa chmod 777.
 6. Verifikasi APP_ENV=production, APP_DEBUG=false, APP_URL HTTPS benar,
    APP_TIMEZONE=Asia/Makassar, koneksi DB/DB_URL, session/cookie dan cache shared.
-   PHP upload_max_filesize >=10M, post_max_size >=12M, proxy/web body limit >=12M;
-   verifikasi PDF 10 MiB plus multipart overhead. Jangan ubah zona timestamp lama.
+   Verifikasi batas PDF 10 MiB per berkas, 60 MiB konten Monev, dan overhead multipart
+   pada PHP web serta seluruh proxy. Pertahankan interpretasi zona timestamp lama.
 7. Rehearse migration pending pada clone backup, termasuk migration snapshot,
    nullable metadata dan `documents.document_type`; periksa record lama/FK/file.
    Baru dengan approval operator jalankan `php artisan migrate --force --no-interaction`

@@ -53,7 +53,7 @@ Implementation and validation evidence are recorded in [Phase 14C validation](PH
 
 ## 14E — Private report submission and verification
 
-The local workflow uses append-only attempts, PDF metadata and immutable decisions. The expected predecessor helps reject replayed uploads. Publication consumes only the current, compatible verified decision and records the exact version. Normal Reconstruction completes the old obligation and opens the next cycle atomically. The provisional open Minor restriction and production checks are recorded with the implementation and validation evidence. [Phase 14E validation](PHASE-14E-VALIDATION.md)
+The local workflow uses append-only attempts, PDF metadata and immutable decisions. The expected predecessor helps reject replayed uploads. Publication consumes only the current, compatible verification and records the exact version. Reconstruction completes the old obligation and opens the next cycle atomically. BR-14-13 makes completion of Minor on that cycle a publication prerequisite. [Phase 14E validation](PHASE-14E-VALIDATION.md)
 
 ## 14F — Notifications and role progress
 
@@ -70,10 +70,12 @@ The local workflow uses append-only attempts, PDF metadata and immutable decisio
 
 ## 14G — Integrated validation and production upgrade rehearsal
 
+- Apply BR-14-13 through BR-14-19. Record revocations and reconciliation decisions as separate evidence, preserve approved academic work and historical notifications, and document restricted cases for owner review. [Business rules](PHASE-14-BUSINESS-RULES.md)
+
 - Keep default PHPUnit on uncached SQLite `:memory:` through `tests/TestCase.php` and existing test configuration. Extend `ReleaseUpgradeRehearsalTest`, `Phase12IntegrationTest`, isolation/security tests and the closest workflow suites. Use existing factories and frozen time. Test browser actions only through the guarded QA HTTP runtime. Verify effective DB identity, cache, private disk and log paths before mutation. Use the isolated console for schedule/route inspection. Record physical SQLite hash and private storage fingerprints before and after any runtime QA, and stop the run if they diverge.
 - Extend `tests/mysql-concurrency.php` or its guarded opt-in coverage. Use a disposable loopback server with verified engine, data directory, port and random database. Exercise MariaDB 10.11.19 with InnoDB and MySQL 8.0.30 for compatibility. Run first create vs first create, same/different update starts, clone vs publication, coincident verification/upload/reminder and reconstruction vs scheduled delivery with independent connections and demonstrated overlap. Recheck prior publication, manual reminder and rollback scenarios. Use both migration-from-empty and migration-from-`v1.3.0-workflow` fixtures. Record results by engine without changing PHPUnit's isolation rules.
 - Rehearse the upgrade on synthetic production-shaped fixtures, including the observed published plus revision state and every legacy exception. Capture originals using ID, status, timestamp, relationship, review/audit, delivery and private byte fingerprints. Measure migration/backfill steps and writer pause, verify engine constraints and the exception report, interrupt and safely resume backfill, and rehearse backup restore plus forward recovery on a disposable environment. Check public and internal reads before and after, plus WITA date/session behavior.
-- Run focused tests as changes land, then the full guarded suite, Pint on changed PHP, whitespace checks and representative responsive role smoke tests. Compare results with the recorded 818 / 8,920 baseline and explain any intentional change in behavioral coverage. Inspect the release asset path and build only when relevant to changed files.
+- Run focused tests as changes land, then the full guarded suite, Pint on changed PHP, whitespace checks and responsive role smoke tests. Compare results with the Phase 14F baseline of 878 tests and 9,824 assertions. Build and inspect the release assets and manifests. [Validation](PHASE-14G-VALIDATION.md) · [Upgrade rehearsal](PHASE-14G-UPGRADE-REHEARSAL.md)
 
 **Acceptance** — Targeted and full regressions pass. Both required engine rehearsals produce recorded results and exercise real contention. Legacy IDs, history and private bytes match the inventory. Stopping or retrying migrations keeps data consistent, and restoration is demonstrated. Development integrity and existing isolation protections are verified.
 

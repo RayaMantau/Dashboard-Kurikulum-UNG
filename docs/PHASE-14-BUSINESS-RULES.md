@@ -1,10 +1,10 @@
 # Phase 14 — Approved Business Rules
 
-The project owner approved these rules for Phase 14. Implementation is authorized locally through Phase 14F. [Phase 14 implementation plan](PHASE-14-IMPLEMENTATION-PLAN.md)
+The project owner approved these rules for Phase 14 and authorized local development through Phase 14G. [Phase 14 implementation plan](PHASE-14-IMPLEMENTATION-PLAN.md)
 
 ## Phase 14F implementation
 
-The twelve approved rules below apply unchanged. Due reminders use the persisted obligation date and are delivered in-app at most once per obligation, event and eligible recipient. A submitted report suppresses the due-upload reminder. Revised reports continue through the report-event workflow. LPMPP may initialize an unresolved historical cycle with supported evidence and an audit record. [Phase 14F validation](PHASE-14F-VALIDATION.md)
+Due reminders use the persisted obligation date and are delivered in-app at most once per obligation, event and eligible recipient. Any submitted attempt suppresses the due-upload reminder. Revision and revocation each have a distinct report event. LPMPP may initialize an unresolved historical cycle with supported evidence and an audit record. [Phase 14F validation](PHASE-14F-VALIDATION.md)
 
 ## Confirmed product requirements
 
@@ -26,6 +26,13 @@ Admin Prodi must be able to submit reports for both Monev Minor and Rekonstruksi
 | BR-14-10 | Ordinary curriculum updates require an Admin Prodi reason and follow the same approval/publication workflow. They leave Monev cycle and completion state unchanged. |
 | BR-14-11 | Admin Prodi enters Tahun Berlaku and Tahun Perbaikan. Both fields must be updated as appropriate for academic minor improvement or reconstruction. Values may differ, and a legitimate same-year correction may keep the same numeric year. Use existing year validation until an additional rule is approved. |
 | BR-14-12 | Multiple academic versions in the same year are permitted. Use per-Prodi version numbering for identity. |
+| BR-14-13 | Minor in the current cycle must be validly completed before Reconstruction publication. Reconstruction reports may be submitted and verified while Minor is open. Waivers, forced completion and administrative bypass are prohibited. |
+| BR-14-14 | An active LPMPP University Admin may revoke the current accepted verification with a mandatory reason before any publication or completion consumes it. Preserve the original acceptance, report and files. Admin Prodi submits a new attempt for independent verification. |
+| BR-14-15 | Retain historical curriculum versions, reports, attachments, verification decisions, revocations, completion and relevant audit evidence. Automatic historical deletion is prohibited. |
+| BR-14-16 | A Prodi with historical curricula and no active publication requires LPMPP review. Preserve authorized historical access. Automatic reactivation and independent initial or update records are prohibited. |
+| BR-14-17 | Submitted or approved classified legacy updates with invalid or missing obligation linkage cannot publish. LPMPP reviews the case and preserves Kaprodi review integrity. Any correction follows the authorized workflow for editable versions and a fresh review of corrected academic evidence. |
+| BR-14-18 | Withhold deliveries with ambiguous historical notification mappings until LPMPP reconciles them using reliable evidence. Preserve the notification and its read state. An unrelated mapping returns to ordinary eligibility at the next scheduler execution. |
+| BR-14-19 | Require one primary PDF and allow at most five additional PDFs, with a 10 MiB per-file cap and 60 MiB combined file-content cap. Hosting must allow additional multipart overhead. Effective cPanel web-runtime limits await Phase 14H verification. |
 
 ## Example cycle
 
@@ -35,15 +42,6 @@ An initial cycle anchored in 2024 has a minor deadline in 2026 and a reconstruct
 
 Admin Prodi manages academic data and reports for its assigned Prodi. Kaprodi reviews and approves academic proposals only for its Prodi, and monitors and downloads its reports. Faculty Admin monitors and retains existing manual reminder authority in its Faculty, with scoped report downloads. University Admin verifies reports, manages master data and publishes approved curricula. Public users retain existing eligible academic access. Reports and SK remain private. Require active users and enforce stored assignments and nested ownership on the server.
 
-## Phase 14E provisional implementation
+## Report decisions and legacy restrictions
 
-- The application interprets 10 MB as 10 MiB per PDF, with one primary PDF and up to five attachment PDFs, for up to 60 MiB total. PHP and web server limits on production hosting require separate verification.
-- LPMPP must explain a revision request. An acceptance note is optional. Historical attempts, decisions, and files are retained. Correction, reopening, and retention changes require separate policy.
-- Reconstruction publication is blocked while the old cycle has an open Minor obligation. The institution must decide how to handle that situation before production release. [Phase 14E validation](PHASE-14E-VALIDATION.md)
-
-## Deferred implementation decisions
-
-- **14C** — Implement draft cloning, the ordinary-update reason and version-specific document evidence. Preserve current year semantics and the approval workflow.
-- **14D** — Specify exact calendar anchor evidence and behavior for ambiguous legacy cycles and unresolved obligations. Keep the original reconstruction deadline through minor improvements.
-- **14E release follow-up** — Verify cPanel/PHP limits and obtain decisions on retention, verified evidence corrections, and open Minor work at reconstruction.
-- **14F–14H** — Finalize reminder delivery and legacy mapping, engine/upgrade evidence, isolation verification and the operator release plan. Phase 14B has no report, cycle or scheduler implementation.
+LPMPP must explain a revision request. An acceptance note is optional. Revocation is a separately recorded decision and requires a reason. An unchanged approved academic version may publish once replacement evidence has been independently verified. A change to academic data or its evidence relationship follows the normal review requirements. The restricted legacy cases and their handling are documented in [Phase 14G validation](PHASE-14G-VALIDATION.md).

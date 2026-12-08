@@ -37,7 +37,7 @@ class MonevPublicationEvidence
             ->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())
             ->find($curriculum->monev_obligation_id);
         if ($obligation === null) {
-            throw new DomainException('Kaitkan pembaruan dengan kewajiban yang sesuai pada siklus Monev aktif. Hubungi LPMPP untuk versi yang sudah diajukan atau disetujui.');
+            throw new DomainException('Publikasi memerlukan kewajiban yang sesuai pada siklus Monev aktif. Hubungi LPMPP dengan nomor versi dan riwayat persetujuan Kaprodi untuk pemeriksaan.');
         }
 
         if ($obligation->completion()->exists()) {
@@ -46,6 +46,9 @@ class MonevPublicationEvidence
         $attempt = $obligation->reportAttempts()->orderByDesc('attempt_number')
             ->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->first();
         $verification = $attempt?->verification()->first();
+        if ($verification?->revocation()->exists()) {
+            throw new DomainException('Verifikasi laporan dibatalkan. Admin Prodi perlu mengunggah ulang laporan untuk diverifikasi LPMPP sebelum publikasi.');
+        }
         if ($verification?->decision !== 'verified') {
             throw new DomainException('Publikasi pembaruan Monev menunggu laporan terverifikasi.');
         }

@@ -193,7 +193,7 @@ class DashboardService
                 'published' => $this->published($curricula),
                 'approvedMonev' => (clone $curricula)->where('status', CurriculumStatus::APPROVED)
                     ->whereIn('update_type', [CurriculumUpdateType::MONEV_MINOR, CurriculumUpdateType::RECONSTRUCTION])
-                    ->with('monevObligation.cycle', 'monevObligation.currentReport.verification')->orderBy('id')->limit(10)->get(),
+                    ->with('monevObligation.cycle', 'monevObligation.currentReport.verification.revocation')->orderBy('id')->limit(10)->get(),
                 'queue' => (clone $curricula)->where('status', CurriculumStatus::SUBMITTED)
                     ->orderBy('submitted_at')->orderBy('id')->limit(10)->get(),
                 'reviews' => CurriculumReview::query()

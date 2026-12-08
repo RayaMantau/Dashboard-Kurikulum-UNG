@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Phase 14G — Aturan final Monev
+
+LPMPP dapat membatalkan penerimaan yang belum digunakan dengan alasan wajib dan meminta pengajuan baru. Pertahankan riwayat akademik dan semua bukti Monev. Penyelesaian Minor pada siklus yang sama merupakan syarat publikasi Rekonstruksi. Tahan pengingat ambigu sampai LPMPP memeriksa bukti yang cukup. Kasus arsip saja dan hubungan kewajiban tidak valid memerlukan penanganan LPMPP sesuai alur yang berwenang. [Aturan bisnis BR-14-01–BR-14-19](PHASE-14-BUSINESS-RULES.md)
+
 ## Phase 14F — Pengingat dan progres Monev
 
 Pemantauan internal merujuk pada siklus dan kewajiban tersimpan serta membedakan kalender, laporan, publikasi, dan penyelesaian. Pengingat jatuh tempo in-app menggunakan kewajiban dan penugasan aktif. LPMPP meninjau acuan historis melalui resolusi yang tercatat. Informasi publik tetap berupa jadwal dan periode. [Validasi Phase 14F](PHASE-14F-VALIDATION.md)

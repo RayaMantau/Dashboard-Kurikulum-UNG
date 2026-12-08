@@ -18,6 +18,7 @@ class MonevProgressService
         'awaiting_report' => 'Menunggu Laporan',
         'pending' => 'Menunggu Verifikasi',
         'revision' => 'Perlu Revisi Laporan',
+        'revoked' => 'Verifikasi Dibatalkan',
         'awaiting_publication' => 'Menunggu Publikasi Kurikulum',
         'completed' => 'Selesai',
         'overdue' => 'Terlambat dan Belum Selesai',
@@ -28,6 +29,7 @@ class MonevProgressService
         'anchorCurriculum:id,study_program_id,name,version_number',
         'obligations.currentReport:id,monev_obligation_id,attempt_number,outcome',
         'obligations.currentReport.verification:id,decision',
+        'obligations.currentReport.verification.revocation:id',
         'obligations.completion:id,curriculum_id',
         'obligations.curriculumUpdates:id,monev_obligation_id,study_program_id,version_number,status',
     ];
@@ -67,8 +69,9 @@ class MonevProgressService
                 'overdue' => $query->doesntHave('completion')->where('due_on', '<', $today),
                 'awaiting_report' => $query->doesntHave('completion')->doesntHave('currentReport')->where('due_on', '<=', $today),
                 'pending' => $query->doesntHave('completion')->whereHas('currentReport', fn (Builder $report) => $report->doesntHave('verification')),
+                'revoked' => $query->doesntHave('completion')->has('currentReport.verification.revocation'),
                 'revision', 'awaiting_publication' => $query->doesntHave('completion')->whereHas(
-                    'currentReport.verification', fn (Builder $decision) => $decision->where('decision', $state === 'revision' ? 'revision' : 'verified')
+                    'currentReport.verification', fn (Builder $decision) => $decision->where('decision', $state === 'revision' ? 'revision' : 'verified')->doesntHave('revocation')
                 ),
             };
         });
@@ -83,6 +86,7 @@ class MonevProgressService
         $programs->select('id')->withExists('publicationHistory')
             ->with(['currentMonevCycle.obligations.currentReport:id,monev_obligation_id,attempt_number',
                 'currentMonevCycle.obligations.currentReport.verification:id,decision',
+                'currentMonevCycle.obligations.currentReport.verification.revocation:id',
                 'currentMonevCycle.obligations.completion:id'])
             ->chunkById(200, function ($programs) use (&$totals): void {
                 foreach ($programs as $program) {

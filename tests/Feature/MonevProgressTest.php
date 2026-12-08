@@ -59,7 +59,7 @@ class MonevProgressTest extends TestCase
 
         $this->get(route('dashboard'))->assertOk()->assertSee('1 kewajiban')->assertSee('1 Program Studi')
             ->assertViewHas('content', fn (array $data): bool => $data['monevCounts'] === [
-                'minor' => 1, 'reconstruction' => 1, 'awaiting_report' => 0, 'pending' => 1, 'revision' => 0,
+                'minor' => 1, 'reconstruction' => 1, 'awaiting_report' => 0, 'pending' => 1, 'revision' => 0, 'revoked' => 0,
                 'awaiting_publication' => 0, 'completed' => 1, 'overdue' => 1, 'unresolved' => 1,
             ]);
         $this->get(route('university-admin.monitoring.index', ['monev' => 'unresolved']))->assertOk()->assertSee($outside->name)

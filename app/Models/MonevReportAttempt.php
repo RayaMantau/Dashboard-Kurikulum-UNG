@@ -24,6 +24,7 @@ class MonevReportAttempt extends Model
         'pending' => 'Menunggu Verifikasi',
         'revision' => 'Perlu Revisi',
         'verified' => 'Terverifikasi',
+        'revoked' => 'Verifikasi Dibatalkan',
     ];
 
     public $timestamps = false;
@@ -58,6 +59,6 @@ class MonevReportAttempt extends Model
 
     public function verificationState(): string
     {
-        return $this->verification?->decision ?? 'pending';
+        return $this->verification?->revocation !== null ? 'revoked' : ($this->verification?->decision ?? 'pending');
     }
 }

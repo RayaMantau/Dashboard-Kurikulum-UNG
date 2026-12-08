@@ -10,7 +10,7 @@
             @foreach($obligation->curriculumUpdates->where('study_program_id', $cycle->study_program_id) as $update)
                 <br>Pembaruan versi {{ $update->version_number }} <x-internal.status-badge :status="$update->status" />
             @endforeach
-            <br><a href="{{ route('internal.monev-reports.show', [$cycle->study_program_id, $obligation]) }}">{{ auth()->user()->can('submit', $obligation) && $obligation->acceptsSubmission() ? ($obligation->reportState() === 'revision' ? 'Unggah Ulang' : 'Upload Laporan') : 'Lihat Laporan' }}</a>
+            <br><a href="{{ route('internal.monev-reports.show', [$cycle->study_program_id, $obligation]) }}">{{ auth()->user()->can('submit', $obligation) && $obligation->acceptsSubmission() ? ($obligation->currentReport ? 'Unggah Ulang' : 'Upload Laporan') : 'Lihat Laporan' }}</a>
         </dd>
     @endforeach
 </dl>

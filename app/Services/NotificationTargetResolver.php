@@ -37,7 +37,7 @@ class NotificationTargetResolver
         }
 
         foreach ($notifications as $notification) {
-            if (in_array($notification->type, ['monev_report_submitted', 'monev_report_resubmitted', 'monev_report_revision', 'monev_report_verified', 'monev_obligation_completed'], true)
+            if (in_array($notification->type, ['monev_report_submitted', 'monev_report_resubmitted', 'monev_report_revision', 'monev_report_verified', 'monev_report_verification_revoked', 'monev_obligation_completed'], true)
                 || (in_array($notification->type, MonevReminderService::TYPES, true) && isset($notification->data['monev_obligation_id']))) {
                 $reportId = data_get($notification->data, 'monev_obligation_id');
                 $obligation = is_int($reportId) ? $obligations->get($reportId) : null;

@@ -1,5 +1,14 @@
 # Release checklist dan manual QA
 
+## Phase 14H — Gerbang setelah validasi kandidat 14G
+
+- [ ] Review hasil exact-tag upgrade, cadangan sepadan, pemulihan, konkurensi, browser dan keterbatasan kasus lama. Pemilik menilai Prodi produksi yang akan tertahan.
+- [ ] Verifikasi SAPI web cPanel, batas multipart di seluruh jalur, respons kasus batas, waktu/memori, direktori temp dan kuota akun sesuai [panduan deployment](DEPLOYMENT.md).
+- [ ] Verifikasi build dari lockfile. Periksa temuan `ws` pada Multiplex opsional dan pastikan akun web hanya menerima aset hasil build. [Validasi 14G](PHASE-14G-VALIDATION.md)
+- [ ] Catat bukti smoke per peran dan eksekusi jadwal produksi rilis lama yang masih belum dikonfirmasi.
+- [ ] Verifikasi ulang backup DB, berkas privat, konfigurasi dan aset yang dipasangkan. Siapkan jeda penulisan, penanganan data pascaperalihan, dan satu jadwal 08.00 WITA.
+- [ ] Minta persetujuan terpisah untuk rilis, migrasi, peralihan scheduler dan verifikasi produksi.
+
 ## Phase 14F — Gerbang rilis scheduler dan resolusi
 
 - [ ] Siapkan backup SQL dan penyimpanan privat, kemudian latih restore sepadan.
@@ -10,7 +19,7 @@
 
 ## Phase 14E — Gerbang rilis laporan
 
-- Konfirmasi kapasitas unggah web cPanel dan keputusan institusi untuk Rekonstruksi dengan Minor terbuka, koreksi keputusan terverifikasi, serta penyelesaian acuan historis.
+- Konfirmasi kapasitas unggah web cPanel. Terapkan aturan BR-14-13 dan BR-14-14 serta prosedur LPMPP untuk bukti historis. [Aturan bisnis](PHASE-14-BUSINESS-RULES.md)
 - Verifikasi pencadangan dan pemulihan bersama untuk riwayat laporan, keputusan, catatan penyelesaian, dan PDF privat.
 - Latih tiga hasil Monev dengan data sintetis, termasuk revisi dan penolakan akses lintas scope. Rilis memerlukan fase lanjutan dan persetujuan tersendiri. [Validasi Phase 14E](PHASE-14E-VALIDATION.md)
 

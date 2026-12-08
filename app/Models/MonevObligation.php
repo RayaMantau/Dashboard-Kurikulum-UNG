@@ -114,7 +114,7 @@ class MonevObligation extends Model
     public function acceptsSubmission(): bool
     {
         return $this->cycle->closed_at === null && $this->completion === null
-            && in_array($this->reportState(), ['missing', 'revision'], true);
+            && in_array($this->reportState(), ['missing', 'revision', 'revoked'], true);
     }
 
     public function acceptsCurriculumUpdate(): bool

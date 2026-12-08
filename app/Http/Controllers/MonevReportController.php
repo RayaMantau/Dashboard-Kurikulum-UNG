@@ -11,8 +11,10 @@ use App\Models\Faculty;
 use App\Models\MonevObligation;
 use App\Models\MonevReportAttempt;
 use App\Models\MonevReportFile;
+use App\Models\Notification;
 use App\Models\StudyProgram;
 use App\Services\Curriculum\CurriculumUpdateService;
+use App\Services\Curriculum\MonevReminderService;
 use App\Services\Curriculum\MonevReportService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -37,7 +39,7 @@ class MonevReportController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
         ]);
         $state = $filters['state'] ?? null;
-        $query = MonevObligation::query()->with(['cycle.studyProgram.faculty', 'currentReport.verification'])
+        $query = MonevObligation::query()->with(['cycle.studyProgram.faculty', 'currentReport.verification.revocation'])
             ->whereHas('cycle.studyProgram', function (Builder $query) use ($filters): void {
                 $query->when($filters['faculty_id'] ?? null, fn (Builder $query, int|string $id): Builder => $query->where('faculty_id', $id))
                     ->when($filters['study_program_id'] ?? null, fn (Builder $query, int|string $id): Builder => $query->whereKey($id))
@@ -50,7 +52,9 @@ class MonevReportController extends Controller
         match ($state) {
             'missing' => $query->doesntHave('currentReport'),
             'pending' => $query->whereHas('currentReport', fn (Builder $query): Builder => $query->doesntHave('verification')),
-            'verified', 'revision' => $query->whereHas('currentReport.verification', fn (Builder $query): Builder => $query->where('decision', $state)),
+            'verified' => $query->whereHas('currentReport.verification', fn (Builder $query): Builder => $query->where('decision', 'verified')->doesntHave('revocation')),
+            'revision' => $query->whereHas('currentReport.verification', fn (Builder $query): Builder => $query->where('decision', 'revision')),
+            'revoked' => $query->has('currentReport.verification.revocation'),
             default => $query->has('currentReport'),
         };
 
@@ -65,12 +69,12 @@ class MonevReportController extends Controller
         ]);
     }
 
-    public function show(StudyProgram $studyProgram, MonevObligation $obligation): View
+    public function show(StudyProgram $studyProgram, MonevObligation $obligation, MonevReportService $service, MonevReminderService $reminders): View
     {
         $this->authorizeView($studyProgram, $obligation);
-        $obligation->load(['currentReport.verification', 'completion.curriculum', 'curriculumUpdates',
+        $obligation->load(['currentReport.verification.revocation', 'completion.curriculum', 'curriculumUpdates',
             'reportAttempts' => fn ($query) => $query->orderByDesc('attempt_number'),
-            'reportAttempts.submitter', 'reportAttempts.files', 'reportAttempts.verification.verifier',
+            'reportAttempts.submitter', 'reportAttempts.files', 'reportAttempts.verification.verifier', 'reportAttempts.verification.revocation.actor',
         ]);
         $editableLegacy = collect();
         if (Gate::allows('submit', $obligation) && $obligation->cycle->closed_at === null && $obligation->acceptsCurriculumUpdate()) {
@@ -79,7 +83,44 @@ class MonevReportController extends Controller
                 ->whereIn('status', [CurriculumStatus::DRAFT, CurriculumStatus::REVISION])->get();
         }
 
-        return view('internal.monev-report', compact('studyProgram', 'obligation', 'editableLegacy'));
+        $canVerify = Gate::allows('verify', MonevObligation::class);
+        $canRevoke = $canVerify && $service->canRevoke($obligation, $obligation->currentReport);
+        $legacyReminders = $canVerify ? $reminders->reconciliationCandidates($obligation)->load('user') : collect();
+
+        return view('internal.monev-report', compact('studyProgram', 'obligation', 'editableLegacy', 'canRevoke', 'legacyReminders'));
+    }
+
+    public function reconcileReminder(Request $request, StudyProgram $studyProgram, MonevObligation $obligation, Notification $notification, MonevReminderService $service): RedirectResponse
+    {
+        Gate::authorize('verify', MonevObligation::class);
+        $this->authorizeView($studyProgram, $obligation);
+        $data = $request->validate([
+            'decision' => ['required', Rule::in(['matched', 'unrelated'])],
+            'reason' => ['required', 'string', 'max:10000'],
+            'confirm_reconciliation' => ['accepted'],
+        ], [
+            'decision.required' => 'Pilih hasil pemeriksaan bukti.',
+            'decision.in' => 'Hasil pemeriksaan tidak valid.',
+            'reason.required' => 'Alasan rekonsiliasi wajib diisi.',
+            'reason.max' => 'Alasan rekonsiliasi maksimal 10.000 karakter.',
+            'confirm_reconciliation.accepted' => 'Konfirmasikan bahwa bukti historis sudah diperiksa.',
+        ]);
+        $service->reconcile($request->user(), $studyProgram, $obligation, $notification, $data['decision'], $data['reason']);
+
+        return to_route('internal.monev-reports.show', [$studyProgram, $obligation])->with('success', 'Keputusan rekonsiliasi pengingat disimpan.');
+    }
+
+    public function revoke(Request $request, StudyProgram $studyProgram, MonevObligation $obligation, MonevReportAttempt $attempt, MonevReportService $service): RedirectResponse
+    {
+        Gate::authorize('verify', MonevObligation::class);
+        $this->authorizeView($studyProgram, $obligation);
+        abort_unless($attempt->monev_obligation_id === $obligation->id, 404);
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:10000'],
+        ], ['reason.required' => 'Alasan pembatalan verifikasi wajib diisi.', 'reason.max' => 'Alasan pembatalan maksimal 10.000 karakter.']);
+        $service->revoke($request->user(), $studyProgram, $obligation, $attempt, $data['reason']);
+
+        return to_route('internal.monev-reports.show', [$studyProgram, $obligation])->with('success', 'Verifikasi dibatalkan. Admin Prodi perlu mengunggah ulang laporan.');
     }
 
     public function store(StoreMonevReportRequest $request, StudyProgram $studyProgram, MonevObligation $obligation, MonevReportService $service): RedirectResponse

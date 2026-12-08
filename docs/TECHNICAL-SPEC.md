@@ -1,5 +1,11 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 14G — Efektivitas bukti Monev
+
+Pembatalan dicatat sebagai relasi satu-ke-satu pada keputusan tetap. Mutasi laporan mengunci aktor, Prodi, siklus, kewajiban dan membaca pengajuan terbaru. Publikasi mengambil mutex Prodi yang sama, memeriksa bukti baru, lalu menyimpan penyelesaian dan rollover dalam transaksi. Pemeriksaan pembatalan mempertimbangkan penyelesaian dan audit publikasi, serta menolak siklus tertutup dan pengajuan lama. Proyeksi internal membedakan pembatalan dari revisi. Pengingat unggah mengabaikan kewajiban yang sudah memiliki pengajuan.
+
+Rekonsiliasi mengambil shared lock pengguna berdasarkan urutan ID, shared lock Fakultas, lalu mutex Prodi seperti scheduler. Kandidat dinilai kembali terhadap penerima aktif dan bukti notifikasi. Scheduler memakai kecocokan yang dicatat untuk deduplikasi atau mengabaikan sumber yang dinyatakan tidak terkait, lalu menjalankan syarat pengiriman biasa. [Validasi Phase 14G](PHASE-14G-VALIDATION.md)
+
 ## Phase 14E — Transaksi laporan dan bukti publikasi
 
 Mutasi laporan dan publikasi memakai lock pengguna lalu Prodi. Pemeriksaan ruang lingkup, status dan bukti dilakukan ulang di dalam transaksi. Rekam pengajuan baru dengan nomor pendahulu yang diharapkan. Simpan PDF privat di namespace `monev-reports`, satu direktori UUID per operasi. Kompensasi kegagalan hanya menyentuh path operasi yang tidak memiliki referensi DB. Audit dan entri Notification Center menjadi terlihat bersama commit.

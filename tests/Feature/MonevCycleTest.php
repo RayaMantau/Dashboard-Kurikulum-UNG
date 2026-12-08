@@ -165,7 +165,7 @@ class MonevCycleTest extends TestCase
             'status' => CurriculumStatus::APPROVED, 'update_type' => CurriculumUpdateType::MONEV_MINOR,
         ]);
         $this->assertNull($target->monev_obligation_id);
-        $this->expectExceptionMessage('Kaitkan pembaruan dengan kewajiban yang sesuai');
+        $this->expectExceptionMessage('Hubungi LPMPP dengan nomor versi dan riwayat persetujuan Kaprodi');
         app(CurriculumPublicationService::class)->publish(User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]), $target);
     }
 

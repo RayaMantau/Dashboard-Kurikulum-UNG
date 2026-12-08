@@ -85,7 +85,7 @@ class MonevReportService
 
                 $action = $current ? 'resubmitted' : 'submitted';
                 $this->audit($actor, $obligation, 'monev.report_'.$action, ['attempt_id' => $attempt->id, 'outcome' => $outcome]);
-                $this->notify($obligation, 'monev_report_'.$action, $current ? 'Revisi Laporan Monev Dikirim' : 'Laporan Monev Baru', true);
+                $this->notify($obligation, 'monev_report_'.$action, $current ? 'Laporan Monev Diunggah Ulang' : 'Laporan Monev Baru', true);
 
                 return $attempt;
             }, 3);
@@ -108,6 +108,45 @@ class MonevReportService
 
             throw $failure;
         }
+    }
+
+    public function canRevoke(MonevObligation $obligation, ?MonevReportAttempt $attempt): bool
+    {
+        return $attempt !== null && $attempt->id === $obligation->currentReport?->id
+            && $attempt->monev_obligation_id === $obligation->id
+            && $obligation->cycle->closed_at === null && $obligation->cycle->current_slot === 1 && $obligation->completion === null
+            && $attempt->outcome !== 'no_changes' && $attempt->verificationState() === 'verified'
+            && ! AuditLog::query()->where('action', 'monev.publication_evidence')
+                ->where('entity_type', MonevObligation::class)->where('entity_id', $obligation->id)
+                ->where('new_values->verification_id', $attempt->verification->id)->exists();
+    }
+
+    public function revoke(User $actor, StudyProgram $program, MonevObligation $obligation, MonevReportAttempt $attempt, string $reason): void
+    {
+        DB::transaction(function () use ($actor, $program, $obligation, $attempt, $reason): void {
+            [$actor, $obligation] = $this->lockContext($actor, $program, $obligation);
+            Gate::forUser($actor)->authorize('verify', MonevObligation::class);
+            abort_unless($attempt->monev_obligation_id === $obligation->id, 404);
+            $current = $this->lockCurrentReport($obligation);
+            abort_unless($current?->id === $attempt->id && $this->canRevoke($obligation, $current),
+                409, 'Verifikasi ini tidak lagi dapat dibatalkan. Muat ulang halaman untuk memeriksa status laporan.');
+
+            $reason = trim($reason);
+            if ($reason === '' || mb_strlen($reason) > 10000) {
+                throw ValidationException::withMessages(['reason' => 'Alasan pembatalan wajib diisi, maksimal 10.000 karakter.']);
+            }
+            $current->verification->revocation()->make()->forceFill([
+                'revoked_by' => $actor->id,
+                'reason' => $reason,
+                'revoked_at' => now(),
+            ])->save();
+            $this->audit($actor, $obligation, 'monev.report_verification_revoked', [
+                'attempt_id' => $current->id,
+                'verification_id' => $current->verification->id,
+                'reason' => $reason,
+            ]);
+            $this->notify($obligation, 'monev_report_verification_revoked', 'Verifikasi Laporan Monev Dibatalkan');
+        }, 3);
     }
 
     public function verify(User $actor, StudyProgram $program, MonevObligation $obligation, MonevReportAttempt $attempt, string $decision, ?string $note): void
@@ -208,6 +247,9 @@ class MonevReportService
     /** Caller holds the Study Program lock and has validated the exact evidence. */
     public function complete(User $actor, MonevObligation $obligation, MonevVerification $verification, ?Curriculum $curriculum): void
     {
+        abort_unless($verification->decision === 'verified' && ! $verification->revocation()->exists(),
+            409, 'Penyelesaian kewajiban memerlukan verifikasi yang masih berlaku.');
+
         $obligation->completion()->make()->forceFill([
             'monev_verification_id' => $verification->id,
             'curriculum_id' => $curriculum?->id,
@@ -241,13 +283,17 @@ class MonevReportService
         } else {
             $recipients->where('study_program_id', $program->id)
                 ->whereIn('role', [UserRole::STUDY_PROGRAM_ADMIN, UserRole::HEAD_OF_STUDY_PROGRAM]);
+            if ($type === 'monev_report_verification_revoked') {
+                $recipients->where(fn ($query) => $query->whereNull('faculty_id')->orWhere('faculty_id', $program->faculty_id));
+            }
         }
         foreach ($recipients->pluck('id') as $id) {
             Notification::create([
                 'user_id' => $id,
                 'type' => $type,
                 'title' => $title,
-                'message' => $obligation->type->label().' · '.$program->name,
+                'message' => $obligation->type->label().' · '.$program->name
+                    .($type === 'monev_report_verification_revoked' ? '. Admin Prodi perlu mengunggah ulang laporan.' : ''),
                 'data' => ['monev_obligation_id' => $obligation->id],
             ]);
         }

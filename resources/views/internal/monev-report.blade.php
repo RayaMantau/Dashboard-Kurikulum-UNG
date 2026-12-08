@@ -52,10 +52,43 @@
         @endforeach
     </section>
 
+    @if($legacyReminders->isNotEmpty())
+        <section class="portal-card dashboard-section">
+            <h2>Rekonsiliasi Pengingat Lama</h2>
+            <p>Periksa bukti historis untuk kewajiban dan penerima ini. Jika bukti belum cukup, biarkan pengingat tertahan.</p>
+            @foreach($legacyReminders as $notice)
+                <details>
+                    <summary>Notifikasi #{{ $notice->id }} &middot; {{ $notice->user->name }} ({{ $notice->user_id }}) &middot; {{ $formatTime($notice->created_at) }}</summary>
+                    <p class="monev-note">{{ $notice->message }}</p>
+                    <p>Versi sumber #{{ is_scalar($notice->data['curriculum_id'] ?? null) ? $notice->data['curriculum_id'] : '—' }} &middot; Tenggat lama {{ is_scalar($notice->data['due_date'] ?? null) ? $notice->data['due_date'] : '—' }}</p>
+                    <form method="POST" action="{{ route('internal.monev-reports.reconcile-reminder', [$studyProgram, $obligation, $notice]) }}" data-pending-form>
+                        @csrf
+                        <div class="form-field">
+                            <label for="reminder-decision-{{ $notice->id }}">Hasil Pemeriksaan</label>
+                            <select id="reminder-decision-{{ $notice->id }}" name="decision" required>
+                                <option value="">Pilih bila bukti cukup</option>
+                                <option value="matched">Bukti cocok dengan kewajiban dan penerima ini</option>
+                                <option value="unrelated">Pengingat lama tidak terkait kewajiban ini</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="reminder-reason-{{ $notice->id }}">Alasan dan Rujukan Bukti</label>
+                            <textarea id="reminder-reason-{{ $notice->id }}" name="reason" required maxlength="10000" rows="3"></textarea>
+                        </div>
+                        <p><label><input type="checkbox" name="confirm_reconciliation" value="1" required> Saya telah memeriksa bukti dan mengonfirmasi hasilnya.</label></p>
+                        <button type="submit" class="primary-button action-button">Simpan Rekonsiliasi</button>
+                    </form>
+                </details>
+            @endforeach
+        </section>
+    @endif
+
     @if($canSubmit)
         <section class="portal-card dashboard-section">
             <h2>{{ $current ? 'Unggah Ulang Laporan' : 'Upload Laporan' }}</h2>
-            @if($current && $current->verification?->note)
+            @if($current?->verification?->revocation)
+                <div class="revision-note"><strong>Alasan Pembatalan Verifikasi</strong><p class="monev-note">{{ $current->verification->revocation->reason }}</p></div>
+            @elseif($current && $current->verification?->note)
                 <div class="revision-note"><strong>Catatan LPMPP</strong><p class="monev-note">{{ $current->verification->note }}</p></div>
             @endif
             <p>Unggah satu PDF utama dan maksimal {{ config('monev.max_attachments') }} PDF lampiran. Batas {{ config('monev.max_file_kib') / 1024 }} MiB per berkas dan {{ config('monev.max_submission_kib') / 1024 }} MiB untuk seluruh pengajuan.</p>
@@ -112,8 +145,25 @@
                     @endforeach
                 </ul>
                 @if($attempt->verification)
-                    <p>{{ $attempt->verification->verifier->name }} &middot; {{ $formatTime($attempt->verification->decided_at) }}</p>
+                    <p>{{ \App\Models\MonevReportAttempt::STATES[$attempt->verification->decision] }} &middot; {{ $attempt->verification->verifier->name }} &middot; {{ $formatTime($attempt->verification->decided_at) }}</p>
                     @if($attempt->verification->note)<p class="monev-note">{{ $attempt->verification->note }}</p>@endif
+                    @if($revocation = $attempt->verification->revocation)
+                        <p>Verifikasi dibatalkan oleh {{ $revocation->actor->name }} &middot; {{ $formatTime($revocation->revoked_at) }}</p>
+                        <p class="monev-note">{{ $revocation->reason }}</p>
+                    @elseif($canRevoke && $current->id === $attempt->id)
+                        <details>
+                            <summary>Batalkan Verifikasi</summary>
+                            <p>Verifikasi ini tidak lagi dapat digunakan untuk publikasi. Admin Prodi perlu mengunggah laporan baru. Laporan dan riwayat keputusan sebelumnya tetap tersedia.</p>
+                            <form method="POST" action="{{ route('internal.monev-reports.revoke', [$studyProgram, $obligation, $attempt]) }}" data-pending-form>
+                                @csrf
+                                <div class="form-field">
+                                    <label for="revocation-reason">Alasan Pembatalan (Wajib)</label>
+                                    <textarea id="revocation-reason" name="reason" rows="3" required maxlength="10000">{{ is_string(old('reason')) ? old('reason') : '' }}</textarea>
+                                </div>
+                                <button type="submit" class="primary-button action-button secondary-button">Konfirmasi Pembatalan</button>
+                            </form>
+                        </details>
+                    @endif
                 @elseif($canVerify && $current?->id === $attempt->id && !$cycle->closed_at && !$obligation->completion)
                     <form method="POST" action="{{ route('internal.monev-reports.decide', [$studyProgram, $obligation, $attempt]) }}" data-pending-form>
                         @csrf

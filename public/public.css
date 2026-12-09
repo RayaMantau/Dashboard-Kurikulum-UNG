@@ -182,8 +182,6 @@ h3 { font-size: 18px; line-height: 1.5; letter-spacing: -.015em; margin: 18px 0 
     .public-nav-ready #public-drawer { transition: none; }
 }
 
-.public-nav-unavailable { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; font-weight: 600; color: var(--public-muted); }
-.public-nav-unavailable small { font-weight: 400; }
 .curriculum-filter { align-items: flex-start; margin-bottom: 20px; }
 .curriculum-filter > div { flex-basis: 220px; }
 .curriculum-filter > button, .curriculum-filter > a { margin-top: 30px; }
@@ -194,5 +192,4 @@ h3 { font-size: 18px; line-height: 1.5; letter-spacing: -.015em; margin: 18px 0 
     .curriculum-filter > button, .curriculum-filter > a { margin-top: 0; }
 }
 @media (max-width: 1023px) {
-    .public-nav-ready .public-nav-unavailable { padding: 12px; }
 }

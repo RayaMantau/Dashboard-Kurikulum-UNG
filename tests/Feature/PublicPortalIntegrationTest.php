@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\CourseType;
 use App\Enums\CurriculumStatus;
+use App\Enums\DocumentVisibility;
 use App\Enums\UserRole;
 use App\Models\Course;
 use App\Models\Curriculum;
@@ -29,11 +30,11 @@ class PublicPortalIntegrationTest extends TestCase
     private function fixture(CurriculumStatus $status): array
     {
         Storage::fake('documents');
-        $curriculum = Curriculum::factory()->create(['status' => $status]);
+        $curriculum = Curriculum::factory()->create(['status' => $status, 'published_at' => in_array($status, [CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED], true) ? now() : null]);
         $semester = Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 1]);
         $course = Course::factory()->create(['study_program_id' => $curriculum->study_program_id, 'code' => 'IF101', 'name' => 'Algoritma Lama']);
         CurriculumCourse::factory()->create(['curriculum_id' => $curriculum->id, 'semester_id' => $semester->id, 'course_id' => $course->id, 'course_type' => CourseType::REQUIRED]);
-        $document = Document::factory()->create(['curriculum_id' => $curriculum->id, 'file_name' => 'Kurikulum.pdf', 'file_path' => 'curricula/'.$curriculum->id.'/documents/'.Str::uuid().'.pdf']);
+        $document = Document::factory()->create(['curriculum_id' => $curriculum->id, 'visibility' => DocumentVisibility::PUBLIC, 'file_name' => 'Kurikulum.pdf', 'file_path' => 'curricula/'.$curriculum->id.'/documents/'.Str::uuid().'.pdf']);
         Storage::disk('documents')->put($document->file_path, self::PDF);
 
         return [$curriculum, $semester, $document, $course];

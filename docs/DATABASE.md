@@ -1,5 +1,11 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Phase 15C ? Klasifikasi dokumen
+
+Migrasi 2026_12_09_140034 menambah kolom enum nullable documents.visibility dan indeks nonunik documents_file_path_index. Nilai internal dan public mencatat pilihan eksplisit, legacy_public mencatat kompatibilitas, dan NULL menandai klasifikasi lama yang perlu ditinjau. SK lama ditetapkan internal. Setelah DDL parsial, migrasi dapat diulang. Backfill berjalan dalam satu transaksi. Tidak ada tabel dokumen gabungan atau perubahan data Monev. Aturan seleksi baris dan batas pemulihan dicatat dalam validasi Phase 15C.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Phase 14G — Bukti pembatalan dan rekonsiliasi
 
 `monev_verification_revocations.id` adalah PK dan FK ke `monev_verifications.id`, yang juga mengidentifikasi pengajuan. Satu pembatalan menyimpan Admin Universitas di `revoked_by`, alasan dan `revoked_at`. Penerimaan asli dan berkasnya tetap menjadi bukti historis.

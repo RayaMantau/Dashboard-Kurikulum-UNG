@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\CurriculumStatus;
 use App\Enums\CurriculumUpdateType;
+use App\Enums\DocumentVisibility;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Curriculum;
@@ -73,6 +74,7 @@ class CurriculumUpdateTest extends TestCase
         $original = $source->curriculumCourses()->sole();
         $original->course->update(['code' => 'MASTER-BARU', 'name' => 'Nama Master Baru']);
         $sourcePdf = $this->putSourceFile($source->documents()->where('document_type', Document::CURRICULUM)->sole());
+        $sourcePdf->forceFill(['visibility' => DocumentVisibility::PUBLIC])->save();
         $sourceSk = $this->putSourceFile($source->documents()->where('document_type', Document::RATIFICATION_DECREE)->sole());
         $originalSource = $source->fresh()->getAttributes();
 
@@ -104,6 +106,7 @@ class CurriculumUpdateTest extends TestCase
 
         $copy = $draft->documents()->sole();
         $this->assertTrue($copy->copied_for_update);
+        $this->assertSame(DocumentVisibility::PUBLIC, $copy->visibility);
         $this->assertSame(Document::CURRICULUM, $copy->document_type);
         $this->assertStringStartsWith('curricula/'.$draft->id.'/documents/', $copy->file_path);
         $this->assertSame(self::PDF, Storage::disk('documents')->get($copy->file_path));
@@ -144,6 +147,7 @@ class CurriculumUpdateTest extends TestCase
         $this->assertGreaterThan(0, Notification::query()->count());
         $this->get(route('study-programs.curricula.index', $program))->assertOk()->assertSee('Kurikulum Sumber')->assertSee('Kurikulum Perbaikan 2024')->assertSee('Versi 5')->assertSee('Versi 1')->assertDontSee(self::UPDATE['update_reason']);
         $this->get(route('study-programs.curricula.documents.download', [$program, $source, $sourcePdf]))->assertOk();
+        $this->get(route('study-programs.curricula.documents.download', [$program, $draft, $copy]))->assertOk();
         $this->get(route('study-programs.curricula.documents.download', [$program, $source, $sourceSk]))->assertNotFound();
         $this->actingAs($admin)->postJson(route('admin.curricula.update-draft.store', $source), self::UPDATE)->assertConflict();
     }
@@ -151,6 +155,25 @@ class CurriculumUpdateTest extends TestCase
     public static function unfinishedStatuses(): array
     {
         return array_map(fn (CurriculumStatus $status): array => [$status], CurriculumStatus::unfinished());
+    }
+
+    public function test_cloning_legacy_visibility_keeps_unconfirmed_copies_restricted(): void
+    {
+        Storage::fake('documents');
+        $admin = $this->admin();
+        $source = $this->published($admin);
+        foreach ([DocumentVisibility::LEGACY_PUBLIC, DocumentVisibility::INTERNAL, null] as $index => $visibility) {
+            $this->putSourceFile(Document::factory()->for($source)->create(['title' => 'Source '.$index, 'visibility' => $visibility]));
+        }
+
+        $draft = app(CurriculumUpdateService::class)->create($admin, $source, CurriculumUpdateType::REGULAR, 'Periksa salinan');
+        $this->assertSame(['legacy_public', 'internal', null], $source->documents()->orderBy('id')->toBase()->pluck('visibility')->all());
+        $this->assertSame([null, 'internal', null], $draft->documents()->orderBy('id')->toBase()->pluck('visibility')->all());
+        foreach ($draft->documents as $document) {
+            $this->assertTrue($document->copied_for_update);
+            $this->assertStringStartsWith('curricula/'.$draft->id.'/', $document->file_path);
+            $this->assertSame(self::PDF, Storage::disk('documents')->get($document->file_path));
+        }
     }
 
     #[DataProvider('unfinishedStatuses')]
@@ -239,6 +262,19 @@ class CurriculumUpdateTest extends TestCase
         $this->assertSame([$sourcePdf->file_path], $disk->allFiles());
         $this->assertDatabaseCount('curricula', 1);
         $this->assertDatabaseCount('audit_logs', 0);
+    }
+
+    public function test_clone_refuses_an_ordinary_record_sharing_the_sk_path(): void
+    {
+        Storage::fake('documents');
+        $admin = $this->admin();
+        $source = $this->published($admin);
+        $sk = $this->putSourceFile(Document::factory()->for($source)->create(['document_type' => Document::RATIFICATION_DECREE]));
+        Document::factory()->for($source)->create(['file_path' => $sk->file_path]);
+
+        $this->actingAs($admin)->post(route('admin.curricula.update-draft.store', $source), self::UPDATE)->assertSessionHasErrors('update');
+        $this->assertDatabaseCount('curricula', 1);
+        $this->assertSame([$sk->file_path], Storage::disk('documents')->allFiles());
     }
 
     public function test_database_error_after_copy_rolls_back_files_and_audit(): void

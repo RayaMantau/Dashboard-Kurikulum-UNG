@@ -1,8 +1,14 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Repositori Dokumen Phase 15C
+
+Formulir GET berlabel mendukung pencarian, Fakultas, Program Studi, jenis dokumen, riwayat dan Tahun Perbaikan. Daftar mencantumkan versi, program, fakultas dan Unduh PDF Kurikulum. SK menampilkan Terkunci dan Login untuk Mengakses. Halaman mempertahankan filter saat berpindah halaman. Kelola Dokumen memakai label Internal dan Publik setelah diterbitkan serta petunjuk untuk klasifikasi lama. Repositori internal menggunakan tabel berscope dengan wadah gulir yang dapat difokuskan.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Beranda dan navigasi publik Phase 15B
 
-Beranda mempertahankan hero dan footer identitas. Ringkasan angka dan cuplikan Fakultas dihapus. Filter GET berlabel berada di atas tabel. Tabel memiliki enam kolom berurutan, yaitu Fakultas, Program Studi, Tahun Perbaikan Kurikulum, Tanggal Pengesahan, Link File Kurikulum dan Monev Kurikulum. Pada layar sempit kontrol membungkus dan area tabel menggulir secara horizontal. Label Repositori Dokumen berstatus Belum tersedia sampai Phase 15C. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
+Beranda mempertahankan hero dan footer identitas. Ringkasan angka dan cuplikan Fakultas dihapus. Filter GET berlabel berada di atas tabel. Tabel memiliki enam kolom berurutan, yaitu Fakultas, Program Studi, Tahun Perbaikan Kurikulum, Tanggal Pengesahan, Link File Kurikulum dan Monev Kurikulum. Pada layar sempit kontrol membungkus dan area tabel menggulir secara horizontal. Pada Phase 15B, label Repositori Dokumen tampil dengan status Belum tersedia. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
 
 ## Phase 14G — Detail laporan Monev
 

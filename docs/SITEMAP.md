@@ -1,8 +1,14 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
-## Navigasi publik Phase 15B
+## Navigasi dan rute Phase 15C
 
-Header desktop dan menu seluler berbagi Beranda (`home`, `/`), Mata Kuliah (`search`, `/search`) dan Repositori Dokumen (label nonaktif, direncanakan pada `/repositori-dokumen`). Masuk tetap terpisah. Seluruh rute publik pada inventaris Phase 8 dan tautan langsung `monitoring.index` tetap tersedia sesuai otorisasi. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
+Header desktop dan seluler memuat Beranda, Mata Kuliah, dan Repositori Dokumen (documents.index, /repositori-dokumen). Masuk tetap terpisah. Repositori internal (internal.documents.index, /internal/repositori-dokumen) tersedia melalui sidebar, dengan unduhan internal kurikulum bertingkat. Kelola Dokumen Admin Prodi menyediakan PATCH visibilitas dan formulir penggantian PDF pada Draft atau Revisi. Rute Fakultas, Prodi, histori, monitoring dan unduhan publik bertingkat tetap tersedia.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
+## Riwayat navigasi publik Phase 15B
+
+Pada Phase 15B, header desktop dan menu seluler berbagi Beranda (`home`, `/`), Mata Kuliah (`search`, `/search`) dan Repositori Dokumen (label nonaktif, direncanakan pada `/repositori-dokumen`). Masuk tetap terpisah. Seluruh rute publik pada inventaris Phase 8 dan tautan langsung `monitoring.index` tetap tersedia sesuai otorisasi. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
 
 ## Phase 14G — Aksi LPMPP pada detail laporan
 

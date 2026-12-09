@@ -158,10 +158,10 @@ class PublicHomepageTest extends TestCase
         ], array_map(fn (\DOMNode $node): string => trim($node->textContent), $headings));
         $this->assertSame('2018', trim($xpath->query('//tbody/tr/td[2]')->item(0)->textContent));
         $this->assertSame(3, $xpath->query('//nav[@id="public-navigation"]//li')->length);
-        $this->assertSame(2, $xpath->query('//nav[@id="public-navigation"]//a')->length);
+        $this->assertSame(3, $xpath->query('//nav[@id="public-navigation"]//a')->length);
         $this->assertSame(1, $xpath->query('//nav[@id="public-navigation"]//a[@aria-current="page" and normalize-space(.)="Beranda"]')->length);
         $this->assertSame(1, $xpath->query('//nav[@id="public-navigation"]//a[normalize-space(.)="Mata Kuliah" and @href="'.route('search').'"]')->length);
-        $this->assertSame(1, $xpath->query('//nav[@id="public-navigation"]//span[@aria-disabled="true" and contains(., "Repositori Dokumen")]')->length);
+        $this->assertSame(1, $xpath->query('//nav[@id="public-navigation"]//a[normalize-space(.)="Repositori Dokumen" and @href="'.route('documents.index').'"]')->length);
     }
 
     public function test_filters_apply_before_pagination_and_options_follow_the_active_faculty(): void

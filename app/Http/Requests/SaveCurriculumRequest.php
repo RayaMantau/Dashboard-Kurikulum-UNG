@@ -16,7 +16,7 @@ class SaveCurriculumRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->files->replace(array_intersect_key($this->files->all(), ['sk' => true]));
-        $this->replace($this->only(['name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'description', 'ratified_at', 'external_document_url', '_token', '_method']));
+        $this->replace($this->only(['name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'description', 'ratified_at', 'external_document_url', 'visibility', '_token', '_method']));
     }
 
     protected function failedValidation(Validator $validator): void
@@ -29,6 +29,7 @@ class SaveCurriculumRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'visibility' => ['missing'],
             'sk' => [$this->route('curriculum')?->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists() ? 'prohibited' : 'required', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'extensions:pdf', 'max:10240'],
             'name' => ['required', 'string', 'max:255'],
             'year' => ['required', 'integer', 'between:0,65535'],
@@ -47,6 +48,7 @@ class SaveCurriculumRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'visibility.missing' => 'Akses SK selalu internal.',
             'ratified_at.required' => 'Tanggal pengesahan wajib diisi.',
             'external_document_url.required' => 'Link file kurikulum wajib diisi.',
             'sk.prohibited' => 'SK sudah tersedia. Hapus melalui Kelola Dokumen terlebih dahulu jika perlu menggantinya.',

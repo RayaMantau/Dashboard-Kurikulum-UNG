@@ -1,5 +1,11 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 15C ? Klasifikasi & Repositori
+
+Perubahan lokal menambah klasifikasi PDF biasa, kompatibilitas riwayat, repositori publik dan internal, serta unduhan berdasarkan kebijakan bersama. Phase 15D memerlukan persetujuan terpisah. Validasi dan keputusan terbuka dicatat dalam laporan fase.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Phase 14G — Aturan final dan rehearsal upgrade
 
 Pengembangan lokal mencakup pembatalan verifikasi, rekonsiliasi pengingat lama dan aturan publikasi Rekonstruksi setelah Minor selesai. Rehearsal dari `v1.3.0-workflow` memverifikasi backup sepadan, pemulihan dan upgrade dengan data sintetis. Phase 14H memerlukan persetujuan tersendiri dan verifikasi hosting. [Validasi Phase 14G](PHASE-14G-VALIDATION.md) · [Rehearsal upgrade](PHASE-14G-UPGRADE-REHEARSAL.md)

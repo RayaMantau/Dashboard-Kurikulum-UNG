@@ -75,7 +75,7 @@ class InternalShellTest extends TestCase
     {
         $program = StudyProgram::factory()->create();
         $user = User::factory()->create(['role' => $role, 'is_active' => true, 'faculty_id' => $program->faculty_id, 'study_program_id' => $program->id]);
-        $expected = ['Dashboard' => 'dashboard'] + match ($role) {
+        $expected = ['Dashboard' => 'dashboard', 'Repositori Dokumen' => 'curriculum'] + match ($role) {
             UserRole::UNIVERSITY_ADMIN => ['Monitoring Kurikulum' => 'monitoring', 'Publikasi Kurikulum' => 'curriculum', 'Verifikasi Monev' => 'monitoring', 'Fakultas' => 'faculty', 'Program Studi' => 'study-program', 'Pengguna' => 'users'],
             UserRole::FACULTY_ADMIN => ['Monitoring Kurikulum' => 'monitoring'],
             UserRole::STUDY_PROGRAM_ADMIN => ['Kurikulum' => 'curriculum', 'Mata Kuliah' => 'courses'],
@@ -110,9 +110,9 @@ class InternalShellTest extends TestCase
         foreach ([UserRole::FACULTY_ADMIN, UserRole::UNIVERSITY_ADMIN] as $role) {
             $user = User::factory()->create(['role' => $role, 'is_active' => true, 'faculty_id' => $program->faculty_id]);
             $routes = $role === UserRole::FACULTY_ADMIN
-                ? ['dashboard', 'faculty-admin.monitoring.index']
-                : ['dashboard', 'university-admin.publications.index', 'university-admin.monev-reports.index', 'university-admin.monitoring.index', 'university-admin.faculties.index', 'university-admin.study-programs.index', 'university-admin.users.index'];
-            $response = $this->actingAs($user)->get(route($routes[1]))->assertOk()
+                ? ['dashboard', 'internal.documents.index', 'faculty-admin.monitoring.index']
+                : ['dashboard', 'internal.documents.index', 'university-admin.publications.index', 'university-admin.monev-reports.index', 'university-admin.monitoring.index', 'university-admin.faculties.index', 'university-admin.study-programs.index', 'university-admin.users.index'];
+            $response = $this->actingAs($user)->get(route($routes[2]))->assertOk()
                 ->assertDontSee('Monitoring Fakultas')->assertDontSee('Administrasi Universitas');
             $dom = new \DOMDocument;
             @$dom->loadHTML($response->getContent());
@@ -121,7 +121,7 @@ class InternalShellTest extends TestCase
             $this->assertSame(array_map(fn (string $name): string => route($name), $routes), array_map(fn ($link) => $link->getAttribute('href'), iterator_to_array($links)));
             $active = $xpath->query('//ul[@class="sidebar-menu"]//a[@aria-current="page"]');
             $this->assertSame(1, $active->length);
-            $this->assertSame(route($routes[1]), $active->item(0)->getAttribute('href'));
+            $this->assertSame(route($routes[2]), $active->item(0)->getAttribute('href'));
         }
     }
 

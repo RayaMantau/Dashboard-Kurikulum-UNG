@@ -1,5 +1,14 @@
 # Release checklist dan manual QA
 
+## Phase 15C ? Gerbang kandidat gabungan
+
+- [ ] Tinjau daftar privat pengecualian backfill dan bukti keberadaan berkas.
+- [ ] Tentukan persetujuan klasifikasi riwayat dan proses penghentian akses darurat dengan audit sebelum cutover.
+- [ ] Uji pemulihan database, dokumen privat, klasifikasi dan pengamanan unduhan pada staging yang disetujui.
+- [ ] Ulangi pemeriksaan advisory npm pada Phase 15G dan jalankan Phase 14H setelah kandidat gabungan disetujui.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Phase 14H — Gerbang setelah validasi kandidat 14G
 
 - [ ] Review hasil exact-tag upgrade, cadangan sepadan, pemulihan, konkurensi, browser dan keterbatasan kasus lama. Pemilik menilai Prodi produksi yang akan tertahan.

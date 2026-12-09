@@ -2,7 +2,7 @@
 
 namespace App\Services\Document;
 
-use App\Enums\CurriculumStatus;
+use App\Enums\DocumentVisibility;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Curriculum;
@@ -24,7 +24,7 @@ use Throwable;
 
 class DocumentService
 {
-    private const AUDIT_FIELDS = ['curriculum_id', 'document_type', 'title', 'file_name', 'file_type', 'file_size', 'uploaded_by'];
+    private const AUDIT_FIELDS = ['curriculum_id', 'document_type', 'title', 'file_name', 'file_type', 'file_size', 'uploaded_by', 'visibility'];
 
     public function authorize(User $actor, Curriculum $curriculum, ?Document $document = null, bool $mutating = false): void
     {
@@ -41,9 +41,11 @@ class DocumentService
         return $curriculum->documents()->with('uploader:id,name')->latest('id')->paginate(15);
     }
 
-    public function upload(User $actor, Curriculum $curriculum, string $title, UploadedFile $file, string $documentType = Document::CURRICULUM): Document
+    public function upload(User $actor, Curriculum $curriculum, string $title, UploadedFile $file, string $documentType = Document::CURRICULUM, DocumentVisibility $visibility = DocumentVisibility::INTERNAL, ?Document $replacement = null): Document
     {
-        abort_unless(in_array($documentType, [Document::CURRICULUM, Document::RATIFICATION_DECREE], true), 422);
+        abort_unless($documentType === Document::CURRICULUM
+            || ($documentType === Document::RATIFICATION_DECREE && $replacement === null), 422);
+        abort_if($visibility === DocumentVisibility::LEGACY_PUBLIC || ($documentType !== Document::CURRICULUM && $visibility !== DocumentVisibility::INTERNAL), 422);
         $path = null;
         $cleanup = function () use (&$path): void {
             if ($path === null) {
@@ -59,10 +61,17 @@ class DocumentService
             $path = null;
         };
         try {
-            return DB::transaction(function () use ($actor, $curriculum, $title, $file, $documentType, &$path, $cleanup): Document {
-                $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            return DB::transaction(function () use ($actor, $curriculum, $title, $file, $documentType, $visibility, $replacement, &$path, $cleanup): Document {
+                $actor = User::query()->sharedLock()->findOrFail($actor->id);
+                if ($documentType === Document::CURRICULUM) {
+                    StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
+                }
                 $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
                 $this->authorize($actor, $curriculum, null, true);
+                if ($replacement !== null) {
+                    $replacement = Document::query()->lockForUpdate()->findOrFail($replacement->id);
+                    $this->authorizeClassification($actor, $curriculum, $replacement);
+                }
                 $path = 'curricula/'.$curriculum->id.'/documents/'.Str::uuid().'.pdf';
                 DB::afterRollBack($cleanup);
                 try {
@@ -75,7 +84,7 @@ class DocumentService
                     throw ValidationException::withMessages([$documentType === Document::RATIFICATION_DECREE ? 'sk' : 'file' => 'Dokumen gagal disimpan. Silakan coba kembali.']);
                 }
 
-                $document = Document::create([
+                $document = new Document([
                     'curriculum_id' => $curriculum->id,
                     'document_type' => $documentType,
                     'title' => $title,
@@ -85,7 +94,11 @@ class DocumentService
                     'file_size' => $file->getSize(),
                     'uploaded_by' => $actor->id,
                 ]);
+                $document->forceFill(['visibility' => $visibility])->save();
                 $this->audit($actor, $document, 'document.created', null, Arr::only($document->getAttributes(), self::AUDIT_FIELDS));
+                if ($replacement !== null) {
+                    $this->deleteLocked($actor, $replacement, replacing: true);
+                }
 
                 return $document;
             });
@@ -94,6 +107,30 @@ class DocumentService
 
             throw $exception;
         }
+    }
+
+    public function authorizeClassification(User $actor, Curriculum $curriculum, Document $document): void
+    {
+        $this->authorize($actor, $curriculum, $document, true);
+        abort_unless($document->document_type === Document::CURRICULUM, 403);
+    }
+
+    public function classify(User $actor, Curriculum $curriculum, Document $document, DocumentVisibility $visibility): void
+    {
+        abort_if($visibility === DocumentVisibility::LEGACY_PUBLIC, 422);
+
+        DB::transaction(function () use ($actor, $curriculum, $document, $visibility): void {
+            $actor = User::query()->sharedLock()->findOrFail($actor->id);
+            StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
+            $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
+            $document = Document::query()->lockForUpdate()->findOrFail($document->id);
+            $this->authorizeClassification($actor, $curriculum, $document);
+            if ($document->visibility !== $visibility) {
+                $previous = $document->visibility?->value;
+                $document->forceFill(['visibility' => $visibility])->save();
+                $this->audit($actor, $document, 'document.visibility_changed', ['visibility' => $previous], ['visibility' => $visibility->value]);
+            }
+        }, 3);
     }
 
     public function copyForCurriculumUpdate(User $actor, Curriculum $source, Curriculum $draft, Document $document): void
@@ -105,7 +142,8 @@ class DocumentService
         $disk = Storage::disk('documents');
         $path = 'curricula/'.$draft->id.'/documents/'.Str::uuid().'.pdf';
         try {
-            if (! $this->hasSafePath($document) || ! $disk->exists($document->file_path) || $disk->exists($path)) {
+            if (! DocumentAccess::hasOwnedPath($document) || ! DocumentAccess::hasUnsharedPath($document)
+                || ! $disk->exists($document->file_path) || $disk->exists($path)) {
                 throw new RuntimeException('Invalid source or destination for curriculum document copy.');
             }
             Log::info('Curriculum update document copy started.', ['curriculum_id' => $draft->id, 'path' => $path]);
@@ -128,7 +166,10 @@ class DocumentService
         }
 
         $copy = $draft->documents()->make($document->only(['document_type', 'title', 'file_name', 'file_type', 'file_size']));
-        $copy->forceFill(['file_path' => $path, 'uploaded_by' => $actor->id, 'copied_for_update' => true])->save();
+        $copy->forceFill([
+            'file_path' => $path, 'uploaded_by' => $actor->id, 'copied_for_update' => true,
+            'visibility' => $document->visibility === DocumentVisibility::LEGACY_PUBLIC ? null : $document->visibility,
+        ])->save();
     }
 
     public function download(User $actor, Curriculum $curriculum, Document $document): StreamedResponse
@@ -159,19 +200,24 @@ class DocumentService
 
     public function downloadForPublic(StudyProgram $studyProgram, Curriculum $curriculum, Document $document): StreamedResponse
     {
-        $studyProgram->load('faculty:id,is_active');
-        abort_unless($studyProgram->is_active && $studyProgram->faculty?->is_active
-            && $curriculum->study_program_id === $studyProgram->id
-            && in_array($curriculum->status, [CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED], true)
-            && $document->curriculum_id === $curriculum->id
-            && $document->document_type === Document::CURRICULUM, 404);
+        abort_unless($document->curriculum_id === $curriculum->id
+            && DocumentAccess::publicPdfs(Document::query())->whereKey($document->id)
+                ->whereHas('curriculum', fn ($versions) => $versions->where('study_program_id', $studyProgram->id))->exists(), 404);
+
+        return $this->streamDocument($document);
+    }
+
+    public function downloadForRepository(User $actor, Curriculum $curriculum, Document $document): StreamedResponse
+    {
+        abort_unless($document->curriculum_id === $curriculum->id
+            && DocumentAccess::internalDocuments(Document::query(), $actor)->whereKey($document->id)->exists(), 403);
 
         return $this->streamDocument($document);
     }
 
     public function hasLocalCurriculumPdf(Document $document): bool
     {
-        if ($document->document_type !== Document::CURRICULUM || ! $this->hasSafePath($document)) {
+        if ($document->document_type !== Document::CURRICULUM || ! DocumentAccess::hasOwnedPath($document)) {
             return false;
         }
 
@@ -186,9 +232,23 @@ class DocumentService
 
     private function streamDocument(Document $document): StreamedResponse
     {
-        abort_unless($this->hasSafePath($document), 404);
+        abort_unless(in_array($document->document_type, [Document::CURRICULUM, Document::RATIFICATION_DECREE], true)
+            && DocumentAccess::hasOwnedPath($document), 404);
+        $headers = [
+            'Content-Type' => 'application/pdf',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+            'Accept-Ranges' => 'none',
+        ];
+
         try {
-            $stream = Storage::disk('documents')->readStream($document->file_path);
+            $disk = Storage::disk('documents');
+            if (request()->isMethod('HEAD')) {
+                abort_unless($disk->fileExists($document->file_path), 404);
+
+                return response()->streamDownload(static function (): void {}, $this->safeFilename($document->file_name), $headers);
+            }
+            $stream = $disk->readStream($document->file_path);
         } catch (Throwable $exception) {
             report($exception);
             abort(404);
@@ -201,45 +261,46 @@ class DocumentService
             } finally {
                 fclose($stream);
             }
-        }, $this->safeFilename($document->file_name), [
-            'Content-Type' => 'application/pdf',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, no-store',
-        ]);
+        }, $this->safeFilename($document->file_name), $headers);
     }
 
     public function delete(User $actor, Curriculum $curriculum, Document $document): void
     {
         DB::transaction(function () use ($actor, $curriculum, $document): void {
-            $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            $actor = User::query()->sharedLock()->findOrFail($actor->id);
+            StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $document = Document::query()->lockForUpdate()->findOrFail($document->id);
             $this->authorize($actor, $curriculum, $document, true);
-            abort_unless($this->hasSafePath($document), 404);
-            $old = Arr::only($document->getAttributes(), self::AUDIT_FIELDS);
-            $document->delete();
-            $this->audit($actor, $document, 'document.deleted', $old, null);
-
-            DB::afterCommit(function () use ($document): void {
-                try {
-                    if (! Storage::disk('documents')->delete($document->file_path)) {
-                        throw new RuntimeException('Document deletion returned false.');
-                    }
-                } catch (Throwable $exception) {
-                    Log::error('Document post-commit cleanup failed.', [
-                        'document_id' => $document->id, 'path' => $document->file_path, 'exception' => $exception,
-                    ]);
-                    throw ValidationException::withMessages([
-                        'document' => 'Data dokumen telah dihapus, tetapi pembersihan file belum berhasil. Hubungi administrator.',
-                    ]);
-                }
-            });
+            $this->deleteLocked($actor, $document);
         });
     }
 
-    private function hasSafePath(Document $document): bool
+    private function deleteLocked(User $actor, Document $document, bool $replacing = false): void
     {
-        return preg_match('~\Acurricula/'.preg_quote((string) $document->curriculum_id, '~').'/documents/[a-f0-9-]{36}\.pdf\z~D', $document->file_path) === 1;
+        abort_unless(DocumentAccess::hasOwnedPath($document), 404);
+        abort_unless(DocumentAccess::hasUnsharedPath($document), 409);
+        $old = Arr::only($document->getAttributes(), self::AUDIT_FIELDS);
+        $document->delete();
+        $this->audit($actor, $document, 'document.deleted', $old, null);
+
+        DB::afterCommit(function () use ($document, $replacing): void {
+            try {
+                if (! Storage::disk('documents')->delete($document->file_path)) {
+                    throw new RuntimeException('Document deletion returned false.');
+                }
+            } catch (Throwable $exception) {
+                Log::error('Document post-commit cleanup failed.', [
+                    'document_id' => $document->id, 'path' => $document->file_path, 'exception' => $exception,
+                ]);
+                if ($replacing) {
+                    return;
+                }
+                throw ValidationException::withMessages([
+                    'document' => 'Data dokumen telah dihapus, tetapi pembersihan file belum berhasil. Hubungi administrator.',
+                ]);
+            }
+        });
     }
 
     public function safeFilename(string $name): string

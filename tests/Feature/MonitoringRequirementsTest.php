@@ -186,7 +186,8 @@ class MonitoringRequirementsTest extends TestCase
             'external_document_url' => 'https://example.test/file', 'ratified_at' => '2020-01-01', 'published_at' => '2020-01-02 00:00:00']);
         $sk = Document::factory()->create(['curriculum_id' => $curriculum->id, 'document_type' => Document::RATIFICATION_DECREE, 'title' => 'PRIVATE-SK']);
         app(MonevCycleService::class)->initialize($pa, $curriculum);
-        Document::factory()->create(['curriculum_id' => $curriculum->id, 'title' => 'Dokumen Publik']);
+        Document::factory()->create(['curriculum_id' => $curriculum->id, 'title' => 'Dokumen Publik', 'visibility' => 'public',
+            'file_path' => 'curricula/'.$curriculum->id.'/documents/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.pdf']);
         Curriculum::factory()->for($pb)->create(['status' => CurriculumStatus::PUBLISHED]);
         $response = $this->get(route('home'))->assertOk()->assertSee('monitoring-table', false)
             ->assertSee('Fakultas')->assertSee('Tahun Perbaikan Kurikulum')->assertSee('Tanggal Pengesahan')
@@ -244,9 +245,17 @@ class MonitoringRequirementsTest extends TestCase
         $this->actingAs($actor)->post(route('admin.curricula.documents.store', $curriculum), [
             'title' => 'SK Pengesahan Kurikulum', 'file' => $this->data()['sk'],
             'document_type' => Document::RATIFICATION_DECREE,
-        ])->assertSessionHasNoErrors();
-        $this->assertSame(Document::CURRICULUM, Document::sole()->document_type);
+        ])->assertSessionHasErrors('document_type');
+        $this->assertDatabaseCount('documents', 0);
         $this->assertContains('SK pengesahan kurikulum wajib diunggah.', app(CurriculumSubmissionService::class)->readiness($curriculum)['errors']);
+    }
+
+    public function test_curriculum_metadata_rejects_a_visibility_parameter_for_sk(): void
+    {
+        $this->actingAs($this->actor())->post(route('admin.curricula.store'), $this->data() + ['visibility' => 'public'])
+            ->assertSessionHasErrors('visibility');
+        $this->assertDatabaseCount('documents', 0);
+        $this->assertSame([], Storage::disk('documents')->allFiles());
     }
 
     public function test_submission_post_rechecks_missing_monitoring_requirements(): void

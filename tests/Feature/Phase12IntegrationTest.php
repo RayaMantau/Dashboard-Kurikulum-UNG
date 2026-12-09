@@ -96,7 +96,7 @@ class Phase12IntegrationTest extends TestCase
         $this->assertSame(CurriculumStatus::DRAFT, $curriculum->status);
         $sk = $curriculum->documents()->where('document_type', Document::RATIFICATION_DECREE)->sole();
         Storage::disk('documents')->assertExists($sk->file_path);
-        $this->post(route('admin.curricula.documents.store', $curriculum), ['title' => 'Dokumen Resmi', 'file' => $this->pdf()])->assertSessionHasNoErrors();
+        $this->post(route('admin.curricula.documents.store', $curriculum), ['title' => 'Dokumen Resmi', 'file' => $this->pdf(), 'visibility' => 'public'])->assertSessionHasNoErrors();
         $this->post(route('admin.curricula.semesters.store', $curriculum), ['semester_number' => 1, 'total_sks' => 3])->assertSessionHasNoErrors();
         $semester = Semester::where('curriculum_id', $curriculum->id)->sole();
         $this->post(route('admin.courses.store'), ['code' => 'IF101', 'name' => 'Algoritma', 'description' => 'Dasar'])->assertSessionHasNoErrors();

@@ -1,5 +1,11 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Alur Repositori Dokumen Phase 15C
+
+Dari Beranda, buka Repositori Dokumen, pilih filter atau cari judul, lalu unduh PDF yang memenuhi syarat. Reset Filter membuka daftar lengkap. Entri SK terkunci mengarah ke Masuk. Setelah masuk, buka Repositori Dokumen internal melalui sidebar. Admin Prodi dapat membuka Kelola Dokumen untuk memilih dan menyimpan akses atau mengganti PDF pada Draft dan Revisi. PDF pengganti menggunakan pilihan akses baru dengan Internal sebagai pilihan awal. Riwayat terbit dengan klasifikasi belum jelas ditinjau melalui LPMPP dengan akses publik tetap tertahan.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Alur Beranda Phase 15B
 
 Pengunjung memilih Fakultas, Program Studi atau keduanya, lalu menekan Terapkan Filter. Setelah mengganti Fakultas, pilihan Prodi yang berbeda induk dikosongkan. Tanpa JavaScript, pilih Semua Program Studi dan terapkan Fakultas baru untuk memuat pilihan Prodi. Reset Filter membuka seluruh publikasi aktif pada halaman pertama. Nama kurikulum mengarah ke detail dan PDF lokal yang tersedia dapat diunduh. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)

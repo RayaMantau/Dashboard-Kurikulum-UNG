@@ -1,5 +1,11 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Phase 15C ? Kebijakan dokumen
+
+DocumentAccess membatasi query publicPdfs dan lockedDecrees sebelum pencarian, hitungan, atau paginasi. Beranda, detail, monitoring publik dan unduhan PDF biasa menggunakan publicPdfs. Query repositori internal dan rute unduhnya memakai internalDocuments. Unduhan bersarang memeriksa kepemilikan dan membuka disk privat. HEAD memeriksa keberadaan tanpa badan. Permintaan Range yang berizin memakai respons lampiran penuh. Penulis dokumen biasa mengunci akun untuk baca, kemudian Prodi, kurikulum dan dokumen sesuai kebutuhan. Cloning menyalin pilihan eksplisit dan menahan kompatibilitas lama pada salinan sampai klasifikasi eksplisit. Bukti Monev tetap di alur laporan.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Kontrak beranda publik Phase 15B
 
 HomeController memvalidasi `faculty_id` dan `study_program_id` dari GET, termasuk status aktif dan hubungan induk, sebelum menjalankan paginasi. Penolakan HTTP 422 menampilkan petunjuk dan menyediakan Reset Filter. Query beranda memakai CurriculumMonitoringService dengan syarat versi Published; jadwal memakai siklus dan kewajiban tersimpan. Unduhan memakai endpoint lama. Uraian beranda Phase 8 dan 11 di bawah merekam perilaku historis. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)

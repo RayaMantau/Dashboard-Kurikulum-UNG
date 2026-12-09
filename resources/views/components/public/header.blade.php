@@ -23,7 +23,7 @@
                 <ul>
                     <li><a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a></li>
                     <li><a href="{{ route('search') }}" @if(request()->routeIs('search', 'study-programs.curricula.semesters.show')) aria-current="page" @endif>Mata Kuliah</a></li>
-                    <li><span class="public-nav-unavailable" aria-disabled="true">Repositori Dokumen <small>Belum tersedia</small></span></li>
+                    <li><a href="{{ route('documents.index') }}" @if(request()->routeIs('documents.index')) aria-current="page" @endif>Repositori Dokumen</a></li>
                 </ul>
             </nav>
         </div>

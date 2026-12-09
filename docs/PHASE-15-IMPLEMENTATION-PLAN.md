@@ -25,6 +25,8 @@ Retain stakeholder phase order. Record the 15B repository target and the six-col
 
 ## 15C · Document Classification & Repository
 
+**Implementation.** Phase 15C adds scoped repositories, audited classification and replacement, conservative legacy compatibility and shared public eligibility. Attachments keep the existing delivery contract. The validation report records the upgrade drills, security checks and unresolved owner decisions. [Phase 15C validation](PHASE-15C-VALIDATION.md)
+
 **Modules and schema.** Add document visibility using an additive migration and separately repeatable compatibility classification. Add branch-level public repository queries and safe SK projection before paging. Adapt ordinary upload/classification and public downloads together. Use existing scoped internal document surfaces. Assess visibility indexes with real query plans. Treat visibility as internal by default for new ordinary PDFs. Preserve eligible historic bytes and original identifiers.
 
 **Automated and security checks.** Extend `PublicCurriculumDocumentTest`, `CurriculumDocumentManagementTest`, `CurriculumReviewManagementTest`, `CurriculumPublicationManagementTest`, `InternalAuthorizationTest` and upgrade tests. Test approved legacy cases plus ambiguous archive, unsafe/missing path, inactive units, wrong type, inconsistent visibility, actor/scope mismatch and non-public classifications. Check published/archived locks, unchanged authorized downloads, equality of counts/results policy, generic SK output and absence of confidential data in titles, paths, HTML, errors, filters, pagination and suggestions. Repeat backfill and compare IDs, paths, bytes, hashes and eligible behavior.

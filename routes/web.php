@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\AuthenticatedSessionController;
 use App\Http\Controllers\CurriculumHistoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentRepositoryController;
 use App\Http\Controllers\FacultyAdmin\CurriculumMonitoringController as FacultyMonitoringController;
 use App\Http\Controllers\FacultyAdmin\CurriculumReminderController;
 use App\Http\Controllers\HomeController;
@@ -37,6 +38,7 @@ use Illuminate\View\View;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/monitoring-kurikulum', PublicCurriculumMonitoringController::class)->name('monitoring.index');
 Route::get('/search', PublicSearchController::class)->name('search');
+Route::get('/repositori-dokumen', [DocumentRepositoryController::class, 'index'])->name('documents.index');
 Route::get('/fakultas', [PublicFacultyController::class, 'index'])->name('faculties.index');
 Route::get('/fakultas/{faculty:slug}', [PublicFacultyController::class, 'show'])->name('faculties.show');
 Route::get('/prodi', [PublicStudyProgramController::class, 'index'])->name('study-programs.index');
@@ -57,6 +59,8 @@ Route::middleware('auth:web')->group(function (): void {
 });
 
 Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function (): void {
+    Route::get('/internal/repositori-dokumen', [DocumentRepositoryController::class, 'internal'])->name('internal.documents.index');
+    Route::get('/internal/kurikulum/{curriculum}/dokumen/{document}/download', [DocumentRepositoryController::class, 'download'])->name('internal.documents.download');
     Route::get('/internal/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/internal/notifikasi/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/internal/notifikasi/{notification}/read', [NotificationController::class, 'read'])->whereNumber('notification')->name('notifications.read');
@@ -131,6 +135,9 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
             Route::get('/tambah', [DocumentController::class, 'create'])->name('create');
             Route::post('/', [DocumentController::class, 'store'])->name('store');
             Route::get('/{document}/download', [DocumentController::class, 'download'])->name('download');
+            Route::get('/{document}/ganti', [DocumentController::class, 'editReplacement'])->name('replacement.edit');
+            Route::post('/{document}/ganti', [DocumentController::class, 'replace'])->name('replacement.store');
+            Route::patch('/{document}/visibilitas', [DocumentController::class, 'classify'])->name('visibility.update');
             Route::delete('/{document}', [DocumentController::class, 'destroy'])->name('destroy');
         });
         Route::prefix('kurikulum/{curriculum}/mata-kuliah')->name('curricula.courses.')->group(function (): void {

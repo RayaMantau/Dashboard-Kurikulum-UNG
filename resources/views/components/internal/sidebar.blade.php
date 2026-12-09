@@ -13,6 +13,7 @@
         <span class="sidebar-caption">MENU UTAMA</span>
         <ul class="sidebar-menu">
             <li><a href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif><x-internal.nav-icon name="dashboard" />Dashboard</a></li>
+            <li><a href="{{ route('internal.documents.index') }}" @if(request()->routeIs('internal.documents.*')) aria-current="page" @endif><x-internal.nav-icon name="curriculum" />Repositori Dokumen</a></li>
             @can('access-role', 'university_admin')
                 <li><a href="{{ route('university-admin.publications.index') }}" @if(request()->routeIs('university-admin.publications.*')) aria-current="page" @endif><x-internal.nav-icon name="curriculum" />Publikasi Kurikulum</a></li>
                 <li><a href="{{ route('university-admin.monev-reports.index') }}" @if(request()->routeIs('university-admin.monev-reports.*')) aria-current="page" @endif><x-internal.nav-icon name="monitoring" />Verifikasi Monev</a></li>

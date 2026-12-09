@@ -91,6 +91,7 @@ class CurriculumMonitoringTest extends TestCase
         Storage::fake('documents');
         $pdf = "%PDF-1.4\n%%EOF";
         $document = Document::factory()->create(['curriculum_id' => $curriculum->id,
+            'visibility' => 'public',
             'file_path' => 'curricula/'.$curriculum->id.'/documents/'.Str::uuid().'.pdf',
             'file_name' => 'Kurikulum.pdf', 'file_type' => 'application/pdf']);
         Storage::disk('documents')->put($document->file_path, $pdf);

@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Curriculum;
 use App\Models\Document;
 use App\Models\Notification;
+use App\Models\StudyProgram;
 use App\Models\User;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,6 +20,7 @@ class CurriculumSubmissionService
     {
         return DB::transaction(function () use ($user, $curriculum, $confirmsCopiedDocuments) {
             $user = User::query()->lockForUpdate()->findOrFail($user->id);
+            StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $this->authorize($user, $curriculum);
             $this->validateStatus($curriculum);

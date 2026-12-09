@@ -1,5 +1,11 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Phase 15C ? Akses repositori dan PDF
+
+Publik dapat mengunduh PDF biasa dengan izin publik atau kompatibilitas migrasi yang masih memenuhi syarat organisasi, kepemilikan, dan publikasi. SK hanya menampilkan metadata umum pada repositori publik. Repositori internal menyediakan akses Admin Prodi ke Prodi sendiri, Kaprodi pada Pengajuan serta riwayat Terbit dan Arsip Prodi sendiri, Admin Fakultas pada Terbit dan Arsip di unit aktif dalam Fakultas sendiri, dan LPMPP pada dokumen kurikulum universitas. Izin masing-masing rute review dan publikasi tetap berlaku. Hanya Admin Prodi dapat mengubah akses PDF biasa di Draft atau Revisi miliknya. Laporan dan lampiran Monev mengikuti izin pada detail laporan.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Phase 14G — Pembatalan verifikasi dan rekonsiliasi
 
 Admin Universitas aktif dapat membatalkan penerimaan pengajuan terbaru sebelum publikasi atau penyelesaian menggunakannya. Admin Universitas aktif dapat merekonsiliasi notifikasi lama yang ambigu untuk kewajiban, Prodi dan penerima yang cocok. Kedua aksi memakai POST, revalidasi di dalam transaksi, dan audit. Riwayat pembatalan dapat dibaca bersama laporan oleh peran internal yang sudah berwenang untuk laporan tersebut. Payload notifikasi korektif memuat identitas kewajiban. [Aturan bisnis](PHASE-14-BUSINESS-RULES.md)

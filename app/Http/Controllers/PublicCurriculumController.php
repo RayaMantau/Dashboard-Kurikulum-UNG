@@ -7,6 +7,7 @@ use App\Models\Curriculum;
 use App\Models\Document;
 use App\Models\Semester;
 use App\Models\StudyProgram;
+use App\Services\Document\DocumentAccess;
 use App\Services\Document\DocumentService;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\View\View;
@@ -34,7 +35,7 @@ class PublicCurriculumController extends Controller
             ->with(['curriculumCourses' => fn (HasMany $query): HasMany => $this->structureAttachments($query, $curriculum)])
             ->get();
 
-        $documents = $curriculum->documents()->where('document_type', Document::CURRICULUM)->latest('id')->get(['id', 'title', 'file_name', 'file_size'])
+        $documents = DocumentAccess::publicPdfs($curriculum->documents()->getQuery())->latest('id')->get(['id', 'title', 'file_name', 'file_size'])
             ->each(function (Document $document) use ($documentService): void {
                 $document->file_name = $documentService->safeFilename($document->file_name);
             });

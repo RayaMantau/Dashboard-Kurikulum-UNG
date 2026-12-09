@@ -1,5 +1,11 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Repositori Dokumen Phase 15C
+
+Repositori publik menampilkan PDF kurikulum yang memenuhi klasifikasi dan syarat publikasi, serta entri SK terkunci dengan konteks akademik umum. Admin Prodi mengatur akses PDF biasa pada versi Draft atau Revisi di Prodi sendiri. Repositori internal mengikuti cakupan akun aktif. Riwayat, tautan eksternal, dan alur Monev tetap mengikuti aturan akademik. RPS dan penampil PDF terintegrasi masuk fase berikutnya.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Portal publik Phase 15B
 
 Beranda menyajikan Kurikulum Aktif Terbaru untuk publikasi berjalan pada Fakultas dan Prodi aktif. Pengunjung dapat menyaring Fakultas dan Program Studi serta mengunduh PDF kurikulum lokal yang memenuhi syarat. Riwayat publik dan kalender Monev tersimpan tetap tersedia melalui cakupan akses yang berlaku. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)

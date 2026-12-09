@@ -1,5 +1,11 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Phase 15C ? Persiapan upgrade gabungan
+
+Klasifikasi dan repositori merupakan perubahan antara pengembangan lokal. Sebelum kandidat gabungan dipertimbangkan, inventaris kompatibilitas harus meninjau arsip tanpa bukti terbit, unit nonaktif, path tidak aman, kepemilikan ganda, dan metadata yang berkasnya hilang. Ambil backup database dan disk dokumen berpasangan, lalu uji pemulihan dengan skema Phase 15B. Rollback kolom menghapus keputusan klasifikasi dan kode Phase 15B akan menerapkan kembali aturan unduhan lama. Batasi layanan bila perlu saat pemulihan dan gunakan rancangan cutover yang disetujui LPMPP.
+
+[Validasi Phase 15C](PHASE-15C-VALIDATION.md)
+
 ## Phase 14G — Recovery point and public assets
 
 Before an approved cutover, pause web writes, workers and cron. Record the current application identity, then produce and verify one matched backup of the old application, SQL dump, private storage, public assets and encrypted environment configuration. Restore the set to a disposable location and test old-release reads and private downloads. If a migration fails, keep writers paused and check the migration log, foreign keys, and table state before retrying or restoring. Preserve all accepted post-cutover writes and their files before any recovery that uses the pre-cutover snapshot. [Upgrade rehearsal](PHASE-14G-UPGRADE-REHEARSAL.md)

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\CurriculumStatus;
+use App\Enums\DocumentVisibility;
 use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Course;
@@ -89,6 +90,7 @@ class CurriculumDocumentManagementTest extends TestCase
         ])->assertSessionHasNoErrors()->assertRedirect($this->url('index', $curriculum));
         $document = Document::sole();
         $this->assertSame($curriculum->id, $document->curriculum_id);
+        $this->assertSame(DocumentVisibility::INTERNAL, $document->visibility);
         $this->assertSame($actor->id, $document->uploaded_by);
         $this->assertSame('Kurikulum.pdf', $document->file_name);
         $this->assertSame('application/pdf', $document->file_type);
@@ -434,10 +436,54 @@ class CurriculumDocumentManagementTest extends TestCase
         foreach (Route::getRoutes() as $route) {
             if (str_starts_with($route->getName() ?? '', 'admin.curricula.documents.')) {
                 $this->assertNotContains('PUT', $route->methods());
-                $this->assertNotContains('PATCH', $route->methods());
+                if ($route->getName() !== 'admin.curricula.documents.visibility.update') {
+                    $this->assertNotContains('PATCH', $route->methods());
+                }
             }
         }
         $this->assertFalse(config('filesystems.disks.documents.serve'));
         $this->assertNotSame(config('filesystems.disks.public.root'), config('filesystems.disks.documents.root'));
+    }
+
+    public function test_visibility_management_and_replacement_require_an_editable_ordinary_document(): void
+    {
+        [$actor, $curriculum] = $this->context();
+        $document = $this->upload($actor, $curriculum);
+        $sk = app(DocumentService::class)->upload($actor, $curriculum, 'SK', $this->pdf(), Document::RATIFICATION_DECREE);
+        $classify = $this->url('visibility.update', $curriculum, $document);
+        $replace = $this->url('replacement.store', $curriculum, $document);
+
+        $this->actingAs($actor)->patchJson($classify, ['visibility' => 'legacy_public'])->assertUnprocessable()->assertJsonValidationErrors('visibility');
+        $this->patchJson($this->url('visibility.update', $curriculum, $sk), ['visibility' => 'public'])->assertForbidden();
+        $this->postJson($this->url('store', $curriculum), ['title' => 'PDF', 'file' => $this->pdf(), 'visibility' => ['public']])
+            ->assertUnprocessable()->assertJsonValidationErrors('visibility');
+        $this->patch($classify, ['visibility' => 'public'])->assertRedirect();
+        $this->assertSame(DocumentVisibility::PUBLIC, $document->fresh()->visibility);
+        $this->assertSame('public', AuditLog::where('action', 'document.visibility_changed')->sole()->new_values['visibility']);
+        $oldPath = $document->file_path;
+
+        $this->post($replace, ['title' => 'Replacement', 'file' => $this->pdf('new.pdf')])->assertSessionHasErrors('visibility');
+        Storage::disk('documents')->assertExists($oldPath);
+        $this->post($replace, ['title' => 'Replacement', 'file' => $this->pdf('new.pdf'), 'visibility' => 'internal'])->assertSessionHasNoErrors();
+        $newDocument = $curriculum->documents()->where('document_type', Document::CURRICULUM)->sole();
+        $this->assertNotSame($document->id, $newDocument->id);
+        $this->assertSame(DocumentVisibility::INTERNAL, $newDocument->visibility);
+        Storage::disk('documents')->assertMissing($oldPath)->assertExists($newDocument->file_path);
+        $this->assertSame(DocumentVisibility::INTERNAL, $sk->fresh()->visibility);
+
+        $classify = $this->url('visibility.update', $curriculum, $newDocument);
+        $other = User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'study_program_id' => StudyProgram::factory(), 'is_active' => true]);
+        $this->actingAs($other)->patchJson($classify, ['visibility' => 'public'])->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => UserRole::HEAD_OF_STUDY_PROGRAM, 'study_program_id' => $actor->study_program_id, 'is_active' => true]))
+            ->patchJson($classify, ['visibility' => 'public'])->assertForbidden();
+        $this->actingAs($actor->fresh())->patch($classify, ['visibility' => 'internal'])->assertRedirect();
+        foreach ([CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED] as $status) {
+            $curriculum->update(['status' => $status]);
+            $this->patchJson($classify, ['visibility' => 'public'])->assertForbidden();
+            $this->postJson($this->url('replacement.store', $curriculum, $newDocument), ['visibility' => 'public'])->assertForbidden();
+            $this->get(route('study-programs.curricula.documents.download', [$curriculum->studyProgram->slug, $curriculum, $newDocument]))->assertNotFound();
+        }
+        $actor->update(['is_active' => false]);
+        $this->actingAs($actor)->patchJson($classify, ['visibility' => 'public'])->assertForbidden();
     }
 }

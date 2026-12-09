@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\CurriculumStatus;
+use App\Enums\DocumentVisibility;
 use App\Enums\UserRole;
 use App\Models\Curriculum;
 use App\Models\Document;
@@ -29,6 +30,7 @@ class PublicCurriculumDocumentTest extends TestCase
     private function document(Curriculum $curriculum): Document
     {
         $document = Document::factory()->create(['curriculum_id' => $curriculum->id,
+            'visibility' => DocumentVisibility::PUBLIC,
             'file_path' => 'curricula/'.$curriculum->id.'/documents/'.Str::uuid().'.pdf',
             'file_name' => 'Kurikulum.pdf', 'file_type' => 'application/pdf', 'file_size' => strlen(self::PDF)]);
         Storage::disk('documents')->put($document->file_path, self::PDF);
@@ -70,7 +72,7 @@ class PublicCurriculumDocumentTest extends TestCase
     #[DataProvider('publicStatuses')]
     public function test_public_documents_are_listed_privately_and_streamed_for_guests_and_internal_users(CurriculumStatus $status): void
     {
-        $curriculum = Curriculum::factory()->create(['status' => $status]);
+        $curriculum = Curriculum::factory()->create(['status' => $status, 'published_at' => now()]);
         $document = $this->document($curriculum);
         $document->uploader->update(['name' => 'SECRET-UPLOADER', 'email' => 'secret@example.test']);
         $detail = route('study-programs.curricula.show', [$curriculum->studyProgram->slug, $curriculum->id]);
@@ -168,7 +170,7 @@ class PublicCurriculumDocumentTest extends TestCase
 
     public function test_detail_and_download_are_read_only_and_listing_does_not_inspect_storage(): void
     {
-        $curriculum = Curriculum::factory()->create(['status' => CurriculumStatus::ARCHIVED]);
+        $curriculum = Curriculum::factory()->create(['status' => CurriculumStatus::ARCHIVED, 'published_at' => now()]);
         $document = $this->document($curriculum);
         $tables = ['documents', 'curricula', 'audit_logs', 'notifications', 'curriculum_reviews', 'semesters', 'curriculum_courses'];
         $before = [];

@@ -1,5 +1,12 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Rute RPS Phase 15D
+
+Pengelolaan RPS ada pada halaman Edit Mata Kuliah di `admin.curricula.courses.edit`, dengan perubahan melalui `admin.curricula.courses.rps.*`. Aksi `study-programs.curricula.rps.download` memerlukan slug Prodi, kurikulum, penempatan, dan RPS. `internal.rps.download` memerlukan kurikulum, penempatan, dan RPS serta otorisasi sesi. RPS muncul dalam Repositori Dokumen yang ada dan dapat difilter dengan `type=rps`.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Navigasi dan rute Phase 15C
 
 Header desktop dan seluler memuat Beranda, Mata Kuliah, dan Repositori Dokumen (documents.index, /repositori-dokumen). Masuk tetap terpisah. Repositori internal (internal.documents.index, /internal/repositori-dokumen) tersedia melalui sidebar, dengan unduhan internal kurikulum bertingkat. Kelola Dokumen Admin Prodi menyediakan PATCH visibilitas dan formulir penggantian PDF pada Draft atau Revisi. Rute Fakultas, Prodi, histori, monitoring dan unduhan publik bertingkat tetap tersedia.

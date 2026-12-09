@@ -10,6 +10,7 @@ use App\Models\Curriculum;
 use App\Models\CurriculumCourse;
 use App\Models\Semester;
 use App\Services\Curriculum\CurriculumCourseService;
+use App\Services\Document\RpsAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,7 +30,7 @@ class CurriculumCourseController extends Controller
             'selectedSemester' => $selectedSemester,
             'semesters' => $curriculum->semesters()->orderBy('semester_number')
                 ->when($selectedSemester, fn (Builder $query): Builder => $query->whereKey($selectedSemester->id))
-                ->with(['curriculumCourses' => fn (HasMany $query): HasMany => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id')])->get(),
+                ->with(['curriculumCourses.rpsDocument' => fn ($relation) => RpsAccess::owned($relation->getQuery()), 'curriculumCourses' => fn (HasMany $query): HasMany => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id')])->get(),
         ]);
     }
 
@@ -49,7 +50,7 @@ class CurriculumCourseController extends Controller
     {
         $service->authorize($request->user(), $curriculum, $curriculumCourse, true);
 
-        return view('admin.curriculum-courses.edit', [...$this->formData($curriculum), 'assignment' => $curriculumCourse,
+        return view('admin.curriculum-courses.edit', [...$this->formData($curriculum), 'assignment' => $curriculumCourse->load(['semester', 'rpsDocument']),
             'selectedSemester' => $this->selectedSemester($request, $curriculum)]);
     }
 
@@ -63,8 +64,14 @@ class CurriculumCourseController extends Controller
     public function update(SaveCurriculumCourseRequest $request, Curriculum $curriculum, CurriculumCourse $curriculumCourse, CurriculumCourseService $service): RedirectResponse
     {
         $assignment = $service->save($request->user(), $curriculum, $request->validated(), $curriculumCourse);
+        $hasAcademicChanges = $curriculumCourse->only(['semester_id', 'sks', 'course_type', 'prerequisite_notes'])
+            !== $assignment->only(['semester_id', 'sks', 'course_type', 'prerequisite_notes']);
+        $message = 'Mata kuliah kurikulum berhasil diperbarui.';
+        if ($hasAcademicChanges && $assignment->rpsDocument()->exists()) {
+            $message .= ' Tinjau kembali kesesuaian RPS dengan perubahan mata kuliah.';
+        }
 
-        return redirect()->route('admin.curricula.courses.index', [$curriculum, 'semester' => $request->query->has('semester') ? $assignment->semester_id : null])->with('success', 'Mata kuliah kurikulum berhasil diperbarui.');
+        return redirect()->route('admin.curricula.courses.index', [$curriculum, 'semester' => $request->query->has('semester') ? $assignment->semester_id : null])->with('success', $message);
     }
 
     public function destroy(Request $request, Curriculum $curriculum, CurriculumCourse $curriculumCourse, CurriculumCourseService $service): RedirectResponse

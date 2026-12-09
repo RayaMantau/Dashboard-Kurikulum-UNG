@@ -37,22 +37,25 @@ class DocumentAccess
 
     public static function internalDocuments(Builder $query, User $actor): Builder
     {
+        return self::ownedPaths($query)->whereIn('document_type', [Document::CURRICULUM, Document::RATIFICATION_DECREE])
+            ->whereHas('curriculum', fn (Builder $versions) => self::internalCurricula($versions, $actor));
+    }
+
+    public static function internalCurricula(Builder $versions, User $actor): Builder
+    {
         if (! $actor->is_active) {
-            return $query->whereRaw('1 = 0');
+            return $versions->whereRaw('1 = 0');
         }
 
-        return self::ownedPaths($query)->whereIn('document_type', [Document::CURRICULUM, Document::RATIFICATION_DECREE])
-            ->whereHas('curriculum', function (Builder $versions) use ($actor): void {
-                match ($actor->role) {
-                    UserRole::UNIVERSITY_ADMIN => $versions,
-                    UserRole::STUDY_PROGRAM_ADMIN => $versions->where('study_program_id', $actor->study_program_id),
-                    UserRole::HEAD_OF_STUDY_PROGRAM => $versions->where('study_program_id', $actor->study_program_id)
-                        ->whereIn('status', [CurriculumStatus::SUBMITTED, CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED]),
-                    UserRole::FACULTY_ADMIN => $versions->whereIn('status', [CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED])
-                        ->whereHas('studyProgram', fn (Builder $programs) => $programs->where('faculty_id', $actor->faculty_id)
-                            ->where('is_active', true)->whereHas('faculty', fn (Builder $faculties) => $faculties->where('is_active', true))),
-                };
-            });
+        return match ($actor->role) {
+            UserRole::UNIVERSITY_ADMIN => $versions,
+            UserRole::STUDY_PROGRAM_ADMIN => $versions->where('study_program_id', $actor->study_program_id),
+            UserRole::HEAD_OF_STUDY_PROGRAM => $versions->where('study_program_id', $actor->study_program_id)
+                ->whereIn('status', [CurriculumStatus::SUBMITTED, CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED]),
+            UserRole::FACULTY_ADMIN => $versions->whereIn('status', [CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED])
+                ->whereHas('studyProgram', fn (Builder $programs) => $programs->where('faculty_id', $actor->faculty_id)
+                    ->where('is_active', true)->whereHas('faculty', fn (Builder $faculties) => $faculties->where('is_active', true))),
+        };
     }
 
     public static function hasOwnedPath(Document $document): bool

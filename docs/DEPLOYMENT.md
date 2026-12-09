@@ -1,5 +1,12 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Persiapan upgrade RPS Phase 15D
+
+Gunakan basis data dan penyimpanan disposable untuk rehearsals. Kandidat menambah `rps_documents` dan subdirektori `rps/` pada disk privat `documents`. Sertakan basis data, audit dan seluruh disk privat dalam rencana backup dan restore. Verifikasi PHP `upload_max_filesize`, `post_max_size` dan batas web server dapat menerima satu RPS 10 MiB beserta overhead formulir. Sebelum ada unggahan, rollback migrasi dapat diuji pada salinan terisolasi. Setelah ada RPS, pemulihan perlu mengoordinasikan backup dan restore basis data dan berkas. Phase 15D berlaku untuk pengembangan lokal.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Phase 15C ? Persiapan upgrade gabungan
 
 Klasifikasi dan repositori merupakan perubahan antara pengembangan lokal. Sebelum kandidat gabungan dipertimbangkan, inventaris kompatibilitas harus meninjau arsip tanpa bukti terbit, unit nonaktif, path tidak aman, kepemilikan ganda, dan metadata yang berkasnya hilang. Ambil backup database dan disk dokumen berpasangan, lalu uji pemulihan dengan skema Phase 15B. Rollback kolom menghapus keputusan klasifikasi dan kode Phase 15B akan menerapkan kembali aturan unduhan lama. Batasi layanan bila perlu saat pemulihan dan gunakan rancangan cutover yang disetujui LPMPP.

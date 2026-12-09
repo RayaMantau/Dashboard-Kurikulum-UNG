@@ -17,6 +17,16 @@
                 <input id="document-q" name="q" type="search" value="{{ $search }}" maxlength="100">
                 @if($filterErrors->has('q'))<p class="field-error" role="alert">{{ $filterErrors->first('q') }}</p>@endif
             </div>
+            <div class="form-field">
+                <label for="document-type">Jenis Dokumen</label>
+                <select id="document-type" name="type">
+                    <option value="">Semua Jenis</option>
+                    <option value="curriculum" @selected($type === 'curriculum')>PDF Kurikulum</option>
+                    <option value="ratification_decree" @selected($type === 'ratification_decree')>SK Pengesahan</option>
+                    <option value="rps" @selected($type === 'rps')>RPS</option>
+                </select>
+                @if($filterErrors->has('type'))<p role="alert">{{ $filterErrors->first('type') }}</p>@endif
+            </div>
             <div class="form-actions">
                 <button type="submit" class="primary-button action-button">Cari</button>
                 <a class="primary-button action-button secondary-button" href="{{ route('internal.documents.index') }}">Reset Filter</a>
@@ -33,13 +43,23 @@
                         <tbody>
                             @foreach($documents as $document)
                                 <tr>
-                                    <th scope="row">{{ $document->title }}</th>
-                                    <td>{{ $document->curriculum->studyProgram->faculty->name }}<br>{{ $document->curriculum->studyProgram->name }}</td>
-                                    <td>Versi {{ $document->curriculum->version_number }} &middot; {{ $document->curriculum->year }}<br><x-internal.status-badge :status="$document->curriculum->status" /></td>
+                                    <th scope="row">@if($document->course_code){{ $document->course_code }} &mdash; @endif{{ $document->title }}</th>
+                                    <td>{{ $document->faculty_name }}<br>{{ $document->program_name }}</td>
+                                    <td>Versi {{ $document->version_number }} &middot; {{ $document->year }}<br><x-internal.status-badge :status="\App\Enums\CurriculumStatus::from($document->curriculum_status)" /></td>
                                     <td>
-                                        {{ $document->document_type === \App\Models\Document::RATIFICATION_DECREE ? 'SK Pengesahan (internal)' : ($document->visibility?->label() ?? 'Internal - perlu klasifikasi') }}
+                                        {{ $document->document_type === \App\Models\Document::RATIFICATION_DECREE ? 'SK Pengesahan (internal)' : ((\App\Enums\DocumentVisibility::tryFrom($document->visibility ?? ''))?->label() ?? 'Internal - perlu klasifikasi') }}
                                     </td>
-                                    <td><a href="{{ route('internal.documents.download', [$document->curriculum_id, $document->id]) }}">Unduh PDF</a></td>
+                                    <td>
+                                        @if($document->document_type === \App\Models\RpsDocument::TYPE)
+                                            @if($document->rps_available)
+                                                <a href="{{ route('internal.rps.download', [$document->curriculum_id, $document->assignment_id, $document->id]) }}">Unduh RPS</a>
+                                            @else
+                                                RPS belum tersedia
+                                            @endif
+                                        @else
+                                            <a href="{{ route('internal.documents.download', [$document->curriculum_id, $document->id]) }}">Unduh PDF</a>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

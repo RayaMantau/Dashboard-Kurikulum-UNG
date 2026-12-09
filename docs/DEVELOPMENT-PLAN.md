@@ -1,5 +1,12 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 15D RPS dan versi kurikulum
+
+Phase 15D menambahkan lampiran RPS PDF opsional pada penempatan mata kuliah, repositori terlingkup, unduhan, audit dan penyalinan mandiri saat pembaruan. Penampil PDF masuk Phase 15E dan memerlukan persetujuan terpisah. Validasi fase ini berlaku pada lingkungan lokal terisolasi.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Phase 15C ? Klasifikasi & Repositori
 
 Perubahan lokal menambah klasifikasi PDF biasa, kompatibilitas riwayat, repositori publik dan internal, serta unduhan berdasarkan kebijakan bersama. Phase 15D memerlukan persetujuan terpisah. Validasi dan keputusan terbuka dicatat dalam laporan fase.
@@ -158,7 +165,7 @@ Route production dan batas visibilitas kanonis tercatat di SITEMAP/TECHNICAL-SPE
 Phase 9/10 engineering COMPLETE; hasil dan batas verifikasi tercatat di bawah.
 Standalone Course master public detail,
 notification center, comparison, Excel, API, analytics, advanced search serta
-CPL/CPMK/RPS tetap deferred. Butir roadmap lama tidak otomatis menjadi fitur selesai.
+CPL/CPMK tetap ditunda. Phase 15D menyediakan RPS opsional, dan penampil PDF berada pada Phase 15E. Butir roadmap lama tidak otomatis menjadi fitur selesai.
 
 ## Phase 0 --- Foundation
 

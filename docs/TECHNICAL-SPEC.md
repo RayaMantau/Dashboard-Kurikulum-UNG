@@ -1,5 +1,12 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Penyimpanan dan akses RPS
+
+RPS memakai disk privat `documents` dan jalur yang dihasilkan server `rps/{curriculum_course_id}/{uuid}.pdf`. `RpsAccess` memakai cakupan versi Phase 15C. Repositori menggabungkan proyeksi terotorisasi di SQL sebelum pencarian dan paginasi. `RpsService` mengunci akun, Prodi, kurikulum dan penempatan, serta memeriksa status dan lingkup saat transaksi. Penggantian memakai ID dan jalur baru, dan penghapusan penempatan melepas RPS secara eksplisit. Bukti draft lama disimpan privat dengan rujukan audit sambil menunggu keputusan retensi. Cloning menyalin berkas melalui pemetaan penempatan dan membersihkan berkas baru pada rollback. Endpoint mengirim PDF sebagai lampiran dengan `private, no-store`, `nosniff`, HEAD tanpa isi, dan respons GET penuh untuk Range yang diizinkan.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Phase 15C ? Kebijakan dokumen
 
 DocumentAccess membatasi query publicPdfs dan lockedDecrees sebelum pencarian, hitungan, atau paginasi. Beranda, detail, monitoring publik dan unduhan PDF biasa menggunakan publicPdfs. Query repositori internal dan rute unduhnya memakai internalDocuments. Unduhan bersarang memeriksa kepemilikan dan membuka disk privat. HEAD memeriksa keberadaan tanpa badan. Permintaan Range yang berizin memakai respons lampiran penuh. Penulis dokumen biasa mengunci akun untuk baca, kemudian Prodi, kurikulum dan dokumen sesuai kebutuhan. Cloning menyalin pilihan eksplisit dan menahan kompatibilitas lama pada salinan sampai klasifikasi eksplisit. Bukti Monev tetap di alur laporan.
@@ -513,7 +520,7 @@ LIKE wildcard tetap seperti Phase 8G, tanpa full-text engine atau cache baru.
 Verifikasi visual tidak dilakukan karena capability browser tidak tersedia.
 Deployment production tetap harus memakai APP_DEBUG=false; audit ini tidak mengubah
 konfigurasi environment atau middleware global. Phase 9/10, notification center,
-comparison, Excel, API, analytics, CPL/CPMK/RPS dan standalone Course master detail
+comparison, Excel, API, analytics, CPL/CPMK dan standalone Course master detail
 tidak diimplementasikan oleh Phase 8H.
 
 ## 3. State Machine

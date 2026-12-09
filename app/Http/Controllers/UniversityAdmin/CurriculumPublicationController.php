@@ -12,6 +12,7 @@ use App\Services\Curriculum\CurriculumPublicationService;
 use App\Services\Curriculum\CurriculumSubmissionService;
 use App\Services\Curriculum\MonevPublicationEvidence;
 use App\Services\Document\DocumentService;
+use App\Services\Document\RpsAccess;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,6 +45,7 @@ class CurriculumPublicationController extends Controller
         $curriculum->load([
             'studyProgram.faculty',
             'semesters' => fn (HasMany $query) => $query->orderBy('semester_number'),
+            'semesters.curriculumCourses.rpsDocument' => fn ($relation) => RpsAccess::owned($relation->getQuery()),
             'semesters.curriculumCourses' => fn (HasMany $query) => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id'),
             'documents' => fn (HasMany $query) => $query->orderByDesc('id'),
             'reviews' => fn (HasMany $query) => $query->orderByDesc('reviewed_at')->orderByDesc('id'),

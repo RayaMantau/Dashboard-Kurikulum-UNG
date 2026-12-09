@@ -1,5 +1,12 @@
 # Release checklist dan manual QA
 
+## Gerbang RPS Phase 15D
+
+Sebelum rilis gabungan, ulangi upgrade dan pemulihan dari tag produksi pada salinan disposable. Periksa batas unggahan efektif, kapasitas dan ketercakupan backup disk privat, kepemilikan setiap salinan versi, dan penolakan unduhan di luar lingkup. Selesaikan keputusan institusional tentang retensi draft dan penarikan darurat. Validasi ulang advisory npm pada Phase 15G. Phase 15D memerlukan persetujuan rilis gabungan sebelum perubahan produksi.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Phase 15C ? Gerbang kandidat gabungan
 
 - [ ] Tinjau daftar privat pengecualian backfill dan bukti keberadaan berkas.

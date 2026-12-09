@@ -8,7 +8,9 @@ use App\Models\Course;
 use App\Models\Curriculum;
 use App\Models\CurriculumCourse;
 use App\Models\Semester;
+use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\Document\RpsService;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -72,14 +74,16 @@ class CurriculumCourseService
     public function delete(User $actor, Curriculum $curriculum, CurriculumCourse $assignment): void
     {
         DB::transaction(function () use ($actor, $curriculum, $assignment): void {
-            $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
-            $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
+            $actor = User::query()->sharedLock()->findOrFail($actor->id);
+            $program = StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
+            $curriculum = $program->curricula()->lockForUpdate()->findOrFail($curriculum->id);
             $record = CurriculumCourse::query()->findOrFail($assignment->id);
             $this->authorize($actor, $curriculum, $record, true);
             $semester = Semester::query()->where('curriculum_id', $curriculum->id)->whereKey($record->semester_id)->lockForUpdate()->first();
             abort_unless($semester, 403);
             $record = CurriculumCourse::query()->lockForUpdate()->findOrFail($record->id);
             $old = Arr::only($record->getAttributes(), self::AUDIT_FIELDS);
+            app(RpsService::class)->removeForAssignmentDeletion($actor, $curriculum, $record);
             $record->delete();
             $this->audit($actor, $record, 'curriculum_course.deleted', $old, null);
         });

@@ -7,6 +7,7 @@ use App\Models\Curriculum;
 use App\Models\CurriculumCourse;
 use App\Models\Faculty;
 use App\Models\StudyProgram;
+use App\Services\Document\RpsAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\Request;
@@ -69,7 +70,7 @@ class PublicSearchController extends Controller
             ->where('study_programs.is_active', true)->where('faculties.is_active', true)
             ->select(['curriculum_courses.id', 'curriculum_courses.curriculum_id', 'curriculum_courses.semester_id',
                 'curriculum_courses.course_code', 'curriculum_courses.course_name', 'curriculum_courses.sks', 'curriculum_courses.course_type'])
-            ->with(['curriculum:id,study_program_id,name,year,status', 'curriculum.studyProgram:id,faculty_id,name,slug',
+            ->with(['rpsDocument' => fn ($relation) => RpsAccess::publicDocuments($relation->getQuery()), 'curriculum:id,study_program_id,name,version_number,year,status', 'curriculum.studyProgram:id,faculty_id,name,slug',
                 'curriculum.studyProgram.faculty:id,name', 'semester:id,semester_number,name']);
 
         if ($filters['q'] !== '') {

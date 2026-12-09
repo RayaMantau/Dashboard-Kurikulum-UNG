@@ -1,8 +1,15 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## RPS per versi kurikulum
+
+RPS adalah PDF opsional pada penempatan mata kuliah di setiap versi kurikulum. Admin Prodi mengelolanya pada versi Draft atau Revisi di Prodi sendiri. Publik dapat mengunduh RPS berakses Publik pada versi terbit atau arsip yang pernah terbit dan memenuhi syarat akademik. Pembaruan menyalin RPS ke penempatan versi baru dengan penyimpanan mandiri. Pengajuan, persetujuan dan publikasi dapat berjalan tanpa RPS. Phase 15E mencakup penampil PDF.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Repositori Dokumen Phase 15C
 
-Repositori publik menampilkan PDF kurikulum yang memenuhi klasifikasi dan syarat publikasi, serta entri SK terkunci dengan konteks akademik umum. Admin Prodi mengatur akses PDF biasa pada versi Draft atau Revisi di Prodi sendiri. Repositori internal mengikuti cakupan akun aktif. Riwayat, tautan eksternal, dan alur Monev tetap mengikuti aturan akademik. RPS dan penampil PDF terintegrasi masuk fase berikutnya.
+Repositori publik menampilkan PDF kurikulum yang memenuhi klasifikasi dan syarat publikasi, serta entri SK terkunci dengan konteks akademik umum. Admin Prodi mengatur akses PDF biasa pada versi Draft atau Revisi di Prodi sendiri. Repositori internal mengikuti cakupan akun aktif. Riwayat, tautan eksternal, dan alur Monev tetap mengikuti aturan akademik.
 
 [Validasi Phase 15C](PHASE-15C-VALIDATION.md)
 

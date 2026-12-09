@@ -35,6 +35,7 @@
                     <option value="">Semua Jenis</option>
                     <option value="curriculum" @selected(($filters['type'] ?? null) === 'curriculum')>PDF Kurikulum</option>
                     <option value="ratification_decree" @selected(($filters['type'] ?? null) === 'ratification_decree')>SK Pengesahan</option>
+                    <option value="rps" @selected(($filters['type'] ?? '') === 'rps')>RPS</option>
                 </select>
             </div>
             <div>
@@ -67,7 +68,7 @@
                     @foreach($documents as $document)
                         <article class="curriculum-card">
                             <span class="public-badge {{ $document->curriculum_status === 'archived' ? 'public-badge-archive' : '' }}">{{ $document->curriculum_status === 'archived' ? 'Arsip' : 'Kurikulum Aktif' }}</span>
-                            <h2>{{ $document->title }}</h2>
+                            <h2>@if($document->course_code){{ $document->course_code }} &mdash; @endif{{ $document->title }}</h2>
                             <p>{{ $document->program_name }} &mdash; {{ $document->faculty_name }}</p>
                             <p>Versi {{ $document->version_number }} &middot; Tahun Perbaikan {{ $document->year }}</p>
                             @if($document->document_type === \App\Models\Document::RATIFICATION_DECREE)
@@ -77,6 +78,12 @@
                                 @else
                                     <a class="public-card-link" href="{{ route('login') }}">Login untuk Mengakses</a>
                                 @endauth
+                            @elseif($document->document_type === \App\Models\RpsDocument::TYPE)
+                                @if($document->rps_available)
+                                    <a class="public-card-link" href="{{ route('study-programs.curricula.rps.download', [$document->slug, $document->curriculum_id, $document->assignment_id, $document->id]) }}">Unduh RPS</a>
+                                @else
+                                    RPS belum tersedia
+                                @endif
                             @else
                                 <a class="public-card-link" href="{{ route('study-programs.curricula.documents.download', [$document->slug, $document->curriculum_id, $document->id]) }}">Unduh PDF Kurikulum</a>
                             @endif

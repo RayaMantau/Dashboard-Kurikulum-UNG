@@ -4,12 +4,17 @@ namespace Tests\Feature;
 
 use App\Enums\CurriculumStatus;
 use App\Enums\CurriculumUpdateType;
+use App\Enums\DocumentVisibility;
 use App\Enums\UserRole;
+use App\Models\Course;
 use App\Models\Curriculum;
+use App\Models\CurriculumCourse;
 use App\Models\MonevCycle;
 use App\Models\MonevObligation;
 use App\Models\MonevReportAttempt;
 use App\Models\Notification;
+use App\Models\RpsDocument;
+use App\Models\Semester;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Curriculum\CurriculumPublicationService;
@@ -17,6 +22,7 @@ use App\Services\Curriculum\CurriculumReviewService;
 use App\Services\Curriculum\MonevCycleService;
 use App\Services\Curriculum\MonevReportService;
 use App\Services\NotificationTargetResolver;
+use Database\Factories\RpsDocumentFactory;
 use DomainException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -389,6 +395,12 @@ class MonevReportTest extends TestCase
     public function test_reconstruction_rollover_requires_completed_minor_and_rolls_back_on_successor_failure(): void
     {
         $this->travelTo(Carbon::parse('2028-03-10', MonevObligation::TIMEZONE));
+        $assignment = CurriculumCourse::factory()->for($this->source)
+            ->for(Semester::factory()->for($this->source))
+            ->for(Course::factory()->for($this->program))->create();
+        $historicalRps = RpsDocument::factory()->for($assignment, 'assignment')->withPdf()
+            ->create(['visibility' => DocumentVisibility::PUBLIC]);
+        $originalRps = $historicalRps->fresh()->getAttributes();
         $candidate = $this->candidate($this->reconstruction, CurriculumUpdateType::RECONSTRUCTION);
         $candidate->update(['ratified_at' => '2028-02-29']);
         $this->approve($candidate);
@@ -410,6 +422,7 @@ class MonevReportTest extends TestCase
         }
         $this->assertSame(CurriculumStatus::PUBLISHED, $this->source->fresh()->status);
         $this->assertSame(CurriculumStatus::APPROVED, $candidate->fresh()->status);
+        $this->assertSame($originalRps, $historicalRps->fresh()->getAttributes());
         $this->assertNull($this->cycle->fresh()->closed_at);
         $this->assertNull($this->reconstruction->fresh()->completion);
         $this->assertDatabaseMissing('audit_logs', ['action' => 'monev.cycle_rolled_over']);
@@ -423,6 +436,10 @@ class MonevReportTest extends TestCase
         $this->actingAs($this->head)->get($this->detail($this->reconstruction))->assertOk()->assertSee('Terverifikasi');
         $this->assertPublicationBlocked($candidate, 'berstatus approved');
         $this->assertDatabaseCount('monev_cycles', 2);
+        $this->assertSame(CurriculumStatus::ARCHIVED, $this->source->fresh()->status);
+        $this->assertSame($originalRps, $historicalRps->fresh()->getAttributes());
+        $this->get(route('study-programs.curricula.rps.download', [$this->program, $this->source, $assignment, $historicalRps]))
+            ->assertOk()->assertStreamedContent(RpsDocumentFactory::PDF);
     }
 
     public function test_failed_file_write_and_database_write_preserve_historical_files(): void

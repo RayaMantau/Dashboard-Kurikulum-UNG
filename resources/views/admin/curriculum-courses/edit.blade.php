@@ -13,4 +13,5 @@
             <div class="form-actions"><button type="submit" class="primary-button action-button" data-pending-label="Menyimpan...">Simpan Perubahan</button><a class="primary-button action-button secondary-button" href="{{ route('admin.curricula.courses.index', [$curriculum, 'semester' => $selectedSemester?->id]) }}">Batal</a></div>
         </form>
     </section>
+    @include('admin.curriculum-courses.rps')
 @endsection

@@ -9,6 +9,7 @@ use App\Models\Semester;
 use App\Models\StudyProgram;
 use App\Services\Document\DocumentAccess;
 use App\Services\Document\DocumentService;
+use App\Services\Document\RpsAccess;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -64,8 +65,8 @@ class PublicCurriculumController extends Controller
 
     private function structureAttachments(HasMany $query, Curriculum $curriculum): HasMany
     {
-        return $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id')
-            ->select(['id', 'semester_id', 'course_code', 'course_name', 'sks', 'course_type', 'prerequisite_notes']);
+        return $query->where('curriculum_id', $curriculum->id)->with(['rpsDocument' => fn ($relation) => RpsAccess::publicDocuments($relation->getQuery())])->orderBy('course_code')->orderBy('id')
+            ->select(['id', 'curriculum_id', 'semester_id', 'course_code', 'course_name', 'sks', 'course_type', 'prerequisite_notes']);
     }
 
     private function requirePublicCurriculum(StudyProgram $studyProgram, Curriculum $curriculum): void

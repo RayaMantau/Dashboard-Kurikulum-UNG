@@ -1,5 +1,12 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Alur RPS Phase 15D
+
+Admin Prodi membuka Mata Kuliah Kurikulum, memilih Edit / RPS, lalu mengunggah, mengubah akses, mengganti, atau melepas RPS. Pemindahan semester mempertahankan RPS. Perubahan akademik menampilkan pengingat peninjauan. Kaprodi membaca RPS saat review dan LPMPP membaca RPS sebelum publikasi. Pengunjung memakai Unduh RPS dari Mata Kuliah, detail kurikulum, detail semester, atau Repositori Dokumen. Admin Prodi dapat memperbarui RPS versi terbit melalui draft pembaruan yang menyalin berkas sumber.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Alur Repositori Dokumen Phase 15C
 
 Dari Beranda, buka Repositori Dokumen, pilih filter atau cari judul, lalu unduh PDF yang memenuhi syarat. Reset Filter membuka daftar lengkap. Entri SK terkunci mengarah ke Masuk. Setelah masuk, buka Repositori Dokumen internal melalui sidebar. Admin Prodi dapat membuka Kelola Dokumen untuk memilih dan menyimpan akses atau mengganti PDF pada Draft dan Revisi. PDF pengganti menggunakan pilihan akses baru dengan Internal sebagai pilihan awal. Riwayat terbit dengan klasifikasi belum jelas ditinjau melalui LPMPP dengan akses publik tetap tertahan.

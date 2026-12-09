@@ -7,6 +7,7 @@ use DomainException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class CurriculumCourse extends Model
 {
@@ -64,6 +65,11 @@ class CurriculumCourse extends Model
     public function curriculum(): BelongsTo
     {
         return $this->belongsTo(Curriculum::class);
+    }
+
+    public function rpsDocument(): HasOne
+    {
+        return $this->hasOne(RpsDocument::class);
     }
 
     public function semester(): BelongsTo

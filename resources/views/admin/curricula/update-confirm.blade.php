@@ -21,8 +21,8 @@
             <dt>Tahun Perbaikan Kurikulum</dt><dd>{{ $source->year }}</dd>
             <dt>Status</dt><dd><x-internal.status-badge :status="$source->status" /></dd>
         </dl>
-        <p>Draft akan menyalin metadata akademik, {{ $source->semesters_count }} semester, {{ $source->curriculum_courses_count }} penempatan mata kuliah, dan {{ $source->documents_count }} PDF kurikulum.</p>
-        <p>Periksa kedua tahun akademik dan lengkapi tanggal pengesahan, SK baru, serta link file untuk versi ini. Periksa kesesuaian PDF salinan sebelum review atau ganti dengan dokumen terbaru.</p>
+        <p>Draft akan menyalin metadata akademik, {{ $source->semesters_count }} semester, {{ $source->curriculum_courses_count }} penempatan mata kuliah, {{ $source->documents_count }} PDF kurikulum, dan {{ $source->rps_count }} RPS.</p>
+        <p>Periksa kedua tahun akademik dan lengkapi tanggal pengesahan, SK baru, serta link file untuk versi ini. Periksa kesesuaian PDF salinan sebelum review atau ganti dengan dokumen terbaru. Tinjau juga RPS salinan pada penempatan mata kuliah.</p>
         <p>Kurikulum aktif tetap tersedia hingga draft selesai ditinjau dan dipublikasikan.</p>
     </section>
 

@@ -1,5 +1,12 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## RPS per penempatan mata kuliah
+
+Migrasi `2026_12_10_045339_create_rps_documents_table` menambah `rps_documents`. FK `curriculum_course_id` unik dan menggunakan `RESTRICT`. Kolom `file_path` unik. Kolom `visibility` terindeks dan dibatasi ke `internal` (default) atau `public`. Metadata memuat nama, MIME, ukuran dalam byte, waktu pembuatan dan perubahan, serta `uploaded_by` yang menjadi NULL jika akun dihapus. RPS menumpang versi kurikulum melalui penempatan. Migrasi dimulai dengan tabel kosong dan dapat melanjutkan DDL parsial pada tabel kandidat kosong.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Phase 15C ? Klasifikasi dokumen
 
 Migrasi 2026_12_09_140034 menambah kolom enum nullable documents.visibility dan indeks nonunik documents_file_path_index. Nilai internal dan public mencatat pilihan eksplisit, legacy_public mencatat kompatibilitas, dan NULL menandai klasifikasi lama yang perlu ditinjau. SK lama ditetapkan internal. Setelah DDL parsial, migrasi dapat diulang. Backfill berjalan dalam satu transaksi. Tidak ada tabel dokumen gabungan atau perubahan data Monev. Aturan seleksi baris dan batas pemulihan dicatat dalam validasi Phase 15C.

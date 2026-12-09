@@ -234,6 +234,12 @@ class DocumentService
     {
         abort_unless(in_array($document->document_type, [Document::CURRICULUM, Document::RATIFICATION_DECREE], true)
             && DocumentAccess::hasOwnedPath($document), 404);
+
+        return $this->streamFile($document->file_path, $document->file_name);
+    }
+
+    public function streamFile(string $path, string $filename): StreamedResponse
+    {
         $headers = [
             'Content-Type' => 'application/pdf',
             'X-Content-Type-Options' => 'nosniff',
@@ -244,11 +250,11 @@ class DocumentService
         try {
             $disk = Storage::disk('documents');
             if (request()->isMethod('HEAD')) {
-                abort_unless($disk->fileExists($document->file_path), 404);
+                abort_unless($disk->fileExists($path), 404);
 
-                return response()->streamDownload(static function (): void {}, $this->safeFilename($document->file_name), $headers);
+                return response()->streamDownload(static function (): void {}, $this->safeFilename($filename), $headers);
             }
-            $stream = $disk->readStream($document->file_path);
+            $stream = $disk->readStream($path);
         } catch (Throwable $exception) {
             report($exception);
             abort(404);
@@ -261,7 +267,7 @@ class DocumentService
             } finally {
                 fclose($stream);
             }
-        }, $this->safeFilename($document->file_name), $headers);
+        }, $this->safeFilename($filename), $headers);
     }
 
     public function delete(User $actor, Curriculum $curriculum, Document $document): void

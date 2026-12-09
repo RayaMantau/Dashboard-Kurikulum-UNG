@@ -10,6 +10,7 @@ use App\Models\Document;
 use App\Services\Curriculum\CurriculumReviewService;
 use App\Services\Curriculum\MonevProgressService;
 use App\Services\Document\DocumentService;
+use App\Services\Document\RpsAccess;
 use DomainException;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
@@ -40,6 +41,7 @@ class CurriculumReviewController extends Controller
             'monevObligation.cycle',
             'monevObligation.currentReport.verification.revocation',
             'semesters' => fn (HasMany $query): HasMany => $query->orderBy('semester_number'),
+            'semesters.curriculumCourses.rpsDocument' => fn ($relation) => RpsAccess::owned($relation->getQuery()),
             'semesters.curriculumCourses' => fn (HasMany $query): HasMany => $query->where('curriculum_id', $curriculum->id)->orderBy('course_code')->orderBy('id'),
             'documents' => fn (HasMany $query): HasMany => $query->orderByDesc('id'),
         ]);

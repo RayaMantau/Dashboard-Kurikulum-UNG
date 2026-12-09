@@ -1,5 +1,12 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Akses RPS Phase 15D
+
+Admin Prodi aktif hanya mengubah RPS milik Prodi aktifnya pada versi Draft atau Revisi di Fakultas aktif. Repositori dan unduhan internal menerapkan cakupan PDF kurikulum Phase 15C. Admin Prodi membaca versi sendiri. Kaprodi membaca versi Submitted, Published dan Archived milik Prodi sendiri. Admin Fakultas membaca versi Published dan Archived dalam Fakultas serta Prodi aktif yang berwenang. LPMPP membaca seluruh versi. Anonim hanya mengunduh RPS Publik pada versi terbit atau arsip pernah terbit, pada penempatan dan organisasi aktif.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Phase 15C ? Akses repositori dan PDF
 
 Publik dapat mengunduh PDF biasa dengan izin publik atau kompatibilitas migrasi yang masih memenuhi syarat organisasi, kepemilikan, dan publikasi. SK hanya menampilkan metadata umum pada repositori publik. Repositori internal menyediakan akses Admin Prodi ke Prodi sendiri, Kaprodi pada Pengajuan serta riwayat Terbit dan Arsip Prodi sendiri, Admin Fakultas pada Terbit dan Arsip di unit aktif dalam Fakultas sendiri, dan LPMPP pada dokumen kurikulum universitas. Izin masing-masing rute review dan publikasi tetap berlaku. Hanya Admin Prodi dapat mengubah akses PDF biasa di Draft atau Revisi miliknya. Laporan dan lampiran Monev mengikuti izin pada detail laporan.

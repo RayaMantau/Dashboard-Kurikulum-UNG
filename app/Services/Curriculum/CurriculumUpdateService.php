@@ -11,6 +11,7 @@ use App\Models\MonevObligation;
 use App\Models\StudyProgram;
 use App\Models\User;
 use App\Services\Document\DocumentService;
+use App\Services\Document\RpsService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -18,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 class CurriculumUpdateService
 {
-    public function __construct(private DocumentService $documents, private MonevCycleService $cycles) {}
+    public function __construct(private DocumentService $documents, private MonevCycleService $cycles, private RpsService $rps) {}
 
     public function preview(User $actor, Curriculum $source): Curriculum
     {
@@ -28,6 +29,7 @@ class CurriculumUpdateService
 
         return $source->loadCount([
             'semesters', 'curriculumCourses',
+            'curriculumCourses as rps_count' => fn ($query) => $query->whereHas('rpsDocument'),
             'documents' => fn ($query) => $query->where('document_type', Document::CURRICULUM),
         ]);
     }
@@ -71,7 +73,9 @@ class CurriculumUpdateService
                 $copy = $draft->semesters()->create($semester->only(['semester_number', 'name', 'total_sks']));
                 $semesterIds[$semester->id] = $copy->id;
             }
-            foreach ($source->curriculumCourses()->orderBy('id')->get() as $assignment) {
+            $assignments = $source->curriculumCourses()->with('rpsDocument')->orderBy('id')->get();
+            $assignmentCopies = [];
+            foreach ($assignments as $assignment) {
                 if (! isset($semesterIds[$assignment->semester_id])) {
                     throw ValidationException::withMessages(['update' => 'Penempatan mata kuliah pada kurikulum sumber perlu diperiksa. Hubungi Admin Universitas.']);
                 }
@@ -85,6 +89,14 @@ class CurriculumUpdateService
                 ]);
                 // Creating a normal assignment captures the mutable master identity.
                 $copy->saveQuietly();
+                $copy->setRelation('curriculum', $draft);
+                $assignmentCopies[$assignment->id] = $copy;
+            }
+
+            foreach ($assignments as $assignment) {
+                if ($assignment->rpsDocument !== null) {
+                    $this->rps->copyForCurriculumUpdate($actor, $assignment, $assignmentCopies[$assignment->id], $assignment->rpsDocument);
+                }
             }
 
             foreach ($source->documents()->where('document_type', Document::CURRICULUM)->orderBy('id')->get() as $document) {

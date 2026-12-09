@@ -11,7 +11,7 @@
         </header>
         <section aria-labelledby="courses-title">
             <div class="section-heading"><h2 id="courses-title">Mata Kuliah</h2></div>
-            <x-public.course-list :attachments="$semester->curriculumCourses" />
+            <x-public.course-list :attachments="$semester->curriculumCourses" :study-program="$studyProgram" />
         </section>
     </div>
 @endsection

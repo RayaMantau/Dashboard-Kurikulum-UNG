@@ -1,5 +1,12 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Tampilan RPS Phase 15D
+
+Daftar Mata Kuliah Kurikulum menampilkan ketersediaan dan akses RPS. Halaman Edit Mata Kuliah menampilkan konteks versi, semester, SKS, metadata RPS, formulir PDF 10 MiB, pilihan akses, dan aksi hapus. Halaman publik memakai label Unduh RPS atau RPS belum tersedia. Repositori menampilkan kode dan nama snapshot mata kuliah, versi, Fakultas dan Prodi. RPS menggunakan kontrol formulir, tabel responsif dan navigasi keyboard yang sudah ada.
+
+[Validasi Phase 15D](PHASE-15D-VALIDATION.md)
+
+
 ## Repositori Dokumen Phase 15C
 
 Formulir GET berlabel mendukung pencarian, Fakultas, Program Studi, jenis dokumen, riwayat dan Tahun Perbaikan. Daftar mencantumkan versi, program, fakultas dan Unduh PDF Kurikulum. SK menampilkan Terkunci dan Login untuk Mengakses. Halaman mempertahankan filter saat berpindah halaman. Kelola Dokumen memakai label Internal dan Publik setelah diterbitkan serta petunjuk untuk klasifikasi lama. Repositori internal menggunakan tabel berscope dengan wadah gulir yang dapat difokuskan.

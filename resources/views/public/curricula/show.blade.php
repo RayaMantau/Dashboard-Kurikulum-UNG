@@ -34,7 +34,7 @@
                 <section class="public-semester" aria-labelledby="semester-{{ $semester->id }}">
                     <h3 id="semester-{{ $semester->id }}">Semester {{ $semester->semester_number }} &mdash; {{ $semester->name }}</h3>
                     <p class="card-caption">Total SKS semester (tercatat): {{ $semester->total_sks }}</p>
-                    <x-public.course-list :attachments="$semester->curriculumCourses" />
+                    <x-public.course-list :attachments="$semester->curriculumCourses" :study-program="$studyProgram" />
                     <a class="public-card-link" href="{{ route('study-programs.curricula.semesters.show', [$studyProgram->slug, $curriculum->id, $semester->id]) }}" aria-label="Lihat Semester {{ $semester->semester_number }}: {{ $semester->name }}">Lihat Semester <span aria-hidden="true">&rarr;</span></a>
                 </section>
             @empty

@@ -46,9 +46,10 @@
                             <h3>{{ $result->course_code }} — {{ $result->course_name }}</h3>
                             <p>{{ $result->sks }} SKS · {{ $result->course_type->label() }}</p>
                             <p>{{ $result->curriculum->studyProgram->name }} — {{ $result->curriculum->studyProgram->faculty->name }}</p>
-                            <p>{{ $result->curriculum->name }} · Tahun {{ $result->curriculum->year }}</p>
+                            <p>{{ $result->curriculum->name }} · Tahun {{ $result->curriculum->year }} &middot; Versi {{ $result->curriculum->version_number }}</p>
                             <p>Semester {{ $result->semester->semester_number }} — {{ $result->semester->name }}</p>
                             <a class="public-card-link" href="{{ route('study-programs.curricula.semesters.show', [$result->curriculum->studyProgram->slug, $result->curriculum_id, $result->semester_id]) }}" aria-label="Lihat semester untuk {{ $result->course_code }} pada {{ $result->curriculum->name }}">Lihat Semester <span aria-hidden="true">&rarr;</span></a>
+                            <x-public.rps-action :assignment="$result" :study-program="$result->curriculum->studyProgram" />
                         </article>
                     @endforeach
                 </div>

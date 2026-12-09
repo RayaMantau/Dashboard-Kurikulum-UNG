@@ -23,6 +23,7 @@ use App\Http\Controllers\PublicCurriculumMonitoringController;
 use App\Http\Controllers\PublicFacultyController;
 use App\Http\Controllers\PublicSearchController;
 use App\Http\Controllers\PublicStudyProgramController;
+use App\Http\Controllers\RpsController;
 use App\Http\Controllers\UniversityAdmin\CurriculumPublicationController;
 use App\Http\Controllers\UniversityAdmin\FacultyController;
 use App\Http\Controllers\UniversityAdmin\StudyProgramController;
@@ -38,6 +39,7 @@ use Illuminate\View\View;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/monitoring-kurikulum', PublicCurriculumMonitoringController::class)->name('monitoring.index');
 Route::get('/search', PublicSearchController::class)->name('search');
+Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/download', [RpsController::class, 'publicDownload'])->name('study-programs.curricula.rps.download');
 Route::get('/repositori-dokumen', [DocumentRepositoryController::class, 'index'])->name('documents.index');
 Route::get('/fakultas', [PublicFacultyController::class, 'index'])->name('faculties.index');
 Route::get('/fakultas/{faculty:slug}', [PublicFacultyController::class, 'show'])->name('faculties.show');
@@ -59,6 +61,7 @@ Route::middleware('auth:web')->group(function (): void {
 });
 
 Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function (): void {
+    Route::get('/internal/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/download', [RpsController::class, 'internalDownload'])->name('internal.rps.download');
     Route::get('/internal/repositori-dokumen', [DocumentRepositoryController::class, 'internal'])->name('internal.documents.index');
     Route::get('/internal/kurikulum/{curriculum}/dokumen/{document}/download', [DocumentRepositoryController::class, 'download'])->name('internal.documents.download');
     Route::get('/internal/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
@@ -147,6 +150,10 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
             Route::get('/{curriculumCourse}/edit', [CurriculumCourseController::class, 'edit'])->name('edit');
             Route::match(['put', 'patch'], '/{curriculumCourse}', [CurriculumCourseController::class, 'update'])->name('update');
             Route::delete('/{curriculumCourse}', [CurriculumCourseController::class, 'destroy'])->name('destroy');
+            Route::post('/{curriculumCourse}/rps', [RpsController::class, 'store'])->name('rps.store');
+            Route::put('/{curriculumCourse}/rps/{rpsDocument}', [RpsController::class, 'replace'])->name('rps.replace');
+            Route::patch('/{curriculumCourse}/rps/{rpsDocument}', [RpsController::class, 'classify'])->name('rps.classify');
+            Route::delete('/{curriculumCourse}/rps/{rpsDocument}', [RpsController::class, 'destroy'])->name('rps.destroy');
         });
         Route::prefix('kurikulum/{curriculum}/semester')->name('curricula.semesters.')->group(function (): void {
             Route::get('/', [SemesterController::class, 'index'])->name('index');

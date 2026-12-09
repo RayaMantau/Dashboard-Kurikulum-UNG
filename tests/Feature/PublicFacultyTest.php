@@ -61,7 +61,7 @@ class PublicFacultyTest extends TestCase
             ->assertSee($faculty->name)->assertSee($faculty->code)->assertSee('Profil fakultas')
             ->assertSeeInOrder(['Alpha Prodi', 'Zeta Prodi'])->assertSee('Jenjang: S1')->assertSee('Akreditasi: Unggul')
             ->assertSee('2 Program Studi aktif')->assertDontSee('SecretInactiveProgram')->assertDontSee('SecretOtherFacultyProgram')
-            ->assertSee('href="'.route('study-programs.index').'"', false)->assertSee('aria-label="Breadcrumb"', false)
+            ->assertSee('href="'.route('faculties.index').'"', false)->assertSee('aria-label="Breadcrumb"', false)
             ->assertSee('<title>'.e($faculty->name).' | SIMKUR UNG</title>', false);
         $this->assertSame(['Alpha Prodi', 'Zeta Prodi'], $response->viewData('studyPrograms')->pluck('name')->all());
     }
@@ -115,19 +115,15 @@ class PublicFacultyTest extends TestCase
         }
     }
 
-    public function test_navigation_and_homepage_links_use_slugs_and_preserve_future_boundaries(): void
+    public function test_homepage_options_and_faculty_deep_links_preserve_public_scope(): void
     {
         $faculty = Faculty::factory()->create();
         $hidden = Faculty::factory()->create(['is_active' => false]);
-        $response = $this->get(route('home'))->assertOk()->assertDontSee('Jelajahi Fakultas')
-            ->assertSee('href="'.route('faculties.index').'"', false)
-            ->assertSee('href="'.route('faculties.show', $faculty->slug).'"', false)
-            ->assertDontSee('href="'.route('faculties.show', $hidden->slug).'"', false)
-            ->assertSee('href="'.route('login').'"', false);
-        $response->assertSee('href="'.route('study-programs.index').'"', false);
-        $response->assertSee('href="'.route('search').'"', false)->assertDontSee('Segera');
+        $this->get(route('home'))->assertOk()->assertSee($faculty->name)->assertDontSee($hidden->name)
+            ->assertDontSee('href="'.route('faculties.index').'"', false);
+        $this->get(route('faculties.index'))->assertOk()->assertSee('href="'.route('faculties.show', $faculty->slug).'"', false);
         $this->get(route('faculties.show', $faculty->slug))->assertOk()
-            ->assertSee('href="'.route('faculties.index').'"  aria-current="page"', false);
+            ->assertSee('href="'.route('faculties.index').'"', false);
     }
 
     public function test_faculty_pages_are_read_only_and_never_query_or_expose_workflow_data(): void

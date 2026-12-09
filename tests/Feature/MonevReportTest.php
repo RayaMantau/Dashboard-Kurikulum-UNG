@@ -226,6 +226,9 @@ class MonevReportTest extends TestCase
         $this->assertSame($this->cycle->id, app(MonevCycleService::class)->current($this->program)->id);
         $this->assertSame('2024-02-29', $this->cycle->fresh()->anchor_on->toDateString());
         $this->assertSame('2028-02-29', $this->reconstruction->fresh()->due_on->toDateString());
+        auth()->logout();
+        $this->get(route('home', ['study_program_id' => $this->program->id]))->assertOk()
+            ->assertSee('29 Februari 2028')->assertDontSee('Menunggu Publikasi Kurikulum')->assertDontSee('Tambahkan lampiran');
         $this->assertDatabaseHas('audit_logs', ['action' => 'monev.publication_evidence']);
         $reuse = $this->candidate($this->minor, CurriculumUpdateType::MONEV_MINOR, $candidate);
         $this->approve($reuse);

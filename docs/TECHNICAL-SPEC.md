@@ -1,5 +1,9 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Kontrak beranda publik Phase 15B
+
+HomeController memvalidasi `faculty_id` dan `study_program_id` dari GET, termasuk status aktif dan hubungan induk, sebelum menjalankan paginasi. Penolakan HTTP 422 menampilkan petunjuk dan menyediakan Reset Filter. Query beranda memakai CurriculumMonitoringService dengan syarat versi Published; jadwal memakai siklus dan kewajiban tersimpan. Unduhan memakai endpoint lama. Uraian beranda Phase 8 dan 11 di bawah merekam perilaku historis. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
+
 ## Phase 14G — Efektivitas bukti Monev
 
 Pembatalan dicatat sebagai relasi satu-ke-satu pada keputusan tetap. Mutasi laporan mengunci aktor, Prodi, siklus, kewajiban dan membaca pengajuan terbaru. Publikasi mengambil mutex Prodi yang sama, memeriksa bukti baru, lalu menyimpan penyelesaian dan rollover dalam transaksi. Pemeriksaan pembatalan mempertimbangkan penyelesaian dan audit publikasi, serta menolak siklus tertutup dan pengajuan lama. Proyeksi internal membedakan pembatalan dari revisi. Pengingat unggah mengabaikan kewajiban yang sudah memiliki pengajuan.
@@ -968,7 +972,7 @@ Public/internal query count regressions remain covered by existing feature tests
 Production must keep APP_DEBUG=false; no environment configuration is changed here.
 
 
-## Revisi disetujui: homepage monitoring, SK dan reminder Monev
+## Revisi historis: homepage monitoring, SK dan reminder Monev
 
 Kontrak ini menggantikan ketentuan fase sebelumnya mengenai metadata opsional,
 dokumen tanpa jenis, dan belum adanya reminder. Homepage menampilkan monitoring

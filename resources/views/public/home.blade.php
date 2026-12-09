@@ -20,55 +20,57 @@
                     <path d="M173 53V72Q200 90 227 72V53" stroke="var(--color-primary-border)" stroke-width="3"/>
                     <path d="M244 45V78" stroke="var(--color-primary-border)" stroke-width="3"/>
                 </svg>
-                <div class="art-caption"><strong>Pengetahuan dimulai<br>dari arah yang jelas.</strong><span>Fakultas &middot; Program Studi &middot; Kurikulum</span></div>
             </div>
         </div>
-    </section>
-
-    <section id="ringkasan" class="public-container summary-section" aria-labelledby="summary-title">
-        <div class="section-heading">
-            <div><p class="public-eyebrow">GAMBARAN AKADEMIK</p><h2 id="summary-title">Kurikulum dalam angka</h2></div>
-            <p>Ringkasan unit aktif dan kurikulum yang telah dipublikasikan.</p>
-        </div>
-        <dl class="public-stats">
-            @foreach($statistics as $label => $count)
-                <div><dt>{{ $label }}</dt><dd>{{ number_format($count, 0, ',', '.') }}</dd></div>
-            @endforeach
-        </dl>
-        <p class="section-note">Program studi dan kurikulum yang ditampilkan berada pada fakultas aktif. Tidak semua program studi memiliki kurikulum yang dipublikasikan.</p>
-    </section>
-
-    <section class="public-container public-section" aria-labelledby="faculty-title">
-        <div class="section-heading">
-            <div><p class="public-eyebrow">LINGKUP KEILMUAN</p><h2 id="faculty-title">Fakultas di UNG</h2></div>
-            <p>Cuplikan fakultas aktif di Universitas Negeri Gorontalo.</p>
-        </div>
-        @if($faculties->isEmpty())
-            <p class="public-empty">Belum ada fakultas aktif yang tersedia.</p>
-        @else
-            <ul class="faculty-grid">
-                @foreach($faculties as $faculty)
-                    <li class="faculty-card">
-                        <span class="faculty-code">{{ $faculty->code }}</span>
-                        <h3>{{ $faculty->name }}</h3>
-                        <span class="card-caption">Universitas Negeri Gorontalo</span>
-                        <a class="public-card-link" href="{{ route('faculties.show', $faculty->slug) }}" aria-label="Lihat Fakultas: {{ $faculty->name }}">Lihat Fakultas <span aria-hidden="true">&rarr;</span></a>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
     </section>
 
     <section class="curriculum-section" aria-labelledby="curriculum-title">
         <div class="public-container">
-            <div class="section-heading">
-                <div><p class="public-eyebrow">INFORMASI TERKINI</p><h2 id="curriculum-title">Kurikulum aktif terbaru</h2></div>
-            </div>
-            @if($programs->isEmpty())
-                <p class="public-empty">Belum ada Program Studi yang tersedia.</p>
-            @else
-                <x-monitoring-table :programs="$programs" />
-                <x-public.pagination :paginator="$programs" label="Program Studi" />
+            <div class="section-heading"><h2 id="curriculum-title">Kurikulum Aktif Terbaru</h2></div>
+            <noscript><p class="section-note">Untuk mengganti Fakultas, pilih Semua Program Studi lalu terapkan filter untuk memuat pilihan Program Studi yang sesuai.</p></noscript>
+            <form class="public-filter curriculum-filter" method="GET" action="{{ route('home') }}#curriculum-title">
+                <div>
+                    <label for="curriculum-faculty">Fakultas</label>
+                    <select id="curriculum-faculty" name="faculty_id" @if($errors->has('faculty_id')) aria-invalid="true" aria-describedby="curriculum-faculty-error" @endif>
+                        <option value="">Semua Fakultas</option>
+                        @foreach($faculties as $faculty)
+                            <option value="{{ $faculty->id }}" @selected($facultyId === $faculty->id)>{{ $faculty->name }}</option>
+                        @endforeach
+                    </select>
+                    @if($errors->has('faculty_id'))
+                        <p id="curriculum-faculty-error" class="curriculum-filter-error">{{ $errors->first('faculty_id') }}</p>
+                    @endif
+                </div>
+                <div>
+                    <label for="curriculum-program">Program Studi</label>
+                    <select id="curriculum-program" name="study_program_id" @if($errors->has('study_program_id')) aria-invalid="true" aria-describedby="curriculum-program-error" @endif>
+                        <option value="">Semua Program Studi</option>
+                        @foreach($options as $option)
+                            @if($facultyId === null || $option->faculty_id === $facultyId)
+                                <option value="{{ $option->id }}" @selected($programId === $option->id)>{{ $option->name }}</option>
+                            @endif
+                        @endforeach
+                    </select>
+                    @if($errors->has('study_program_id'))
+                        <p id="curriculum-program-error" class="curriculum-filter-error">{{ $errors->first('study_program_id') }}</p>
+                    @endif
+                    <template id="curriculum-program-options">
+                        @foreach($options as $option)
+                            <option value="{{ $option->id }}" data-faculty="{{ $option->faculty_id }}">{{ $option->name }}</option>
+                        @endforeach
+                    </template>
+                </div>
+                <button class="public-button" type="submit">Terapkan Filter</button>
+                <a class="public-card-link" href="{{ route('home') }}#curriculum-title">Reset Filter</a>
+            </form>
+            @if($programs)
+                <p>{{ $programs->total() }} kurikulum aktif ditemukan.</p>
+                @if($programs->isEmpty())
+                    <p class="public-empty">Tidak ada kurikulum aktif pada halaman ini.</p>
+                @else
+                    <x-monitoring-table :programs="$programs" :homepage="true" :download-ids="$downloadIds" />
+                @endif
+                <x-public.pagination :paginator="$programs" label="kurikulum aktif" />
             @endif
         </div>
     </section>

@@ -187,14 +187,15 @@ class MonitoringRequirementsTest extends TestCase
         $sk = Document::factory()->create(['curriculum_id' => $curriculum->id, 'document_type' => Document::RATIFICATION_DECREE, 'title' => 'PRIVATE-SK']);
         app(MonevCycleService::class)->initialize($pa, $curriculum);
         Document::factory()->create(['curriculum_id' => $curriculum->id, 'title' => 'Dokumen Publik']);
+        Curriculum::factory()->for($pb)->create(['status' => CurriculumStatus::PUBLISHED]);
         $response = $this->get(route('home'))->assertOk()->assertSee('monitoring-table', false)
             ->assertSee('Fakultas')->assertSee('Tahun Perbaikan Kurikulum')->assertSee('Tanggal Pengesahan')
-            ->assertSee('Lihat Dokumen (1)')->assertSee('Buka File Kurikulum')->assertSee('Rekonstruksi Kurikulum')
+            ->assertSee('PDF belum tersedia')->assertSee('Rekonstruksi Kurikulum')
+            ->assertDontSee('Lihat Dokumen (1)')->assertDontSee('https://example.test/file')
             ->assertDontSee('Cuplikan kurikulum yang telah dipublikasikan oleh program studi.')
             ->assertDontSee('class="curriculum-card"', false)->assertDontSee('href="'.route('monitoring.index').'"', false)
             ->assertDontSee('PRIVATE-SK')->assertDontSee($sk->file_path);
         $this->assertSame([$pa->id, $pb->id], $response->viewData('programs')->pluck('id')->all());
-        $this->assertStringContainsString('class="public-button secondary"', $response->getContent());
         $this->get(route('study-programs.curricula.show', [$pa->slug, $curriculum]))->assertOk()->assertDontSee('PRIVATE-SK')->assertSee('Dokumen Publik');
         foreach ([CurriculumStatus::PUBLISHED, CurriculumStatus::ARCHIVED] as $status) {
             $curriculum->update(['status' => $status]);

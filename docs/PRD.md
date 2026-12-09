@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Portal publik Phase 15B
+
+Beranda menyajikan Kurikulum Aktif Terbaru untuk publikasi berjalan pada Fakultas dan Prodi aktif. Pengunjung dapat menyaring Fakultas dan Program Studi serta mengunduh PDF kurikulum lokal yang memenuhi syarat. Riwayat publik dan kalender Monev tersimpan tetap tersedia melalui cakupan akses yang berlaku. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
+
 ## Phase 14G — Aturan final Monev
 
 LPMPP dapat membatalkan penerimaan yang belum digunakan dengan alasan wajib dan meminta pengajuan baru. Pertahankan riwayat akademik dan semua bukti Monev. Penyelesaian Minor pada siklus yang sama merupakan syarat publikasi Rekonstruksi. Tahan pengingat ambigu sampai LPMPP memeriksa bukti yang cukup. Kasus arsip saja dan hubungan kewajiban tidak valid memerlukan penanganan LPMPP sesuai alur yang berwenang. [Aturan bisnis BR-14-01–BR-14-19](PHASE-14-BUSINESS-RULES.md)
@@ -227,7 +231,7 @@ Program Studi dapat digunakan sebagai referensi pengisian.
 -   Business rules penting memiliki automated tests.
 
 
-## Revisi disetujui: homepage monitoring, SK dan reminder Monev
+## Revisi historis: homepage monitoring, SK dan reminder Monev
 
 Kontrak ini menggantikan ketentuan fase sebelumnya mengenai metadata opsional,
 dokumen tanpa jenis, dan belum adanya reminder. Homepage menampilkan monitoring

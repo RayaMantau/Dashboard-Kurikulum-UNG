@@ -15,19 +15,31 @@ class CurriculumMonitoringService
      * @param  Builder<StudyProgram>  $programs  Caller supplies public or authorized internal scope.
      * @return Builder<StudyProgram>
      */
-    public function withCurrentCurriculum(Builder $programs): Builder
+    public function withCurrentCurriculum(Builder $programs, bool $localDownloads = false): Builder
     {
-        return $programs->with(['faculty:id,name,is_active', 'curricula' => fn (HasMany $query) => $query
-            ->select(['id', 'study_program_id', 'name', 'year', 'effective_year', 'version_number', 'ratified_at', 'external_document_url'])
-            ->where('status', CurriculumStatus::PUBLISHED)
-            ->orderByDesc('published_at')->orderByDesc('id')->limit(1)->withCount(['documents' => fn (Builder $query) => $query->where('document_type', Document::CURRICULUM)])]);
+        return $programs->with(['faculty:id,name,is_active', 'curricula' => function (HasMany $query) use ($localDownloads): void {
+            $query->select(['id', 'study_program_id', 'name', 'year', 'ratified_at'])
+                ->where('status', CurriculumStatus::PUBLISHED)
+                ->orderByDesc('published_at')->orderByDesc('id')->limit(1);
+
+            if ($localDownloads) {
+                $query->addSelect('status')->with(['documents' => fn (HasMany $documents) => $documents
+                    ->select(['id', 'curriculum_id', 'document_type', 'file_path'])
+                    ->where('document_type', Document::CURRICULUM)->orderByDesc('id')]);
+            } else {
+                $query->addSelect(['effective_year', 'version_number', 'external_document_url'])
+                    ->withCount(['documents' => fn (Builder $documents) => $documents->where('document_type', Document::CURRICULUM)]);
+            }
+        }]);
     }
 
     /** @return Builder<StudyProgram> */
-    public function publicPrograms(): Builder
+    public function publicPrograms(bool $publishedOnly = false): Builder
     {
         return $this->withCurrentCurriculum(StudyProgram::query()->where('is_active', true)
-            ->whereHas('faculty', fn (Builder $query) => $query->where('is_active', true)))
+            ->whereHas('faculty', fn (Builder $query) => $query->where('is_active', true))
+            ->when($publishedOnly, fn (Builder $query): Builder => $query->whereHas('curricula',
+                fn (Builder $curricula): Builder => $curricula->where('status', CurriculumStatus::PUBLISHED))), localDownloads: $publishedOnly)
             ->with('currentMonevCycle.obligations')
             ->orderBy(Faculty::query()->select('name')->whereColumn('faculties.id', 'study_programs.faculty_id'))
             ->orderBy('faculty_id')->orderBy('name')->orderBy('id');

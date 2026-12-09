@@ -20,13 +20,12 @@
         <div id="public-drawer" aria-label="Menu navigasi publik" tabindex="-1">
             <div class="public-drawer-heading"><strong>SIMKUR UNG</strong><button class="public-menu-close" type="button" aria-label="Tutup menu navigasi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
             <nav id="public-navigation" aria-label="Navigasi publik">
-            <ul>
-                <li><a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a></li>
-                <li><a href="{{ route('faculties.index') }}" @if(request()->routeIs('faculties.*')) aria-current="page" @endif>Fakultas</a></li>
-                <li><a href="{{ route('study-programs.index') }}" @if(request()->routeIs('study-programs.*')) aria-current="page" @endif>Program Studi</a></li>
-                <li><a href="{{ route('search') }}" @if(request()->routeIs('search')) aria-current="page" @endif>Cari Mata Kuliah</a></li>
-            </ul>
-        </nav>
+                <ul>
+                    <li><a href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a></li>
+                    <li><a href="{{ route('search') }}" @if(request()->routeIs('search', 'study-programs.curricula.semesters.show')) aria-current="page" @endif>Mata Kuliah</a></li>
+                    <li><span class="public-nav-unavailable" aria-disabled="true">Repositori Dokumen <small>Belum tersedia</small></span></li>
+                </ul>
+            </nav>
         </div>
     </div>
 </header>

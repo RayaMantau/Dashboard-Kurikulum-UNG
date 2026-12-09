@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Beranda dan navigasi publik Phase 15B
+
+Beranda mempertahankan hero dan footer identitas. Ringkasan angka dan cuplikan Fakultas dihapus. Filter GET berlabel berada di atas tabel. Tabel memiliki enam kolom berurutan, yaitu Fakultas, Program Studi, Tahun Perbaikan Kurikulum, Tanggal Pengesahan, Link File Kurikulum dan Monev Kurikulum. Pada layar sempit kontrol membungkus dan area tabel menggulir secara horizontal. Label Repositori Dokumen berstatus Belum tersedia sampai Phase 15C. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
+
 ## Phase 14G — Detail laporan Monev
 
 Detail menampilkan status **Verifikasi Dibatalkan**, keputusan penerimaan asli, waktu, aktor dan alasan pembatalan. Form LPMPP **Batalkan Verifikasi** menjelaskan dampak publikasi, pengajuan ulang dan retensi riwayat. Admin Prodi melihat **Unggah Ulang Laporan**. Form **Rekonsiliasi Pengingat Lama** menunjukkan ID notifikasi, penerima dan data sumber yang tersedia, serta meminta keputusan, alasan dan konfirmasi bukti. [Alur pengguna](USER-FLOW.md)
@@ -411,7 +415,7 @@ Semester dan Dokumen memiliki tombol pada kolom masing-masing. Aksi berisi Edit,
 
 Struktur Semester menyediakan Edit Semester dan Kelola Mata Kuliah per semester. Hapus hanya pada Edit Semester dalam Zona Berbahaya, dengan konfirmasi checkbox wajib untuk semester kosong. Server tetap memeriksa izin dan keterisian semester.
 
-### Current homepage monitoring revision
+### Historical homepage monitoring revision (before Phase 15B)
 
 The latest-curriculum card section is replaced with the shared seven-column
 monitoring table (Faculty is a separate column). Document/external links are

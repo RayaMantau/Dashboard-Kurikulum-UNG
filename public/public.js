@@ -70,3 +70,23 @@ if (drawer && trigger && overlay) {
     window.addEventListener('pageshow', sync);
     sync();
 }
+
+const curriculumFaculty = document.querySelector('#curriculum-faculty');
+const curriculumProgram = document.querySelector('#curriculum-program');
+const curriculumOptions = document.querySelector('#curriculum-program-options');
+
+if (curriculumFaculty && curriculumProgram && curriculumOptions) {
+    const updateProgramOptions = () => {
+        const selected = curriculumProgram.value;
+        const faculty = curriculumFaculty.value;
+        const matching = [...curriculumOptions.content.querySelectorAll('option')]
+            .filter(option => !faculty || option.dataset.faculty === faculty)
+            .map(option => option.cloneNode(true));
+
+        curriculumProgram.replaceChildren(curriculumProgram.options[0], ...matching);
+        curriculumProgram.value = matching.some(option => option.value === selected) ? selected : '';
+    };
+
+    curriculumFaculty.addEventListener('change', updateProgramOptions);
+    window.addEventListener('pageshow', updateProgramOptions);
+}

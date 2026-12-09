@@ -78,7 +78,7 @@ class PublicPortalIntegrationTest extends TestCase
             $before[$table] = DB::table($table)->orderBy('id')->get()->toJson();
         }
         $links = [
-            'home' => ['faculties.index', 'faculties.show', 'study-programs.index', 'search'],
+            'home' => $status === CurriculumStatus::PUBLISHED ? ['search', 'study-programs.curricula.show'] : ['search'],
             'faculties.index' => ['faculties.show'],
             'faculties.show' => ['study-programs.show'],
             'study-programs.index' => ['study-programs.show'],

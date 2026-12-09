@@ -1,5 +1,9 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Alur Beranda Phase 15B
+
+Pengunjung memilih Fakultas, Program Studi atau keduanya, lalu menekan Terapkan Filter. Setelah mengganti Fakultas, pilihan Prodi yang berbeda induk dikosongkan. Tanpa JavaScript, pilih Semua Program Studi dan terapkan Fakultas baru untuk memuat pilihan Prodi. Reset Filter membuka seluruh publikasi aktif pada halaman pertama. Nama kurikulum mengarah ke detail dan PDF lokal yang tersedia dapat diunduh. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
+
 ## Phase 14G — Batalkan verifikasi dan periksa pengingat lama
 
 1. LPMPP membuka detail laporan yang diterima dan belum digunakan, lalu memilih **Batalkan Verifikasi**, mengisi alasan dan mengonfirmasi.
@@ -353,7 +357,7 @@ Daftar Kurikulum -> kolom Semester -> Struktur Semester -> Kelola Mata Kuliah pa
 Daftar Kurikulum -> kolom Dokumen -> dokumen kurikulum. Riwayat dan Ajukan Review tetap pada kolom Aksi. Edit Semester -> Zona Berbahaya -> konfirmasi -> Hapus Semester kosong. Semester berisi mata kuliah tidak dapat dihapus. Kurikulum terkunci hanya memiliki akses baca pada struktur/dokumen. Master Course pada sidebar berbeda dari CurriculumCourse assignment; snapshot dan workflow tidak berubah.
 
 
-## Revisi disetujui: homepage monitoring, SK dan reminder Monev
+## Revisi historis: homepage monitoring, SK dan reminder Monev
 
 Kontrak ini menggantikan ketentuan fase sebelumnya mengenai metadata opsional,
 dokumen tanpa jenis, dan belum adanya reminder. Homepage menampilkan monitoring

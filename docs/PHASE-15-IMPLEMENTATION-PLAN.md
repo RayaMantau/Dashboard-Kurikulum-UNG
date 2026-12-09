@@ -13,7 +13,7 @@ Phase 15A completed static review. Every phase below requires implementation aut
 | 15F · Internal Workflow Refinement | Can start isolated logout diagnosis earlier. Land year and Semester changes against the integrated workflow before 15G. | Evidence-based logout correction if needed, mandatory year and scoped Semester entry. |
 | 15G · Integration, Security & Regression | All feature phases | Full regression and release-candidate evidence, including direct upgrade from the old tag. |
 
-Retain stakeholder phase order. Record the 15B repository target and the six-column local PDF slot early. Land the repository link with its functioning 15C route, or use a valid minimal repository landing page if 15B is demonstrated independently. Link the new inline viewer only after 15E. During 15B keep the PDF column honest with an available safe status or an existing authorized document action clearly identified as such. A partial-phase snapshot is a development candidate. If guarded logout investigation establishes continued authentication after logout, prioritize the focused correction and regression ahead of 15F.
+Retain stakeholder phase order. Record the 15B repository target and the six-column local PDF slot early. Phase 15B labels the repository Belum tersedia and supplies no URL. Activate the link with the functioning 15C route. Link the new inline viewer only after 15E. During 15B keep the PDF column honest with an available safe status or an existing authorized document action clearly identified as such. A partial-phase snapshot is a development candidate. If guarded logout investigation establishes continued authentication after logout, prioritize the focused correction and regression ahead of 15F.
 
 ## 15B · Public Portal Redesign
 

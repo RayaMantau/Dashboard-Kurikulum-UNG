@@ -12,6 +12,7 @@ use App\Models\Faculty;
 use App\Models\Notification;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Services\Curriculum\MonevCycleService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -24,10 +25,8 @@ class PublicHomepageTest extends TestCase
     public function test_guest_homepage_has_public_shell_and_empty_database_is_safe(): void
     {
         $this->get(route('home'))->assertOk()->assertViewIs('public.home')
-            ->assertViewHas('statistics', ['Fakultas Aktif' => 0, 'Program Studi Aktif' => 0, 'Kurikulum Aktif' => 0])
             ->assertSee('SIMKUR UNG')->assertSee('Universitas Negeri Gorontalo')
-            ->assertSee('Belum ada fakultas aktif yang tersedia.')
-            ->assertSee('Belum ada Program Studi yang tersedia.')
+            ->assertSee('Tidak ada kurikulum aktif pada halaman ini.')
             ->assertSee('href="'.route('login').'"', false)
             ->assertSee('href="'.asset('public.css').'"', false)
             ->assertDontSee('internal-sidebar')->assertDontSee('internal.css')->assertDontSee('Laravel');
@@ -59,7 +58,7 @@ class PublicHomepageTest extends TestCase
         $this->get(route('dashboard'))->assertForbidden();
     }
 
-    public function test_statistics_and_previews_exclude_nonpublic_statuses_and_inactive_parents(): void
+    public function test_table_excludes_nonpublic_statuses_and_inactive_parents(): void
     {
         $faculty = Faculty::factory()->create(['name' => 'Fakultas Terbuka', 'is_active' => true]);
         $inactiveFaculty = Faculty::factory()->create(['name' => 'HiddenFacultyName', 'is_active' => false]);
@@ -72,8 +71,7 @@ class PublicHomepageTest extends TestCase
         foreach ([$inactiveProgram, $hiddenParent] as $hidden) {
             Curriculum::factory()->create(['study_program_id' => $hidden->id, 'status' => CurriculumStatus::PUBLISHED, 'name' => 'HiddenPublished-'.$hidden->id]);
         }
-        $response = $this->get(route('home', ['status' => 'draft', 'faculty_id' => $inactiveFaculty->id, 'study_program_id' => $inactiveProgram->id]))->assertOk()
-            ->assertViewHas('statistics', ['Fakultas Aktif' => 1, 'Program Studi Aktif' => 1, 'Kurikulum Aktif' => 1])
+        $response = $this->get(route('home', ['status' => 'draft']))->assertOk()
             ->assertSee('Version-published')->assertSee('Fakultas Terbuka')->assertSee('Program Terbuka')
             ->assertDontSee('HiddenFacultyName')->assertDontSee('HiddenProgramName')->assertDontSee('HiddenParentProgram')->assertDontSee('HiddenPublished-');
         foreach (CurriculumStatus::cases() as $status) {
@@ -84,7 +82,6 @@ class PublicHomepageTest extends TestCase
         $this->assertCount(1, $response->viewData('faculties'));
         $this->assertCount(1, $response->viewData('programs')->getCollection()->flatMap->curricula);
         $this->actingAs(User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]))->get(route('home'))
-            ->assertViewHas('statistics', ['Fakultas Aktif' => 1, 'Program Studi Aktif' => 1, 'Kurikulum Aktif' => 1])
             ->assertDontSee('Version-draft')->assertDontSee('Version-approved');
     }
 
@@ -94,10 +91,10 @@ class PublicHomepageTest extends TestCase
         Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::PUBLISHED, 'name' => 'VisibleThenHidden']);
         $this->get(route('home'))->assertSee('VisibleThenHidden');
         $program->update(['is_active' => false]);
-        $this->get(route('home'))->assertDontSee('VisibleThenHidden')->assertViewHas('statistics', ['Fakultas Aktif' => 1, 'Program Studi Aktif' => 0, 'Kurikulum Aktif' => 0]);
+        $this->get(route('home'))->assertDontSee('VisibleThenHidden');
         $program->update(['is_active' => true]);
         $program->faculty->update(['is_active' => false]);
-        $this->get(route('home'))->assertDontSee('VisibleThenHidden')->assertViewHas('statistics', ['Fakultas Aktif' => 0, 'Program Studi Aktif' => 0, 'Kurikulum Aktif' => 0]);
+        $this->get(route('home'))->assertDontSee('VisibleThenHidden');
     }
 
     public function test_previews_are_limited_and_deterministically_ordered_without_limiting_counts(): void
@@ -109,8 +106,8 @@ class PublicHomepageTest extends TestCase
             $program = StudyProgram::factory()->create(['faculty_id' => $faculty->id]);
             $ids[] = Curriculum::factory()->create(['study_program_id' => $program->id, 'status' => CurriculumStatus::PUBLISHED, 'published_at' => now(), 'name' => 'Versi '.$number])->id;
         }
-        $response = $this->get(route('home'))->assertOk()->assertViewHas('statistics', ['Fakultas Aktif' => 8, 'Program Studi Aktif' => 8, 'Kurikulum Aktif' => 8]);
-        $this->assertSame(['Fakultas 01', 'Fakultas 02', 'Fakultas 03', 'Fakultas 04', 'Fakultas 05', 'Fakultas 06'], $response->viewData('faculties')->pluck('name')->all());
+        $response = $this->get(route('home'))->assertOk();
+        $this->assertCount(8, $response->viewData('faculties'));
         $this->assertSame($ids, $response->viewData('programs')->getCollection()->flatMap->curricula->pluck('id')->all());
         Curriculum::whereKey($ids[0])->update(['published_at' => now()->addMinute()]);
         $this->assertSame($ids[0], $this->get(route('home'))->viewData('programs')->first()->curricula->first()->id);
@@ -143,32 +140,95 @@ class PublicHomepageTest extends TestCase
         }
     }
 
-    public function test_navigation_has_no_broken_future_links_and_accessible_menu_markup(): void
+    public function test_navigation_and_table_match_the_intermediate_public_portal(): void
     {
-        $response = $this->get(route('home'))->assertOk()->assertSee('href="'.route('home').'"', false)
-            ->assertSee('class="menu-toggle"', false)
-            ->assertSee('id="public-navigation"', false)->assertSee('aria-label="Navigasi publik"', false)
-            ->assertSee('href="'.route('faculties.index').'"', false)->assertSee('id="ringkasan"', false)
-            ->assertSee('href="'.route('search').'"', false)->assertSee('Cari Mata Kuliah')->assertDontSee('Segera');
-        $response->assertSee('href="'.route('study-programs.index').'"', false);
-        foreach (['/register'] as $path) {
-            $response->assertDontSee('href="'.url($path).'"', false)->assertDontSee('href="'.$path.'"', false);
+        $program = StudyProgram::factory()->create();
+        Curriculum::factory()->for($program)->create(['status' => CurriculumStatus::PUBLISHED, 'name' => 'Kurikulum Metadata', 'year' => 2018,
+            'effective_year' => 2025, 'ratified_at' => null]);
+        $response = $this->get(route('home'))->assertOk()->assertSee('Kurikulum Aktif Terbaru')
+            ->assertDontSee('Kurikulum dalam angka')->assertDontSee('Fakultas di UNG')
+            ->assertSee('Belum ditetapkan')->assertSee('PDF belum tersedia')->assertDontSee('2025')
+            ->assertDontSee('href="#"', false);
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($response->getContent());
+        $xpath = new \DOMXPath($dom);
+        $headings = iterator_to_array($xpath->query('//table/thead/tr/th'));
+        $this->assertSame([
+            'Fakultas', 'Program Studi', 'Tahun Perbaikan Kurikulum', 'Tanggal Pengesahan', 'Link File Kurikulum', 'Monev Kurikulum',
+        ], array_map(fn (\DOMNode $node): string => trim($node->textContent), $headings));
+        $this->assertSame('2018', trim($xpath->query('//tbody/tr/td[2]')->item(0)->textContent));
+        $this->assertSame(3, $xpath->query('//nav[@id="public-navigation"]//li')->length);
+        $this->assertSame(2, $xpath->query('//nav[@id="public-navigation"]//a')->length);
+        $this->assertSame(1, $xpath->query('//nav[@id="public-navigation"]//a[@aria-current="page" and normalize-space(.)="Beranda"]')->length);
+        $this->assertSame(1, $xpath->query('//nav[@id="public-navigation"]//a[normalize-space(.)="Mata Kuliah" and @href="'.route('search').'"]')->length);
+        $this->assertSame(1, $xpath->query('//nav[@id="public-navigation"]//span[@aria-disabled="true" and contains(., "Repositori Dokumen")]')->length);
+    }
+
+    public function test_filters_apply_before_pagination_and_options_follow_the_active_faculty(): void
+    {
+        $faculty = Faculty::factory()->create(['name' => 'Fakultas A']);
+        $other = StudyProgram::factory()->create(['name' => 'Prodi B']);
+        $empty = StudyProgram::factory()->for($faculty)->create(['name' => 'Prodi Belum Terbit']);
+        Curriculum::factory()->for($other)->create(['status' => CurriculumStatus::PUBLISHED]);
+        Curriculum::factory()->for($empty)->create(['status' => CurriculumStatus::ARCHIVED]);
+        $programs = StudyProgram::factory()->count(16)->for($faculty)->create(['name' => 'Prodi A']);
+        foreach ($programs as $program) {
+            Curriculum::factory()->for($program)->create(['status' => CurriculumStatus::PUBLISHED]);
         }
-        $response->assertDontSee('<form', false)->assertDontSee('type="search"', false)->assertDontSee('href="#"', false);
-        $this->assertStringContainsString('header', $response->getContent());
-        $response->assertSee('<main id="main"', false)->assertSee('<footer', false);
+        $filter = ['faculty_id' => $faculty->id];
+        $first = $this->get(route('home', $filter))->assertOk()->assertSee('16 kurikulum aktif ditemukan.')
+            ->assertSee('href="'.route('home').'#curriculum-title">Reset Filter', false);
+        $page = $first->viewData('programs');
+        $this->assertSame($programs->take(15)->modelKeys(), $page->pluck('id')->all());
+        $this->assertStringContainsString('faculty_id='.$faculty->id, $page->nextPageUrl());
+        $this->assertStringContainsString('#curriculum-title', $page->nextPageUrl());
+        $this->assertSame([$programs->last()->id], $this->get($page->nextPageUrl())->assertOk()->viewData('programs')->pluck('id')->all());
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($first->getContent());
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame(0, $xpath->query('//select[@id="curriculum-program"]/option[@value="'.$other->id.'"]')->length);
+        $this->assertSame(1, $xpath->query('//select[@id="curriculum-program"]/option[@value="'.$empty->id.'"]')->length);
+        $this->assertSame(17, $this->get(route('home'))->assertOk()->viewData('programs')->total());
+        foreach ([[], $filter] as $selection) {
+            $combined = $this->get(route('home', $selection + ['study_program_id' => $programs->first()->id]))->assertOk();
+            $this->assertSame([$programs->first()->id], $combined->viewData('programs')->pluck('id')->all());
+            $this->assertSame($programs->first()->id, $combined->viewData('programId'));
+        }
+        $this->get(route('home', $filter + ['study_program_id' => $empty->id]))
+            ->assertOk()->assertSee('0 kurikulum aktif ditemukan.')->assertSee('Tidak ada kurikulum aktif pada halaman ini.');
+    }
+
+    public function test_invalid_filters_never_fall_back_to_an_unfiltered_result(): void
+    {
+        $visible = Curriculum::factory()->create(['status' => CurriculumStatus::PUBLISHED, 'name' => 'Visible Curriculum']);
+        $inactiveFaculty = Faculty::factory()->create(['is_active' => false]);
+        $hiddenParent = StudyProgram::factory()->for($inactiveFaculty)->create();
+        $inactiveProgram = StudyProgram::factory()->create(['is_active' => false]);
+        $otherFaculty = Faculty::factory()->create();
+        foreach ([
+            'faculty_id=987654', 'faculty_id=-1', 'faculty_id[]=1', 'faculty_id=abc', 'study_program_id=987654',
+            'study_program_id[]=1', 'faculty_id='.$inactiveFaculty->id, 'study_program_id='.$inactiveProgram->id,
+            'study_program_id='.$hiddenParent->id, 'faculty_id='.$otherFaculty->id.'&study_program_id='.$visible->study_program_id,
+            'faculty_id='.$otherFaculty->id.'&faculty_id='.$visible->studyProgram->faculty_id,
+            'study_program_id[]=1&study_program_id='.$visible->study_program_id,
+        ] as $query) {
+            $this->get(route('home').'?'.$query)->assertUnprocessable()->assertDontSee('Visible Curriculum')
+                ->assertSee('aria-invalid="true"', false)->assertViewHas('programs', null);
+        }
     }
 
     public function test_preview_text_is_escaped_and_queries_do_not_grow_with_records(): void
     {
         $program = StudyProgram::factory()->create(['name' => '<script>PROGRAM</script>']);
         $program->faculty->update(['name' => '<script>FACULTY</script>']);
-        $first = Curriculum::factory()->create(['study_program_id' => $program->id, 'name' => '<script>CURRICULUM</script>', 'status' => CurriculumStatus::PUBLISHED]);
+        $first = Curriculum::factory()->withRatification()->create(['study_program_id' => $program->id, 'name' => '<script>CURRICULUM</script>', 'published_at' => now(), 'status' => CurriculumStatus::PUBLISHED]);
+        app(MonevCycleService::class)->initialize($program, $first);
         DB::enableQueryLog();
         DB::flushQueryLog();
         $this->get(route('home'))->assertOk()->assertSee($first->name)->assertDontSee('<script>CURRICULUM</script>', false)
             ->assertDontSee('<script>FACULTY</script>', false)->assertDontSee('<script>PROGRAM</script>', false);
         $count = count(DB::getQueryLog());
+        $this->assertSame(9, $count);
         DB::disableQueryLog();
         Curriculum::factory()->count(10)->create(['status' => CurriculumStatus::PUBLISHED]);
         DB::enableQueryLog();

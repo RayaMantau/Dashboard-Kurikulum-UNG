@@ -72,6 +72,8 @@ class MonevProgressTest extends TestCase
                 ->assertDontSee('Menunggu Verifikasi')->assertDontSee('Perlu Resolusi LPMPP')
                 ->assertDontSee('RAHASIA')->assertDontSee(route('internal.monev-reports.show', [$program, $reconstruction]), false);
         }
+        $this->get(route('home', ['study_program_id' => $outside->study_program_id]))
+            ->assertOk()->assertSee('Belum dapat dihitung')->assertDontSee('Perlu Resolusi LPMPP');
     }
 
     public function test_verified_changes_are_incomplete_and_queries_are_batched(): void

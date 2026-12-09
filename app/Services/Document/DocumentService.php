@@ -169,6 +169,21 @@ class DocumentService
         return $this->streamDocument($document);
     }
 
+    public function hasLocalCurriculumPdf(Document $document): bool
+    {
+        if ($document->document_type !== Document::CURRICULUM || ! $this->hasSafePath($document)) {
+            return false;
+        }
+
+        try {
+            return Storage::disk('documents')->fileExists($document->file_path);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
+    }
+
     private function streamDocument(Document $document): StreamedResponse
     {
         abort_unless($this->hasSafePath($document), 404);

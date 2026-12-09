@@ -149,8 +149,8 @@ class PublicStudyProgramTest extends TestCase
         $this->get(route('faculties.show', $program->faculty->slug))->assertOk()
             ->assertSee('href="'.route('study-programs.show', $program->slug).'"', false)
             ->assertDontSee('href="'.route('study-programs.show', $hidden->slug).'"', false);
-        $this->get(route('home'))->assertOk()->assertSee('href="'.route('study-programs.index').'"', false)
-            ->assertSee('href="'.route('faculties.index').'"', false)
+        $this->get(route('home'))->assertOk()->assertDontSee('href="'.route('study-programs.index').'"', false)
+            ->assertDontSee('href="'.route('faculties.index').'"', false)
             ->assertSee('href="'.route('search').'"', false)->assertDontSee('Segera');
     }
 

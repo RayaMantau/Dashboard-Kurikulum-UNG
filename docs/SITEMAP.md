@@ -1,5 +1,9 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Navigasi publik Phase 15B
+
+Header desktop dan menu seluler berbagi Beranda (`home`, `/`), Mata Kuliah (`search`, `/search`) dan Repositori Dokumen (label nonaktif, direncanakan pada `/repositori-dokumen`). Masuk tetap terpisah. Seluruh rute publik pada inventaris Phase 8 dan tautan langsung `monitoring.index` tetap tersedia sesuai otorisasi. [Validasi Phase 15B](PHASE-15B-VALIDATION.md)
+
 ## Phase 14G — Aksi LPMPP pada detail laporan
 
 Tambahkan aksi pada detail kewajiban `/internal/program-studi/{studyProgram}/monev/{obligation}`.
@@ -201,7 +205,7 @@ Upload/delete dokumen tetap hanya melalui area internal.
 -   `/university-admin/riwayat`
 -   `/university-admin/settings`
 
-## Navigasi Public
+## Navigasi Public sebelum Phase 15B
 
 Phase 8B: **Beranda** menuju `home`; **Fakultas** menuju `faculties.index`, dengan
 active state pada direktori/detail. Sejak Phase 8C **Program Studi** aktif menuju
@@ -214,7 +218,7 @@ Tanpa JavaScript, navigasi tetap terlihat. Beranda menyediakan CTA pencarian.
 Hasil pencarian memakai snapshot dalam konteks Curriculum/Semester; tidak ada
 halaman detail global master Course.
 
-### Current monitoring entry
+### Historical monitoring navigation
 
 Homepage now contains the monitoring table. `/monitoring-kurikulum` remains a
 GET compatibility page, but is absent from both desktop/mobile navbar. No new

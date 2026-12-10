@@ -137,7 +137,9 @@ class DocumentRepositoryTest extends TestCase
             $this->head($privateUrl, $headers)->assertNotFound()->assertHeaderMissing('Content-Disposition');
         }
 
-        $this->get(route('home'))->assertOk()->assertSee($url, false)->assertDontSee($this->publicUrl($current, $internal), false);
+        $viewerUrl = fn (Document $pdf): string => route('study-programs.curricula.documents.viewer',
+            [$current->studyProgram->slug, $current, $pdf, 'from' => 'home', 'page' => 1]);
+        $this->get(route('home'))->assertOk()->assertSee($viewerUrl($document))->assertDontSee($viewerUrl($internal));
         $this->get(route('study-programs.curricula.show', [$current->studyProgram->slug, $current]))->assertOk()
             ->assertSee('Downloadable')->assertDontSee('Internal ordinary')->assertDontSee('Confidential title')->assertDontSee('Unclassified');
         Storage::disk('documents')->delete($document->file_path);

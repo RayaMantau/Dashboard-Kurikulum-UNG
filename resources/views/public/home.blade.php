@@ -68,7 +68,8 @@
                 @if($programs->isEmpty())
                     <p class="public-empty">Tidak ada kurikulum aktif pada halaman ini.</p>
                 @else
-                    <x-monitoring-table :programs="$programs" :homepage="true" :download-ids="$downloadIds" />
+                    <x-monitoring-table :programs="$programs" :homepage="true" :download-ids="$downloadIds"
+                        :viewer-context="array_filter(['from' => 'home', 'faculty_id' => $facultyId, 'study_program_id' => $programId, 'page' => $programs->currentPage()])" />
                 @endif
                 <x-public.pagination :paginator="$programs" label="kurikulum aktif" />
             @endif

@@ -39,17 +39,25 @@
             @if($results->isEmpty())
                 <p class="public-empty">Tidak ada mata kuliah yang sesuai dengan pencarian.</p>
             @else
+                @php($viewerContext = ['from' => 'search', 'page' => $results->currentPage(), ...array_filter($filters, fn ($value) => $value !== '')])
                 <div class="faculty-grid">
                     @foreach($results as $result)
+                        @php($rpsParameters = \App\Services\Document\RpsAccess::available($result->rpsDocument) ? [$result->curriculum->studyProgram->slug, $result->curriculum_id, $result, $result->rpsDocument] : null)
                         <article class="curriculum-card">
                             <span class="public-badge {{ $result->curriculum->status === \App\Enums\CurriculumStatus::ARCHIVED ? 'public-badge-archive' : '' }}">{{ $result->curriculum->status === \App\Enums\CurriculumStatus::ARCHIVED ? 'Arsip' : 'Kurikulum Aktif' }}</span>
-                            <h3>{{ $result->course_code }} — {{ $result->course_name }}</h3>
+                            <h3>{{ $result->course_code }} —
+                                @if($rpsParameters)
+                                    <a href="{{ route('study-programs.curricula.rps.viewer', [...$rpsParameters, ...$viewerContext]) }}">{{ $result->course_name }}</a>
+                                @else
+                                    {{ $result->course_name }}
+                                @endif
+                            </h3>
                             <p>{{ $result->sks }} SKS · {{ $result->course_type->label() }}</p>
                             <p>{{ $result->curriculum->studyProgram->name }} — {{ $result->curriculum->studyProgram->faculty->name }}</p>
                             <p>{{ $result->curriculum->name }} · Tahun {{ $result->curriculum->year }} &middot; Versi {{ $result->curriculum->version_number }}</p>
                             <p>Semester {{ $result->semester->semester_number }} — {{ $result->semester->name }}</p>
                             <a class="public-card-link" href="{{ route('study-programs.curricula.semesters.show', [$result->curriculum->studyProgram->slug, $result->curriculum_id, $result->semester_id]) }}" aria-label="Lihat semester untuk {{ $result->course_code }} pada {{ $result->curriculum->name }}">Lihat Semester <span aria-hidden="true">&rarr;</span></a>
-                            <x-public.rps-action :assignment="$result" :study-program="$result->curriculum->studyProgram" />
+                            <x-public.rps-action :assignment="$result" :parameters="$rpsParameters" :viewer-context="$viewerContext" />
                         </article>
                     @endforeach
                 </div>

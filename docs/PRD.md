@@ -1,5 +1,11 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Penampil PDF Phase 15E
+
+Pengunjung dapat melihat PDF kurikulum yang memenuhi syarat dari Kurikulum Aktif Terbaru, detail kurikulum, dan Repositori Dokumen. Nama mata kuliah dengan RPS Publik yang tersedia membuka penampil untuk penempatan dan versi tersebut. Pengguna internal dapat melihat RPS dan PDF kurikulum dalam cakupan perannya. Penampil menyediakan aksi Buka PDF dan Unduh PDF. RPS tetap opsional.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## RPS per versi kurikulum
 
 RPS adalah PDF opsional pada penempatan mata kuliah di setiap versi kurikulum. Admin Prodi mengelolanya pada versi Draft atau Revisi di Prodi sendiri. Publik dapat mengunduh RPS berakses Publik pada versi terbit atau arsip yang pernah terbit dan memenuhi syarat akademik. Pembaruan menyalin RPS ke penempatan versi baru dengan penyimpanan mandiri. Pengajuan, persetujuan dan publikasi dapat berjalan tanpa RPS. Phase 15E mencakup penampil PDF.

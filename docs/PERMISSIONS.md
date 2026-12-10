@@ -1,5 +1,11 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Akses penampil PDF Phase 15E
+
+Rute penampil dan konten inline memeriksa identitas dan izin pada setiap permintaan, termasuk HEAD dan GET dengan Range. PDF kurikulum biasa memakai akses publik efektif, termasuk kompatibilitas yang sah. RPS publik memerlukan pilihan Publik eksplisit dan penempatan aktif. Kurikulum terbit atau arsip pernah terbit serta organisasi aktif tetap menjadi syarat. Penampil internal memakai lingkup repositori yang dijelaskan di bawah. SK dan bukti Monev hanya dilayani melalui unduhan internal yang sudah berwenang.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## Akses RPS Phase 15D
 
 Admin Prodi aktif hanya mengubah RPS milik Prodi aktifnya pada versi Draft atau Revisi di Fakultas aktif. Repositori dan unduhan internal menerapkan cakupan PDF kurikulum Phase 15C. Admin Prodi membaca versi sendiri. Kaprodi membaca versi Submitted, Published dan Archived milik Prodi sendiri. Admin Fakultas membaca versi Published dan Archived dalam Fakultas serta Prodi aktif yang berwenang. LPMPP membaca seluruh versi. Anonim hanya mengunduh RPS Publik pada versi terbit atau arsip pernah terbit, pada penempatan dan organisasi aktif.

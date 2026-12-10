@@ -1,5 +1,11 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Alur penampil PDF Phase 15E
+
+Dari Beranda, pilih Lihat PDF pada kolom Link File Kurikulum. Dari Mata Kuliah, pilih nama mata kuliah atau Lihat RPS. Dari repositori publik atau internal, pilih Lihat PDF. Penampil menampilkan konteks versi dan menyediakan aksi Buka PDF (tab baru), Unduh PDF, serta kembali ke asal. Filter dan halaman daftar diteruskan ke tujuan kembali. Admin Prodi, Kaprodi, dan LPMPP juga dapat membuka penampil dari detail kurikulum yang berwenang. Jika berkas hilang, pengguna melihat status PDF belum tersedia.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## Alur RPS Phase 15D
 
 Admin Prodi membuka Mata Kuliah Kurikulum, memilih Edit / RPS, lalu mengunggah, mengubah akses, mengganti, atau melepas RPS. Pemindahan semester mempertahankan RPS. Perubahan akademik menampilkan pengingat peninjauan. Kaprodi membaca RPS saat review dan LPMPP membaca RPS sebelum publikasi. Pengunjung memakai Unduh RPS dari Mata Kuliah, detail kurikulum, detail semester, atau Repositori Dokumen. Admin Prodi dapat memperbarui RPS versi terbit melalui draft pembaruan yang menyalin berkas sumber.

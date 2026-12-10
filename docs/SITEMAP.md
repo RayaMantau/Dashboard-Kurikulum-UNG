@@ -1,5 +1,11 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Rute penampil PDF Phase 15E
+
+Pada rute bersarang, nama `study-programs.curricula.documents.viewer`, `study-programs.curricula.rps.viewer`, `internal.documents.viewer`, dan `internal.rps.viewer` membuka penampil. Sufiks URL `/content` dan nama `.content` melayani PDF inline. Sufiks `/download` tetap melayani lampiran. Beranda kembali ke Kurikulum Aktif Terbaru, Mata Kuliah dan repositori kembali ke daftar, dan tautan dari detail internal kembali ke rute detail yang sesuai dengan peran.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## Rute RPS Phase 15D
 
 Pengelolaan RPS ada pada halaman Edit Mata Kuliah di `admin.curricula.courses.edit`, dengan perubahan melalui `admin.curricula.courses.rps.*`. Aksi `study-programs.curricula.rps.download` memerlukan slug Prodi, kurikulum, penempatan, dan RPS. `internal.rps.download` memerlukan kurikulum, penempatan, dan RPS serta otorisasi sesi. RPS muncul dalam Repositori Dokumen yang ada dan dapat difilter dengan `type=rps`.

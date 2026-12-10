@@ -1,5 +1,11 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Penampil PDF Phase 15E
+
+Layout publik memakai header SIMKUR UNG, navigasi, Masuk, dan tema maroon. Layout internal memakai shell aplikasi dan breadcrumb yang ada. Nama dokumen, Fakultas, Program Studi, status, dan versi tampil di atas iframe berlabel. Tanggal dan tahun ditampilkan berdasarkan data yang tercatat. Aksi keyboard Buka PDF, Unduh PDF, dan Kembali berada di luar iframe sehingga tetap tersedia saat browser gagal menampilkan PDF. Halaman berkas tidak tersedia menampilkan status dan navigasi kembali tanpa iframe.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## Tampilan RPS Phase 15D
 
 Daftar Mata Kuliah Kurikulum menampilkan ketersediaan dan akses RPS. Halaman Edit Mata Kuliah menampilkan konteks versi, semester, SKS, metadata RPS, formulir PDF 10 MiB, pilihan akses, dan aksi hapus. Halaman publik memakai label Unduh RPS atau RPS belum tersedia. Repositori menampilkan kode dan nama snapshot mata kuliah, versi, Fakultas dan Prodi. RPS menggunakan kontrol formulir, tabel responsif dan navigasi keyboard yang sudah ada.

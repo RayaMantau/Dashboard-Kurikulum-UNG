@@ -80,11 +80,13 @@
                                 @endauth
                             @elseif($document->document_type === \App\Models\RpsDocument::TYPE)
                                 @if($document->rps_available)
+                                    <a class="public-card-link" href="{{ route('study-programs.curricula.rps.viewer', [$document->slug, $document->curriculum_id, $document->assignment_id, $document->id, 'from' => 'repository', 'page' => $documents->currentPage(), ...$filters]) }}">Lihat PDF</a>
                                     <a class="public-card-link" href="{{ route('study-programs.curricula.rps.download', [$document->slug, $document->curriculum_id, $document->assignment_id, $document->id]) }}">Unduh RPS</a>
                                 @else
                                     RPS belum tersedia
                                 @endif
                             @else
+                                <a class="public-card-link" href="{{ route('study-programs.curricula.documents.viewer', [$document->slug, $document->curriculum_id, $document->id, 'from' => 'repository', 'page' => $documents->currentPage(), ...$filters]) }}">Lihat PDF</a>
                                 <a class="public-card-link" href="{{ route('study-programs.curricula.documents.download', [$document->slug, $document->curriculum_id, $document->id]) }}">Unduh PDF Kurikulum</a>
                             @endif
                         </article>

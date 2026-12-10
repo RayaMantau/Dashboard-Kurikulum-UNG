@@ -1,5 +1,11 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Persiapan penampil PDF Phase 15E
+
+Kandidat Phase 15E memakai disk lokal privat yang sudah dikonfigurasi dan tidak menambah migrasi. Dalam uji rilis gabungan yang disetujui, pastikan root dokumen berada di luar document root. Periksa konfigurasi framing, CSP, cache, kompresi dan buffering pada PHP, Apache/cPanel, serta proxy jika ada. Uji streaming 10 MiB, HEAD, GET dengan Range, dan respons setelah logout. Lakukan QA pembacaan PDF di perangkat target sebelum menandatangani rilis. Phase 15E hanya diotorisasi untuk pengembangan lokal.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## Persiapan upgrade RPS Phase 15D
 
 Gunakan basis data dan penyimpanan disposable untuk rehearsals. Kandidat menambah `rps_documents` dan subdirektori `rps/` pada disk privat `documents`. Sertakan basis data, audit dan seluruh disk privat dalam rencana backup dan restore. Verifikasi PHP `upload_max_filesize`, `post_max_size` dan batas web server dapat menerima satu RPS 10 MiB beserta overhead formulir. Sebelum ada unggahan, rollback migrasi dapat diuji pada salinan terisolasi. Setelah ada RPS, pemulihan perlu mengoordinasikan backup dan restore basis data dan berkas. Phase 15D berlaku untuk pengembangan lokal.

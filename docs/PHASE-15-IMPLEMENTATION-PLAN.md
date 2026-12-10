@@ -9,7 +9,7 @@ Phase 15A completed static review. Every phase below requires implementation aut
 | 15B · Public Portal Redesign | Explicit approval to start | Three public primary labels, homepage filters and exact six columns. Old public routes and Monev semantics continue to work. |
 | 15C · Document Classification & Repository | 15B route contract and owner disposition of legacy classification exceptions | Public query projection and internal controls use the same file policy as the existing download. Safe legacy continuity is demonstrated. |
 | 15D · RPS Management & Versioning | 15C visibility contract | Optional version-owned RPS, scoped mutations, independent cloning and preserved history. |
-| 15E · Integrated PDF Viewer | 15C and 15D | Same-origin protected inline delivery, compatible downloads and supported mobile fallback. |
+| 15E · Integrated PDF Viewer | 15C and 15D | Same-origin protected inline delivery, compatible downloads, and verified in-page rendering on target browsers and devices. |
 | 15F · Internal Workflow Refinement | Can start isolated logout diagnosis earlier. Land year and Semester changes against the integrated workflow before 15G. | Evidence-based logout correction if needed, mandatory year and scoped Semester entry. |
 | 15G · Integration, Security & Regression | All feature phases | Full regression and release-candidate evidence, including direct upgrade from the old tag. |
 
@@ -44,6 +44,8 @@ Retain stakeholder phase order. Record the 15B repository target and the six-col
 Implementation and local validation results are recorded in [Phase 15D Validation](PHASE-15D-VALIDATION.md). Entry to Phase 15E requires explicit approval.
 
 ## 15E · Integrated PDF Viewer
+
+The local candidate implements native same-origin viewing and preserves attachment URLs. Viewer and content requests independently apply document access policy. HEAD sends metadata only. Authorized GET with Range sends the full PDF with `Accept-Ranges: none`. See [Phase 15E Validation](PHASE-15E-VALIDATION.md) for test evidence and the target-device acceptance status. Any PDF.js addition requires separate owner approval.
 
 **Modules.** Add application viewer pages and separate authorized content endpoints. Reuse the current public download URL and policy across viewer, inline, attachment and range. Link Beranda and RPS-enabled public course results to local viewers. Keep current external URL metadata and required HTTP/HTTPS validation. Use native browser PDF embed with open/download fallback. Follow the agreed deterministic selection order for multiple ordinary PDFs. A move to self-hosted PDF.js requires scoped dependency approval and QA for Vite/worker deployment, CSP, range, accessibility, memory and maintenance.
 

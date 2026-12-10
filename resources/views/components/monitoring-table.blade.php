@@ -1,4 +1,4 @@
-@props(['programs', 'internal' => false, 'homepage' => false, 'downloadIds' => []])
+@props(['programs', 'internal' => false, 'homepage' => false, 'downloadIds' => [], 'viewerContext' => []])
 <div class="monitoring-table-wrap" tabindex="0" role="region" aria-label="Monitoring kurikulum program studi">
     <table class="monitoring-table{{ $homepage ? ' homepage-curriculum-table' : '' }}">
         <caption class="monitoring-caption">Monitoring kurikulum yang sedang dipublikasikan per Program Studi</caption>
@@ -44,7 +44,7 @@
                     <td>
                         @if($homepage)
                             @if($downloadId = $downloadIds[$current->id] ?? null)
-                                <a class="public-button secondary" href="{{ route('study-programs.curricula.documents.download', [$program->slug, $current->id, $downloadId]) }}" aria-label="Unduh PDF {{ $current->name }}">Unduh PDF</a>
+                                <a class="public-button secondary" href="{{ route('study-programs.curricula.documents.viewer', [$program->slug, $current->id, $downloadId, ...$viewerContext]) }}" aria-label="Lihat PDF {{ $current->name }}">Lihat PDF</a>
                             @else
                                 PDF belum tersedia
                             @endif

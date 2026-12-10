@@ -11,7 +11,6 @@ use App\Models\StudyProgram;
 use App\Services\Document\DocumentService;
 use App\Services\Document\RpsAccess;
 use App\Services\Document\RpsService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -50,26 +49,16 @@ class RpsController extends Controller
 
     public function publicDownload(StudyProgram $studyProgram, Curriculum $curriculum, CurriculumCourse $curriculumCourse, RpsDocument $rpsDocument, DocumentService $service): StreamedResponse
     {
-        abort_unless($curriculum->study_program_id === $studyProgram->id, 404);
-        $document = $this->findDocument(RpsAccess::publicDocuments(RpsDocument::query()), $curriculum, $curriculumCourse, $rpsDocument);
-        abort_unless($document && RpsAccess::available($document), 404);
+        $document = RpsAccess::forPublic($studyProgram, $curriculum, $curriculumCourse, $rpsDocument);
 
-        return $service->streamFile($document->file_path, $document->file_name);
+        return $service->streamFile($document->file_path, $document->file_name, expectedSize: $document->file_size);
     }
 
     public function internalDownload(Request $request, Curriculum $curriculum, CurriculumCourse $curriculumCourse, RpsDocument $rpsDocument, DocumentService $service): StreamedResponse
     {
-        $document = $this->findDocument(RpsAccess::internalDocuments(RpsDocument::query(), $request->user()), $curriculum, $curriculumCourse, $rpsDocument);
-        abort_unless($document, 403);
-        abort_unless(RpsAccess::available($document), 404);
+        $document = RpsAccess::forInternal($request->user(), $curriculum, $curriculumCourse, $rpsDocument);
 
-        return $service->streamFile($document->file_path, $document->file_name);
-    }
-
-    private function findDocument(Builder $query, Curriculum $curriculum, CurriculumCourse $assignment, RpsDocument $document): ?RpsDocument
-    {
-        return $query->whereKey($document->id)->where('curriculum_course_id', $assignment->id)
-            ->whereHas('assignment', fn (Builder $assignments) => $assignments->where('curriculum_id', $curriculum->id))->first();
+        return $service->streamFile($document->file_path, $document->file_name, expectedSize: $document->file_size);
     }
 
     private function saved(Curriculum $curriculum, CurriculumCourse $assignment, string $message): RedirectResponse

@@ -200,19 +200,29 @@ class DocumentService
 
     public function downloadForPublic(StudyProgram $studyProgram, Curriculum $curriculum, Document $document): StreamedResponse
     {
-        abort_unless($document->curriculum_id === $curriculum->id
-            && DocumentAccess::publicPdfs(Document::query())->whereKey($document->id)
-                ->whereHas('curriculum', fn ($versions) => $versions->where('study_program_id', $studyProgram->id))->exists(), 404);
+        $this->authorizePublicPdf($studyProgram, $curriculum, $document);
 
         return $this->streamDocument($document);
     }
 
+    public function authorizePublicPdf(StudyProgram $studyProgram, Curriculum $curriculum, Document $document): void
+    {
+        abort_unless($document->curriculum_id === $curriculum->id
+            && DocumentAccess::publicPdfs(Document::query())->whereKey($document->id)
+                ->whereHas('curriculum', fn ($versions) => $versions->where('study_program_id', $studyProgram->id))->exists(), 404);
+    }
+
     public function downloadForRepository(User $actor, Curriculum $curriculum, Document $document): StreamedResponse
+    {
+        $this->authorizeRepositoryDocument($actor, $curriculum, $document);
+
+        return $this->streamDocument($document);
+    }
+
+    public function authorizeRepositoryDocument(User $actor, Curriculum $curriculum, Document $document): void
     {
         abort_unless($document->curriculum_id === $curriculum->id
             && DocumentAccess::internalDocuments(Document::query(), $actor)->whereKey($document->id)->exists(), 403);
-
-        return $this->streamDocument($document);
     }
 
     public function hasLocalCurriculumPdf(Document $document): bool
@@ -221,13 +231,7 @@ class DocumentService
             return false;
         }
 
-        try {
-            return Storage::disk('documents')->fileExists($document->file_path);
-        } catch (Throwable $exception) {
-            report($exception);
-
-            return false;
-        }
+        return $this->canReadPdf($document->file_path);
     }
 
     private function streamDocument(Document $document): StreamedResponse
@@ -238,7 +242,19 @@ class DocumentService
         return $this->streamFile($document->file_path, $document->file_name);
     }
 
-    public function streamFile(string $path, string $filename): StreamedResponse
+    public function canReadPdf(string $path, ?int $expectedSize = null): bool
+    {
+        $stream = $this->openPdf($path, $expectedSize);
+        if (! is_resource($stream)) {
+            return false;
+        }
+
+        fclose($stream);
+
+        return true;
+    }
+
+    public function streamFile(string $path, string $filename, bool $inline = false, ?int $expectedSize = null): StreamedResponse
     {
         $headers = [
             'Content-Type' => 'application/pdf',
@@ -247,19 +263,22 @@ class DocumentService
             'Accept-Ranges' => 'none',
         ];
 
-        try {
-            $disk = Storage::disk('documents');
-            if (request()->isMethod('HEAD')) {
-                abort_unless($disk->fileExists($path), 404);
-
-                return response()->streamDownload(static function (): void {}, $this->safeFilename($filename), $headers);
-            }
-            $stream = $disk->readStream($path);
-        } catch (Throwable $exception) {
-            report($exception);
-            abort(404);
-        }
+        $stream = $this->openPdf($path, $expectedSize);
         abort_unless(is_resource($stream), 404);
+
+        if ($inline) {
+            $headers += [
+                'Content-Length' => (string) fstat($stream)['size'],
+                'Content-Security-Policy' => "frame-ancestors 'self'",
+                'X-Frame-Options' => 'SAMEORIGIN',
+            ];
+        }
+        $disposition = $inline ? 'inline' : 'attachment';
+        if (request()->isMethod('HEAD')) {
+            fclose($stream);
+
+            return response()->streamDownload(static function (): void {}, $this->safeFilename($filename), $headers, $disposition);
+        }
 
         return response()->streamDownload(function () use ($stream): void {
             try {
@@ -267,7 +286,33 @@ class DocumentService
             } finally {
                 fclose($stream);
             }
-        }, $this->safeFilename($filename), $headers);
+        }, $this->safeFilename($filename), $headers, $disposition);
+    }
+
+    /** @return resource|null */
+    private function openPdf(string $path, ?int $expectedSize = null): mixed
+    {
+        try {
+            $disk = Storage::disk('documents');
+            $root = realpath($disk->path(''));
+            $file = realpath($disk->path($path));
+            if ($root === false || $file === false || ! is_file($file)
+                || str_replace('\\', '/', $file) !== str_replace('\\', '/', $root).'/'.$path) {
+                return null;
+            }
+
+            $stream = $disk->readStream($path);
+            if (is_resource($stream) && ($expectedSize === null || fstat($stream)['size'] === $expectedSize)) {
+                return $stream;
+            }
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return null;
     }
 
     public function delete(User $actor, Curriculum $curriculum, Document $document): void

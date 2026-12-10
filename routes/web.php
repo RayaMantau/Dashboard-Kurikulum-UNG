@@ -18,6 +18,7 @@ use App\Http\Controllers\Kaprodi\CurriculumReviewController;
 use App\Http\Controllers\MonevCycleController;
 use App\Http\Controllers\MonevReportController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PdfViewerController;
 use App\Http\Controllers\PublicCurriculumController;
 use App\Http\Controllers\PublicCurriculumMonitoringController;
 use App\Http\Controllers\PublicFacultyController;
@@ -40,6 +41,8 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/monitoring-kurikulum', PublicCurriculumMonitoringController::class)->name('monitoring.index');
 Route::get('/search', PublicSearchController::class)->name('search');
 Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/download', [RpsController::class, 'publicDownload'])->name('study-programs.curricula.rps.download');
+Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}', [PdfViewerController::class, 'publicRps'])->name('study-programs.curricula.rps.viewer');
+Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/content', [PdfViewerController::class, 'publicRps'])->name('study-programs.curricula.rps.content');
 Route::get('/repositori-dokumen', [DocumentRepositoryController::class, 'index'])->name('documents.index');
 Route::get('/fakultas', [PublicFacultyController::class, 'index'])->name('faculties.index');
 Route::get('/fakultas/{faculty:slug}', [PublicFacultyController::class, 'show'])->name('faculties.show');
@@ -49,6 +52,8 @@ Route::get('/prodi/{studyProgram:slug}/kurikulum', [PublicCurriculumController::
 Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}', [PublicCurriculumController::class, 'show'])->name('study-programs.curricula.show');
 Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/semester/{semester}', [PublicCurriculumController::class, 'semester'])->name('study-programs.curricula.semesters.show');
 Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/dokumen/{document}/download', [PublicCurriculumController::class, 'download'])->name('study-programs.curricula.documents.download');
+Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/dokumen/{document}', [PdfViewerController::class, 'publicCurriculum'])->name('study-programs.curricula.documents.viewer');
+Route::get('/prodi/{studyProgram:slug}/kurikulum/{curriculum}/dokumen/{document}/content', [PdfViewerController::class, 'publicCurriculum'])->name('study-programs.curricula.documents.content');
 
 Route::middleware('guest:web')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -62,8 +67,12 @@ Route::middleware('auth:web')->group(function (): void {
 
 Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function (): void {
     Route::get('/internal/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/download', [RpsController::class, 'internalDownload'])->name('internal.rps.download');
+    Route::get('/internal/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}', [PdfViewerController::class, 'internalRps'])->name('internal.rps.viewer');
+    Route::get('/internal/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/content', [PdfViewerController::class, 'internalRps'])->name('internal.rps.content');
     Route::get('/internal/repositori-dokumen', [DocumentRepositoryController::class, 'internal'])->name('internal.documents.index');
     Route::get('/internal/kurikulum/{curriculum}/dokumen/{document}/download', [DocumentRepositoryController::class, 'download'])->name('internal.documents.download');
+    Route::get('/internal/kurikulum/{curriculum}/dokumen/{document}', [PdfViewerController::class, 'internalCurriculum'])->name('internal.documents.viewer');
+    Route::get('/internal/kurikulum/{curriculum}/dokumen/{document}/content', [PdfViewerController::class, 'internalCurriculum'])->name('internal.documents.content');
     Route::get('/internal/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/internal/notifikasi/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('/internal/notifikasi/{notification}/read', [NotificationController::class, 'read'])->whereNumber('notification')->name('notifications.read');

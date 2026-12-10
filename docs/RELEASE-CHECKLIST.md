@@ -1,5 +1,15 @@
 # Release checklist dan manual QA
 
+## Gerbang penampil PDF Phase 15E
+
+- [ ] Konfirmasi rendering dalam halaman pada browser dan perangkat target, termasuk Android dan iOS.
+- [ ] Verifikasi fallback keyboard dan unduhan, serta respons berkas hilang dan akses setelah logout.
+- [ ] Verifikasi header efektif di hosting yang disetujui, khususnya framing same-origin, cache privat, HEAD, dan streaming RPS 10 MiB.
+- [ ] Tinjau keamanan PDF unggahan dan perbarui bukti PDF.js hanya jika alternatif tersebut diotorisasi dan diperlukan.
+- [ ] Dapatkan persetujuan terpisah untuk akses, migrasi, dan deployment produksi.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## Gerbang RPS Phase 15D
 
 Sebelum rilis gabungan, ulangi upgrade dan pemulihan dari tag produksi pada salinan disposable. Periksa batas unggahan efektif, kapasitas dan ketercakupan backup disk privat, kepemilikan setiap salinan versi, dan penolakan unduhan di luar lingkup. Selesaikan keputusan institusional tentang retensi draft dan penarikan darurat. Validasi ulang advisory npm pada Phase 15G. Phase 15D memerlukan persetujuan rilis gabungan sebelum perubahan produksi.

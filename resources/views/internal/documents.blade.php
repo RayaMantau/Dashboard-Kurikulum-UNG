@@ -42,6 +42,7 @@
                         <thead><tr><th scope="col">Judul</th><th scope="col">Fakultas dan Program Studi</th><th scope="col">Versi</th><th scope="col">Akses</th><th scope="col">Aksi</th></tr></thead>
                         <tbody>
                             @foreach($documents as $document)
+                                @php($viewerContext = array_filter(['q' => $search, 'type' => $type, 'page' => $documents->currentPage()], fn ($value) => $value !== ''))
                                 <tr>
                                     <th scope="row">@if($document->course_code){{ $document->course_code }} &mdash; @endif{{ $document->title }}</th>
                                     <td>{{ $document->faculty_name }}<br>{{ $document->program_name }}</td>
@@ -52,11 +53,15 @@
                                     <td>
                                         @if($document->document_type === \App\Models\RpsDocument::TYPE)
                                             @if($document->rps_available)
+                                                <a href="{{ route('internal.rps.viewer', [$document->curriculum_id, $document->assignment_id, $document->id, ...$viewerContext]) }}">Lihat PDF</a><br>
                                                 <a href="{{ route('internal.rps.download', [$document->curriculum_id, $document->assignment_id, $document->id]) }}">Unduh RPS</a>
                                             @else
                                                 RPS belum tersedia
                                             @endif
                                         @else
+                                            @if($document->document_type === \App\Models\Document::CURRICULUM)
+                                                <a href="{{ route('internal.documents.viewer', [$document->curriculum_id, $document->id, ...$viewerContext]) }}">Lihat PDF</a><br>
+                                            @endif
                                             <a href="{{ route('internal.documents.download', [$document->curriculum_id, $document->id]) }}">Unduh PDF</a>
                                         @endif
                                     </td>

@@ -52,6 +52,7 @@
                             <h3>{{ $document->title }}</h3>
                             <p>{{ $document->file_name }}</p>
                             <p>PDF &middot; {{ $document->file_size === null ? 'Ukuran belum tercatat' : ($document->file_size >= 1048576 ? number_format($document->file_size / 1048576, 2, ',', '.').' MB' : number_format($document->file_size / 1024, 2, ',', '.').' KB') }}</p>
+                            <a class="public-card-link" href="{{ route('study-programs.curricula.documents.viewer', [$studyProgram->slug, $curriculum, $document]) }}" aria-label="Lihat PDF {{ $document->title }}">Lihat PDF</a>
                             <a class="public-card-link" href="{{ route('study-programs.curricula.documents.download', [$studyProgram->slug, $curriculum->id, $document->id]) }}" aria-label="Unduh Dokumen: {{ $document->title }}">Unduh Dokumen <span aria-hidden="true">&darr;</span></a>
                         </article>
                     @endforeach

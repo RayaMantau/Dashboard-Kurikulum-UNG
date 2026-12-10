@@ -1,5 +1,11 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Pengiriman PDF inline Phase 15E
+
+`PdfViewerController` menerapkan akses yang sama dengan unduhan melalui `DocumentService`, `DocumentAccess`, dan `RpsAccess`. Halaman HTML dan konten PDF adalah permintaan terpisah. Viewer memakai iframe same-origin. Konten menetapkan `application/pdf`, disposisi inline dengan nama aman, `Content-Length`, `private, no-store`, `nosniff`, `X-Frame-Options: SAMEORIGIN`, dan CSP `frame-ancestors 'self'`. HTML viewer menambahkan `frame-src 'self'`. Disk lokal privat diperiksa terhadap lokasi kanonis dan dibuka untuk streaming. HEAD mengembalikan header tanpa badan. GET yang membawa Range mengembalikan PDF penuh dengan `Accept-Ranges: none`.
+
+[Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
 ## Penyimpanan dan akses RPS
 
 RPS memakai disk privat `documents` dan jalur yang dihasilkan server `rps/{curriculum_course_id}/{uuid}.pdf`. `RpsAccess` memakai cakupan versi Phase 15C. Repositori menggabungkan proyeksi terotorisasi di SQL sebelum pencarian dan paginasi. `RpsService` mengunci akun, Prodi, kurikulum dan penempatan, serta memeriksa status dan lingkup saat transaksi. Penggantian memakai ID dan jalur baru, dan penghapusan penempatan melepas RPS secara eksplisit. Bukti draft lama disimpan privat dengan rujukan audit sambil menunggu keputusan retensi. Cloning menyalin berkas melalui pemetaan penempatan dan membersihkan berkas baru pada rollback. Endpoint mengirim PDF sebagai lampiran dengan `private, no-store`, `nosniff`, HEAD tanpa isi, dan respons GET penuh untuk Range yang diizinkan.

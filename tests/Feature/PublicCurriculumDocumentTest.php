@@ -43,7 +43,7 @@ class PublicCurriculumDocumentTest extends TestCase
         return route('study-programs.curricula.documents.download', [$curriculum->studyProgram->slug, $curriculum->id, $document->id]);
     }
 
-    public function test_homepage_links_to_an_existing_public_attachment_and_never_to_sk_or_missing_pdf(): void
+    public function test_homepage_links_to_the_viewer_for_an_existing_public_pdf_and_never_to_sk_or_missing_pdf(): void
     {
         $curriculum = Curriculum::factory()->create(['status' => CurriculumStatus::PUBLISHED, 'external_document_url' => 'https://example.test/legacy.pdf']);
         $available = $this->document($curriculum);
@@ -52,15 +52,16 @@ class PublicCurriculumDocumentTest extends TestCase
         $sk = $this->document($curriculum);
         $sk->update(['document_type' => Document::RATIFICATION_DECREE]);
 
-        $this->get(route('home'))->assertOk()->assertSee('Unduh PDF')
-            ->assertSee($this->url($curriculum, $available), false)
-            ->assertDontSee($this->url($curriculum, $missing), false)
-            ->assertDontSee($this->url($curriculum, $sk), false)
+        $viewer = fn (Document $document): string => route('study-programs.curricula.documents.viewer',
+            [$curriculum->studyProgram->slug, $curriculum, $document, 'from' => 'home', 'page' => 1]);
+        $this->get(route('home'))->assertOk()->assertSee('Lihat PDF')
+            ->assertSee($viewer($available))->assertDontSee($viewer($missing))->assertDontSee($viewer($sk))
             ->assertDontSee('https://example.test/legacy.pdf')->assertDontSee($available->file_path);
+        $this->get($viewer($available))->assertOk()->assertSee('#curriculum-title')->assertSee('Unduh PDF');
         $this->get($this->url($curriculum, $available))->assertOk()->assertDownload('Kurikulum.pdf');
         $this->get($this->url($curriculum, $sk))->assertNotFound();
         Storage::disk('documents')->delete($available->file_path);
-        $this->get(route('home'))->assertOk()->assertSee('PDF belum tersedia')->assertDontSee('Unduh PDF');
+        $this->get(route('home'))->assertOk()->assertSee('PDF belum tersedia')->assertDontSee('Lihat PDF');
     }
 
     /** @return array<string, array{CurriculumStatus}> */

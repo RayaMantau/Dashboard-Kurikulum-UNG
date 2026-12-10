@@ -3,14 +3,40 @@
 namespace App\Services\Document;
 
 use App\Enums\DocumentVisibility;
+use App\Models\Curriculum;
+use App\Models\CurriculumCourse;
 use App\Models\RpsDocument;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Storage;
-use Throwable;
 
 class RpsAccess
 {
+    public static function forPublic(StudyProgram $studyProgram, Curriculum $curriculum, CurriculumCourse $assignment, RpsDocument $document): RpsDocument
+    {
+        abort_unless($curriculum->study_program_id === $studyProgram->id, 404);
+        $authorized = self::findDocument(self::publicDocuments(RpsDocument::query()), $curriculum, $assignment, $document);
+        abort_unless($authorized, 404);
+        abort_unless(self::hasOwnedPath($authorized), 404);
+
+        return $authorized;
+    }
+
+    public static function forInternal(User $actor, Curriculum $curriculum, CurriculumCourse $assignment, RpsDocument $document): RpsDocument
+    {
+        $authorized = self::findDocument(self::internalDocuments(RpsDocument::query(), $actor), $curriculum, $assignment, $document);
+        abort_unless($authorized, 403);
+        abort_unless(self::hasOwnedPath($authorized), 404);
+
+        return $authorized;
+    }
+
+    private static function findDocument(Builder $query, Curriculum $curriculum, CurriculumCourse $assignment, RpsDocument $document): ?RpsDocument
+    {
+        return $query->whereKey($document->id)->where('curriculum_course_id', $assignment->id)
+            ->whereHas('assignment', fn (Builder $assignments) => $assignments->where('curriculum_id', $curriculum->id))->first();
+    }
+
     public static function publicDocuments(Builder $query): Builder
     {
         return self::owned($query)->where('rps_documents.visibility', DocumentVisibility::PUBLIC)
@@ -56,19 +82,15 @@ class RpsAccess
 
     public static function available(?RpsDocument $document): bool
     {
-        if ($document === null
-            || preg_match('~\Arps/'.$document->curriculum_course_id.'/[a-f0-9-]{36}\.pdf\z~D', $document->file_path) !== 1) {
+        if ($document === null || ! self::hasOwnedPath($document)) {
             return false;
         }
 
-        try {
-            $disk = Storage::disk('documents');
+        return app(DocumentService::class)->canReadPdf($document->file_path, $document->file_size);
+    }
 
-            return $disk->fileExists($document->file_path) && $disk->size($document->file_path) === $document->file_size;
-        } catch (Throwable $exception) {
-            report($exception);
-
-            return false;
-        }
+    private static function hasOwnedPath(RpsDocument $document): bool
+    {
+        return preg_match('~\Arps/'.$document->curriculum_course_id.'/[a-f0-9-]{36}\.pdf\z~D', $document->file_path) === 1;
     }
 }

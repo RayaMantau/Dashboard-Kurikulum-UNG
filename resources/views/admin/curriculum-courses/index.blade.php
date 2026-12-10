@@ -27,6 +27,7 @@
                                 <td>{{ $assignment->prerequisite_notes ?? '-' }}</td>
                                 <td>
                                     @if(\App\Services\Document\RpsAccess::available($assignment->rpsDocument))
+                                        <a href="{{ route('internal.rps.viewer', [$curriculum, $assignment, $assignment->rpsDocument, 'from' => 'curriculum']) }}">Lihat RPS</a><br>
                                         <a href="{{ route('internal.rps.download', [$curriculum, $assignment, $assignment->rpsDocument]) }}">Unduh RPS</a><br>
                                         {{ $assignment->rpsDocument->visibility->label() }}
                                     @else

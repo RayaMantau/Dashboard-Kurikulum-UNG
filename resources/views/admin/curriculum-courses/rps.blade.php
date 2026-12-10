@@ -8,7 +8,8 @@
     @if($rps)
         <p><strong>{{ $rps->file_name }}</strong> &middot; {{ number_format($rps->file_size / 1024, 2, ',', '.') }} KiB &middot; {{ $rps->visibility->label() }}</p>
         @if(\App\Services\Document\RpsAccess::available($rps))
-            <p><a href="{{ route('internal.rps.download', $routeParameters) }}">Unduh RPS</a></p>
+            <p><a href="{{ route('internal.rps.viewer', [...$routeParameters, 'from' => 'curriculum']) }}">Lihat RPS</a>
+                &middot; <a href="{{ route('internal.rps.download', $routeParameters) }}">Unduh RPS</a></p>
         @else
             <p role="status">Berkas RPS belum tersedia. Unggah berkas pengganti jika diperlukan.</p>
         @endif

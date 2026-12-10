@@ -1,4 +1,11 @@
 @props(['curriculum', 'downloadRoute'])
+@php
+    $viewerSource = match ($downloadRoute) {
+        'kaprodi.submissions.documents.download' => 'review',
+        'university-admin.publications.documents.download' => 'publication',
+        default => 'curriculum',
+    };
+@endphp
     <section class="portal-card dashboard-section">
         <h2>Informasi Kurikulum</h2>
         <div class="dashboard-table-wrap" role="region" aria-label="Informasi Kurikulum" tabindex="0">
@@ -44,6 +51,7 @@
                                     <td>{{ $assignment->prerequisite_notes ?? '-' }}</td>
                                     <td>
                                         @if($assignment->relationLoaded('rpsDocument') && \App\Services\Document\RpsAccess::available($assignment->rpsDocument))
+                                            <a href="{{ route('internal.rps.viewer', [$curriculum, $assignment, $assignment->rpsDocument, 'from' => $viewerSource]) }}">Lihat RPS</a><br>
                                             <a href="{{ route('internal.rps.download', [$curriculum, $assignment, $assignment->rpsDocument]) }}">Unduh RPS</a><br>
                                             {{ $assignment->rpsDocument->visibility->label() }}
                                         @else
@@ -69,6 +77,9 @@
                     <p>{{ $document->file_name }} &middot; {{ $document->file_type }}</p>
                     <p>{{ $document->file_size === null ? 'Ukuran belum tercatat' : number_format($document->file_size / 1024, 2, ',', '.').' KB' }}
                         &middot; {{ $document->created_at?->format('d/m/Y H:i') ?? '-' }}</p>
+                    @if($document->document_type === \App\Models\Document::CURRICULUM && \App\Services\Document\DocumentAccess::hasOwnedPath($document))
+                        <a class="primary-button action-button secondary-button" href="{{ route('internal.documents.viewer', [$curriculum, $document, 'from' => $viewerSource]) }}">Lihat PDF</a>
+                    @endif
                     <a class="primary-button action-button secondary-button" href="{{ route($downloadRoute, [$curriculum, $document]) }}">Unduh</a>
                 </li>
             @empty

@@ -29,6 +29,7 @@ use App\Http\Controllers\UniversityAdmin\CurriculumPublicationController;
 use App\Http\Controllers\UniversityAdmin\FacultyController;
 use App\Http\Controllers\UniversityAdmin\StudyProgramController;
 use App\Http\Controllers\UniversityAdmin\UserController;
+use App\Http\Middleware\PreventProtectedHtmlCaching;
 use App\Models\Course;
 use App\Models\Curriculum;
 use App\Models\Faculty;
@@ -60,12 +61,12 @@ Route::middleware('guest:web')->group(function (): void {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 });
 
-Route::middleware('auth:web')->group(function (): void {
+Route::middleware([PreventProtectedHtmlCaching::class, 'auth:web'])->group(function (): void {
     Route::get('/admin', DashboardController::class)->middleware('can:access-internal-dashboard')->name('dashboard');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
 
-Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function (): void {
+Route::middleware([PreventProtectedHtmlCaching::class, 'auth:web', 'can:access-internal-dashboard'])->group(function (): void {
     Route::get('/internal/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/download', [RpsController::class, 'internalDownload'])->name('internal.rps.download');
     Route::get('/internal/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}', [PdfViewerController::class, 'internalRps'])->name('internal.rps.viewer');
     Route::get('/internal/kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/content', [PdfViewerController::class, 'internalRps'])->name('internal.rps.content');
@@ -137,6 +138,7 @@ Route::middleware(['auth:web', 'can:access-internal-dashboard'])->group(function
             Route::delete('/mata-kuliah/{course}', [CourseController::class, 'destroy'])->can('delete', 'course')->name('courses.destroy');
             Route::match(['put', 'patch'], '/mata-kuliah/{course}', [CourseController::class, 'update'])->can('update', 'course')->name('courses.update');
         });
+        Route::get('/semester', [SemesterController::class, 'workspace'])->name('semesters.workspace');
         Route::get('/kurikulum', [CurriculumController::class, 'index'])->can('viewAny', Curriculum::class)->name('curricula.index');
         Route::get('/kurikulum/{curriculum}/pembaruan', [CurriculumController::class, 'confirmUpdate'])->can('startUpdate', 'curriculum')->name('curricula.update-draft.confirm');
         Route::post('/kurikulum/{curriculum}/pembaruan', [CurriculumController::class, 'startUpdate'])->can('startUpdate', 'curriculum')->name('curricula.update-draft.store');

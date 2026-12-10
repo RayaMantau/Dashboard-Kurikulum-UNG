@@ -1,5 +1,11 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Tahun Berlaku dan Semester Phase 15F
+
+Label Tahun Berlaku ditandai wajib dan pesan kesalahan terhubung dengan kontrol formulir. Rekaman lama yang belum memiliki tahun sah ditampilkan sebagai Belum ditetapkan dalam detail dan viewer. Konfirmasi kloning menampilkan bantuan untuk tahun sumber yang kosong. Sidebar dan drawer menggunakan ikon kalender untuk Semester. Breadcrumb menautkan ruang kerja serta menampilkan versi yang sedang dilihat, dengan tindakan edit hanya untuk status yang mengizinkannya.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Penampil PDF Phase 15E
 
 Layout publik memakai header SIMKUR UNG, navigasi, Masuk, dan tema maroon. Layout internal memakai shell aplikasi dan breadcrumb yang ada. Nama dokumen, Fakultas, Program Studi, status, dan versi tampil di atas iframe berlabel. Tanggal dan tahun ditampilkan berdasarkan data yang tercatat. Aksi keyboard Buka PDF, Unduh PDF, dan Kembali berada di luar iframe sehingga tetap tersedia saat browser gagal menampilkan PDF. Halaman berkas tidak tersedia menampilkan status dan navigasi kembali tanpa iframe.

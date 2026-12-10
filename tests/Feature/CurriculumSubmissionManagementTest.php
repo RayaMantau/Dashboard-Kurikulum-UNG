@@ -41,7 +41,7 @@ class CurriculumSubmissionManagementTest extends TestCase
         $curriculum = Curriculum::factory()->withRatification()->create([
             'study_program_id' => $actor->study_program_id, 'created_by' => $actor->id,
             'status' => $status, 'total_semesters' => 2, 'total_sks' => 144,
-            'effective_year' => null, 'description' => null,
+            'effective_year' => 2027, 'description' => null,
         ]);
         $semester = Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 1]);
         Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 2]);
@@ -57,6 +57,32 @@ class CurriculumSubmissionManagementTest extends TestCase
         Storage::disk('documents')->put($document->file_path, '%PDF-1.4 test content');
 
         return [$actor, $curriculum, $semester, $attachment, $document];
+    }
+
+    public function test_missing_year_blocks_submission_approval_and_publication_with_revision_available(): void
+    {
+        [$admin, $curriculum] = $this->ready();
+        $curriculum->update(['effective_year' => null]);
+        $this->actingAs($admin)->get($this->url('confirm', $curriculum))->assertOk()->assertSee('Tahun Berlaku wajib diisi');
+        $this->post($this->url('store', $curriculum))->assertSessionHasErrors('submission');
+        $this->assertSame(CurriculumStatus::DRAFT, $curriculum->fresh()->status);
+
+        $curriculum->update(['status' => CurriculumStatus::SUBMITTED]);
+        $kaprodi = User::factory()->create(['role' => UserRole::HEAD_OF_STUDY_PROGRAM, 'study_program_id' => $admin->study_program_id, 'is_active' => true]);
+        $this->actingAs($kaprodi)->get(route('kaprodi.submissions.show', $curriculum))->assertOk()->assertSee('Minta revisi');
+        $this->post(route('kaprodi.submissions.approve', $curriculum))->assertSessionHasErrors('review');
+        $this->assertSame(CurriculumStatus::SUBMITTED, $curriculum->fresh()->status);
+        $this->assertDatabaseCount('curriculum_reviews', 0);
+        $this->post(route('kaprodi.submissions.revision', $curriculum), ['notes' => 'Lengkapi Tahun Berlaku.'])->assertSessionHasNoErrors();
+        $this->assertSame(CurriculumStatus::REVISION, $curriculum->fresh()->status);
+
+        $curriculum->update(['status' => CurriculumStatus::APPROVED]);
+        $lpmpp = User::factory()->create(['role' => UserRole::UNIVERSITY_ADMIN, 'is_active' => true]);
+        $this->actingAs($lpmpp)->get(route('university-admin.publications.show', $curriculum))->assertOk()->assertSee('Tahun Berlaku wajib diisi');
+        $this->post(route('university-admin.publications.store', $curriculum), ['confirm' => 1])->assertSessionHasErrors('publication');
+        $this->assertSame(CurriculumStatus::APPROVED, $curriculum->fresh()->status);
+        $this->assertNull($curriculum->fresh()->effective_year);
+        $this->assertDatabaseCount('curriculum_reviews', 1);
     }
 
     private function url(string $action, Curriculum $curriculum): string

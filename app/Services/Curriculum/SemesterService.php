@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\Curriculum;
 use App\Models\Semester;
+use App\Models\StudyProgram;
 use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -29,6 +30,7 @@ class SemesterService
     {
         return DB::transaction(function () use ($actor, $curriculum, $data, $semester): Semester {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $record = $semester ? Semester::query()->lockForUpdate()->findOrFail($semester->id) : new Semester;
             $this->authorize($actor, $curriculum, $semester ? $record : null, true);
@@ -55,6 +57,7 @@ class SemesterService
     {
         DB::transaction(function () use ($actor, $curriculum, $semester): void {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $semester = Semester::query()->lockForUpdate()->findOrFail($semester->id);
             $this->authorize($actor, $curriculum, $semester, true);

@@ -1,14 +1,28 @@
 @extends('layouts.application')
 @section('title', 'Struktur Semester')
 @php
-    $breadcrumbs = [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Kurikulum', 'url' => route('admin.curricula.index')], ['label' => $curriculum->name], ['label' => 'Struktur Semester']];
+    $breadcrumbs = [['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Kurikulum', 'url' => route('admin.curricula.index')], ['label' => 'Semester', 'url' => route('admin.semesters.workspace')], ['label' => $curriculum->name]];
 @endphp
 @section('content')
     <header class="management-heading">
-        <div><p class="eyebrow">STRUKTUR KURIKULUM</p><h1>Struktur Semester</h1><p>{{ $curriculum->name }} ({{ $curriculum->year }})</p><p>Rencana {{ $curriculum->total_semesters }} semester</p><x-internal.status-badge :status="$curriculum->status" /></div>
+        <div><p class="eyebrow">STRUKTUR KURIKULUM</p><h1>Struktur Semester</h1><p>{{ $curriculum->name }} ({{ $curriculum->year }}) &middot; Versi {{ $curriculum->version_number }}</p><p>Rencana {{ $curriculum->total_semesters }} semester</p><x-internal.status-badge :status="$curriculum->status" /></div>
         @can('update', $curriculum)<a class="primary-button action-button" href="{{ route('admin.curricula.semesters.create', $curriculum) }}">Tambah Semester</a>@endcan
     </header>
     <section class="portal-card">
+        @switch($curriculum->status)
+            @case(\App\Enums\CurriculumStatus::SUBMITTED)
+                <p>Kurikulum sedang ditinjau Kaprodi. Struktur semester hanya dapat dilihat.</p>
+                @break
+            @case(\App\Enums\CurriculumStatus::APPROVED)
+                <p>Kurikulum menunggu publikasi oleh LPMPP. Struktur semester hanya dapat dilihat.</p>
+                @break
+            @case(\App\Enums\CurriculumStatus::PUBLISHED)
+                <p>Struktur semester versi terbit hanya dapat dilihat. Untuk perubahan akademik, buka <a href="{{ route('admin.curricula.index') }}">ruang kerja Kurikulum</a> dan pilih Perbarui Kurikulum jika tersedia.</p>
+                @break
+            @case(\App\Enums\CurriculumStatus::ARCHIVED)
+                <p>Struktur semester versi arsip hanya dapat dilihat.</p>
+                @break
+        @endswitch
         @if($semesters->isEmpty())
             <div class="dashboard-empty"><h2>Belum ada semester pada kurikulum ini.</h2></div>
         @else

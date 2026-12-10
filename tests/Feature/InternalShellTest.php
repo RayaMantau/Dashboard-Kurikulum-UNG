@@ -78,7 +78,7 @@ class InternalShellTest extends TestCase
         $expected = ['Dashboard' => 'dashboard', 'Repositori Dokumen' => 'curriculum'] + match ($role) {
             UserRole::UNIVERSITY_ADMIN => ['Monitoring Kurikulum' => 'monitoring', 'Publikasi Kurikulum' => 'curriculum', 'Verifikasi Monev' => 'monitoring', 'Fakultas' => 'faculty', 'Program Studi' => 'study-program', 'Pengguna' => 'users'],
             UserRole::FACULTY_ADMIN => ['Monitoring Kurikulum' => 'monitoring'],
-            UserRole::STUDY_PROGRAM_ADMIN => ['Kurikulum' => 'curriculum', 'Mata Kuliah' => 'courses'],
+            UserRole::STUDY_PROGRAM_ADMIN => ['Kurikulum' => 'curriculum', 'Semester' => 'semester', 'Mata Kuliah' => 'courses'],
             UserRole::HEAD_OF_STUDY_PROGRAM => ['Review Kurikulum' => 'review'],
         };
         $response = $this->actingAs($user)->get(route($area))->assertOk()->assertDontSee('nav-symbol')

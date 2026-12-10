@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CurriculumStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveSemesterRequest;
 use App\Models\Curriculum;
 use App\Models\Semester;
+use App\Services\Curriculum\CurriculumService;
 use App\Services\Curriculum\SemesterService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +15,22 @@ use Illuminate\View\View;
 
 class SemesterController extends Controller
 {
+    public function workspace(Request $request, CurriculumService $curricula): View|RedirectResponse
+    {
+        $user = $request->user();
+        $context = $curricula->workspaceContext($user);
+        $curriculum = $context['unfinished'] ?? $context['active'];
+        if ($context['conflicts'] === [] && $curriculum !== null) {
+            return redirect()->route('admin.curricula.semesters.index', $curriculum);
+        }
+
+        return view('admin.semesters.workspace', [
+            'conflicts' => $context['conflicts'],
+            'archives' => $context['archivedOnly'] ? $user->studyProgram->curricula()
+                ->where('status', CurriculumStatus::ARCHIVED)->orderByDesc('version_number')->paginate(15) : null,
+        ]);
+    }
+
     public function index(Request $request, Curriculum $curriculum, SemesterService $service): View
     {
         $service->authorize($request->user(), $curriculum);

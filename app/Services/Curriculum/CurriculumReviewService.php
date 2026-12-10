@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Curriculum;
 use App\Models\CurriculumReview;
 use App\Models\Notification;
+use App\Models\StudyProgram;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,7 @@ class CurriculumReviewService
     ): Curriculum {
         return DB::transaction(function () use ($reviewer, $curriculum, $notes) {
             $reviewer = User::query()->lockForUpdate()->findOrFail($reviewer->id);
+            StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $this->authorizeReview($reviewer, $curriculum);
             $this->validateReviewable($curriculum);
@@ -65,6 +67,7 @@ class CurriculumReviewService
     ): Curriculum {
         return DB::transaction(function () use ($reviewer, $curriculum, $notes) {
             $reviewer = User::query()->lockForUpdate()->findOrFail($reviewer->id);
+            StudyProgram::query()->lockForUpdate()->findOrFail($curriculum->study_program_id);
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $this->authorizeReview($reviewer, $curriculum);
             $this->validateReviewable($curriculum);

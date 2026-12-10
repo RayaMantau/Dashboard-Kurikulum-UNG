@@ -15,6 +15,7 @@ use App\Services\Document\RpsService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class CurriculumUpdateService
@@ -34,9 +35,9 @@ class CurriculumUpdateService
         ]);
     }
 
-    public function create(User $actor, Curriculum $source, CurriculumUpdateType $type, string $reason, ?int $obligationId = null): Curriculum
+    public function create(User $actor, Curriculum $source, CurriculumUpdateType $type, string $reason, ?int $obligationId = null, int|string|null $effectiveYear = null): Curriculum
     {
-        return DB::transaction(function () use ($actor, $source, $type, $reason, $obligationId): Curriculum {
+        return DB::transaction(function () use ($actor, $source, $type, $reason, $obligationId, $effectiveYear): Curriculum {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $program = StudyProgram::query()->lockForUpdate()->find($actor->study_program_id);
             abort_unless($program !== null && $program->id === $source->study_program_id, 403);
@@ -54,9 +55,16 @@ class CurriculumUpdateService
             }
             $this->cycles->validateAssociation($program, $type, $obligationId);
 
+            $effectiveYear ??= $source->hasValidEffectiveYear() ? $source->effective_year : null;
+            Validator::make(
+                ['effective_year' => $effectiveYear],
+                ['effective_year' => Curriculum::EFFECTIVE_YEAR_RULES],
+                Curriculum::EFFECTIVE_YEAR_MESSAGES,
+            )->validate();
+
             $draft = $program->curricula()->make($source->only([
-                'name', 'year', 'effective_year', 'total_sks', 'total_semesters', 'description',
-            ]));
+                'name', 'year', 'total_sks', 'total_semesters', 'description',
+            ]) + ['effective_year' => $effectiveYear]);
             $draft->forceFill([
                 'version_number' => $versions->max('version_number') + 1,
                 'source_curriculum_id' => $source->id,

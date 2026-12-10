@@ -1,5 +1,11 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Tahun Berlaku Phase 15F
+
+Kolom `curricula.effective_year` tetap berupa unsigned small integer yang nullable. Aplikasi mewajibkan bilangan bulat 1 hingga 65.535 untuk simpan metadata dan draft baru, serta memeriksa ulang nilai persisten sebelum submit, approve, dan publish. Tahun Perbaikan dan tanggal acuan Monev independen. Data historis, termasuk null, dipertahankan. Kandidat terdiri dari 27 migrasi dan 29 tabel. Constraint tambahan memerlukan remediasi historis berizin dan verifikasi lintas engine.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## RPS per penempatan mata kuliah
 
 Migrasi `2026_12_10_045339_create_rps_documents_table` menambah `rps_documents`. FK `curriculum_course_id` unik dan menggunakan `RESTRICT`. Kolom `file_path` unik. Kolom `visibility` terindeks dan dibatasi ke `internal` (default) atau `public`. Metadata memuat nama, MIME, ukuran dalam byte, waktu pembuatan dan perubahan, serta `uploaded_by` yang menjadi NULL jika akun dihapus. RPS menumpang versi kurikulum melalui penempatan. Migrasi dimulai dengan tabel kosong dan dapat melanjutkan DDL parsial pada tabel kandidat kosong.

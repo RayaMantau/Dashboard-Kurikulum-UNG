@@ -1,5 +1,11 @@
 # PERMISSIONS --- Dashboard Kurikulum UNG
 
+## Lingkup Semester dan Tahun Berlaku
+
+Semester tersedia melalui sidebar Admin Prodi. Route versi memeriksa kepemilikan Prodi. Perubahan semester dan Tahun Berlaku hanya diizinkan untuk Draft dan Revisi. Kaprodi dapat meminta revisi untuk versi Submitted. LPMPP memeriksa Tahun Berlaku saat publikasi. Versi Approved lama yang tidak memenuhi aturan memerlukan keputusan pemilik proses. Akses halaman dan berkas internal tetap memerlukan autentikasi dan otorisasi pada setiap permintaan.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Akses penampil PDF Phase 15E
 
 Rute penampil dan konten inline memeriksa identitas dan izin pada setiap permintaan, termasuk HEAD dan GET dengan Range. PDF kurikulum biasa memakai akses publik efektif, termasuk kompatibilitas yang sah. RPS publik memerlukan pilihan Publik eksplisit dan penempatan aktif. Kurikulum terbit atau arsip pernah terbit serta organisasi aktif tetap menjadi syarat. Penampil internal memakai lingkup repositori yang dijelaskan di bawah. SK dan bukti Monev hanya dilayani melalui unduhan internal yang sudah berwenang.

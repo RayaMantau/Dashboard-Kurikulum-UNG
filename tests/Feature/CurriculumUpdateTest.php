@@ -61,6 +61,32 @@ class CurriculumUpdateTest extends TestCase
         return $document;
     }
 
+    public function test_clone_of_incomplete_legacy_source_requires_explicit_year_before_copying_files(): void
+    {
+        Storage::fake('documents');
+        $admin = $this->admin();
+        $source = $this->published($admin, true);
+        $source->update(['effective_year' => null]);
+        $this->putSourceFile($source->documents()->where('document_type', Document::CURRICULUM)->sole());
+        $original = $source->fresh()->getAttributes();
+        $files = Storage::disk('documents')->allFiles();
+
+        $this->actingAs($admin)->get(route('admin.curricula.update-draft.confirm', $source))->assertOk()
+            ->assertSee('Data historis kurikulum sumber belum memiliki Tahun Berlaku yang valid');
+        $url = route('admin.curricula.update-draft.store', $source);
+        foreach ([[], ['effective_year' => null], ['effective_year' => '2026/2027'], ['effective_year' => 0], ['effective_year' => 65536]] as $invalid) {
+            $this->postJson($url, self::UPDATE + $invalid)->assertUnprocessable()->assertJsonValidationErrors('effective_year');
+            $this->assertDatabaseCount('curricula', 1);
+            $this->assertSame($files, Storage::disk('documents')->allFiles());
+        }
+
+        $this->post($url, self::UPDATE + ['effective_year' => '2027'])->assertRedirect()->assertSessionHasNoErrors();
+        $draft = $admin->studyProgram->curricula()->where('status', CurriculumStatus::DRAFT)->sole();
+        $this->assertSame([$source->id, 2024, 2027], [$draft->source_curriculum_id, $draft->year, $draft->effective_year]);
+        $this->assertSame($original, $source->fresh()->getAttributes());
+        $this->assertCount(2, Storage::disk('documents')->allFiles());
+    }
+
     public function test_update_clones_academic_data_and_completes_existing_workflow(): void
     {
         Storage::fake('documents');

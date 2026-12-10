@@ -40,6 +40,7 @@ class CurriculumController extends Controller
             CurriculumUpdateType::from($request->validated('update_type')),
             $request->validated('update_reason'),
             $request->filled('monev_obligation_id') ? $request->integer('monev_obligation_id') : null,
+            $request->validated('effective_year'),
         );
 
         return redirect()->route('admin.curricula.edit', $draft)->with('success', 'Draft pembaruan kurikulum berhasil dibuat.');

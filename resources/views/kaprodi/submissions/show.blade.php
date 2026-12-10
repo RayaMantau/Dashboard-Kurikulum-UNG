@@ -22,6 +22,10 @@
     @can('review', $curriculum)
         <section class="portal-card dashboard-section">
             <h2>Keputusan Review</h2>
+            @php($validEffectiveYear = $curriculum->hasValidEffectiveYear())
+            @unless($validEffectiveYear)
+                <p role="alert">Tahun Berlaku belum valid. Minta revisi agar Admin Prodi dapat melengkapi tahun berdasarkan bukti akademik.</p>
+            @endunless
             <h3>Konfirmasi Persetujuan</h3>
             <form id="approve-curriculum" method="POST" action="{{ route('kaprodi.submissions.approve', $curriculum) }}" data-pending-form>
                 @csrf
@@ -41,7 +45,7 @@
     @endcan
     <div class="review-actions" role="group" aria-label="Tindakan review kurikulum">
         @can('review', $curriculum)
-            <button type="submit" form="approve-curriculum" class="primary-button action-button success-button" data-pending-label="Menyetujui...">Setujui dan Ajukan Publikasi</button>
+            <button type="submit" form="approve-curriculum" @disabled(!$validEffectiveYear) class="primary-button action-button success-button" data-pending-label="Menyetujui...">Setujui dan Ajukan Publikasi</button>
             <button type="submit" form="revise-curriculum" class="primary-button action-button warning-button" data-pending-label="Mengirim...">Minta Revisi</button>
         @endcan
         <a class="primary-button action-button secondary-button" href="{{ route('kaprodi.submissions.index') }}">Batal</a>

@@ -75,7 +75,7 @@
 .shell-popover summary::-webkit-details-marker { display: none; }
 .notification-count { position: absolute; right: -6px; top: -5px; padding: 1px 5px; background: var(--color-primary-hover); color: white; border: 2px solid white; border-radius: 12px; font-size: 11px; font-weight: 700; }
 .account-summary { display: flex; align-items: center; gap: 12px; border-radius: 8px; min-height: 44px; }
-.user-avatar { flex: 0 0 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--color-primary-border); color: var(--color-primary-dark); font-weight: 700; }
+.user-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--color-primary-border); color: var(--color-primary-dark); font-weight: 700; }
 .user-identity { display: grid; max-width: 220px; min-width: 0; font-size: 14px; }
 .user-identity strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
 .user-identity small { color: #475569; font-size: 12px; }

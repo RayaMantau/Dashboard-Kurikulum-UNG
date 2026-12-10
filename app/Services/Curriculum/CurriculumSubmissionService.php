@@ -101,8 +101,8 @@ class CurriculumSubmissionService
         if (! $curriculum->year) {
             $metadataErrors[] = 'Tahun kurikulum wajib diisi.';
         }
-        if ($curriculum->update_type?->requiresEffectiveYear() && ! $curriculum->effective_year) {
-            $metadataErrors[] = 'Tahun berlaku wajib diisi untuk pembaruan ini.';
+        if (! $curriculum->hasValidEffectiveYear()) {
+            $metadataErrors[] = 'Tahun Berlaku wajib diisi dengan bilangan bulat antara '.Curriculum::EFFECTIVE_YEAR_MIN.' dan '.Curriculum::EFFECTIVE_YEAR_MAX.'.';
         }
         if ((float) $curriculum->total_sks <= 0) {
             $metadataErrors[] = 'Total SKS kurikulum harus lebih dari 0.';
@@ -139,7 +139,7 @@ class CurriculumSubmissionService
             'metadata' => [
                 'label' => 'Metadata kurikulum',
                 'passed' => $metadataErrors === [],
-                'message' => 'Nama, tahun, total SKS, jumlah semester, tanggal pengesahan, link file, dan SK telah dilengkapi.',
+                'message' => 'Nama, Tahun Perbaikan, Tahun Berlaku, total SKS, jumlah semester, tanggal pengesahan, link file, dan SK telah dilengkapi.',
                 'errors' => $metadataErrors,
             ],
             'semesters' => [

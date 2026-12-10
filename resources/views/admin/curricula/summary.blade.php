@@ -2,7 +2,7 @@
     <h2 id="curriculum-{{ $curriculum->id }}">{{ $heading }}</h2>
     <p><strong>{{ $curriculum->name }}</strong> &middot; Versi {{ $curriculum->version_number }}</p>
     <dl>
-        <dt>Tahun Berlaku</dt><dd>{{ $curriculum->effective_year ?? 'Belum ditetapkan' }}</dd>
+        <dt>Tahun Berlaku</dt><dd>{{ $curriculum->hasValidEffectiveYear() ? $curriculum->effective_year : 'Belum ditetapkan' }}</dd>
         <dt>Tahun Perbaikan Kurikulum</dt><dd>{{ $curriculum->year }}</dd>
         <dt>Tanggal Pengesahan</dt><dd>{{ $curriculum->ratified_at?->locale('id')->translatedFormat('j F Y') ?? 'Belum ditetapkan' }}</dd>
         @if($curriculum->update_type)

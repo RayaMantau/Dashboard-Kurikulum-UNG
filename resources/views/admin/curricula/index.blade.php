@@ -100,7 +100,7 @@
                                         <small class="table-support">{{ $curriculum->update_type->label() }} &middot; Sumber versi {{ $curriculum->sourceCurriculum?->version_number }}</small>
                                     @endif
                                 </th>
-                                <td>{{ $curriculum->effective_year ?? '-' }}</td>
+                                <td>{{ $curriculum->hasValidEffectiveYear() ? $curriculum->effective_year : 'Belum ditetapkan' }}</td>
                                 <td>{{ number_format((float) $curriculum->total_sks, 2, ',', '.') }}</td>
                                 <td>
                                     <a class="primary-button action-button table-button secondary-button" href="{{ route('admin.curricula.semesters.index', $curriculum) }}">@can('update', $curriculum)Kelola Semester

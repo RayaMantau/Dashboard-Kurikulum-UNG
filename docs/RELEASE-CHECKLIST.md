@@ -1,5 +1,14 @@
 # Release checklist dan manual QA
 
+## Gerbang alur internal Phase 15F
+
+- [ ] Verifikasi laporan Keluar pada produksi selama validasi yang diotorisasi, termasuk cookie/proxy efektif, sesi lama, Back/Forward dan seluruh role.
+- [ ] Dapatkan keputusan pemilik proses untuk kurikulum Approved lama yang belum mempunyai Tahun Berlaku sah.
+- [ ] Pertahankan gerbang rendering PDF dalam halaman pada perangkat asli Android Chrome dan iOS Safari.
+- [ ] Lakukan uji upgrade/pemulihan gabungan, smoke test seluruh role, dan verifikasi bukti scheduler produksi pada tahap yang diotorisasi.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Gerbang penampil PDF Phase 15E
 
 - [ ] Konfirmasi rendering dalam halaman pada browser dan perangkat target, termasuk Android dan iOS.

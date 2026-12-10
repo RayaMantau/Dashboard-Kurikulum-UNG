@@ -10,7 +10,7 @@
     <link href="{{ asset('internal.css') }}" rel="stylesheet">
     <script src="{{ asset('internal.js') }}" defer></script>
 </head>
-<body class="internal-portal app-shell">
+<body class="internal-portal app-shell" data-protected-page>
     <a class="skip-link" href="#main">Lewati ke konten utama</a>
     <button class="sidebar-overlay" type="button" data-sidebar-close aria-label="Tutup navigasi" hidden tabindex="-1"></button>
     <x-internal.sidebar :scope-label="$scopeLabel" />

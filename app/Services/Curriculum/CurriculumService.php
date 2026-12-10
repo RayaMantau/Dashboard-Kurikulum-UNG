@@ -31,13 +31,9 @@ class CurriculumService
         return DB::transaction(function () use ($actor, $data, $curriculum): Curriculum {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             abort_unless($actor->study_program_id !== null, 403);
-            if ($curriculum === null) {
-                $program = StudyProgram::query()->lockForUpdate()->find($actor->study_program_id);
-                abort_unless($program !== null, 403);
-                $actor->setRelation('studyProgram', $program);
-            } else {
-                abort_unless($actor->studyProgram !== null, 403);
-            }
+            $program = StudyProgram::query()->lockForUpdate()->find($actor->study_program_id);
+            abort_unless($program !== null, 403);
+            $actor->setRelation('studyProgram', $program);
             $record = $curriculum ? Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id) : new Curriculum;
             Gate::forUser($actor)->authorize($curriculum ? 'update' : 'create', $curriculum ? $record : Curriculum::class);
             if ($curriculum === null && $program->curricula()->lockForUpdate()->first(['id']) !== null) {
@@ -48,10 +44,12 @@ class CurriculumService
             }
             $hasSk = $record->exists && $record->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists();
             Validator::make($data, [
+                'effective_year' => Curriculum::EFFECTIVE_YEAR_RULES,
                 'ratified_at' => ['required', 'date_format:Y-m-d', 'after_or_equal:1000-01-01', 'before_or_equal:9995-12-31'],
                 'external_document_url' => ['required', 'url:http,https', 'max:2048'],
                 'sk' => [$hasSk ? 'prohibited' : 'required', 'file', 'mimes:pdf', 'mimetypes:application/pdf', 'extensions:pdf', 'max:10240'],
             ], [
+                ...Curriculum::EFFECTIVE_YEAR_MESSAGES,
                 'ratified_at.required' => 'Tanggal pengesahan wajib diisi.',
                 'external_document_url.required' => 'Link file kurikulum wajib diisi.',
                 'sk.required' => 'SK pengesahan kurikulum wajib diunggah.',
@@ -88,18 +86,14 @@ class CurriculumService
         }, 3);
     }
 
-    /**
-     * @param  array{search?: ?string, status?: ?string, year?: int|string|null, page?: int|string|null}  $filters
-     * @return array{curricula: LengthAwarePaginator, years: Collection, active: ?Curriculum, unfinished: ?Curriculum, conflicts: list<string>, archivedOnly: bool}
-     */
-    public function overview(User $user, array $filters): array
+    /** @return array{active: ?Curriculum, unfinished: ?Curriculum, conflicts: list<string>, archivedOnly: bool} */
+    public function workspaceContext(User $user): array
     {
         Gate::forUser($user)->authorize('access-role', UserRole::STUDY_PROGRAM_ADMIN->value);
         Gate::forUser($user)->authorize('viewAny', Curriculum::class);
         abort_unless($user->study_program_id !== null && $user->studyProgram !== null, 403);
 
         $query = Curriculum::query()->where('study_program_id', $user->study_program_id);
-        $years = (clone $query)->select('year')->distinct()->orderByDesc('year')->pluck('year');
         $published = (clone $query)->where('status', CurriculumStatus::PUBLISHED)->orderBy('id')->limit(2)->get();
         $pending = (clone $query)->whereIn('status', CurriculumStatus::unfinished())->orderBy('id')->limit(2)->get();
         $conflicts = [];
@@ -112,6 +106,25 @@ class CurriculumService
         if ((clone $query)->whereNotIn('status', CurriculumStatus::cases())->exists()) {
             $conflicts[] = 'Terdapat versi dengan status lama yang perlu diperiksa.';
         }
+
+        return [
+            'active' => $published->count() === 1 ? $published->first() : null,
+            'unfinished' => $pending->count() === 1 ? $pending->first() : null,
+            'conflicts' => $conflicts,
+            'archivedOnly' => $published->isEmpty() && $pending->isEmpty() && $conflicts === []
+                && (clone $query)->where('status', CurriculumStatus::ARCHIVED)->exists(),
+        ];
+    }
+
+    /**
+     * @param  array{search?: ?string, status?: ?string, year?: int|string|null, page?: int|string|null}  $filters
+     * @return array{curricula: LengthAwarePaginator, years: Collection, active: ?Curriculum, unfinished: ?Curriculum, conflicts: list<string>, archivedOnly: bool}
+     */
+    public function overview(User $user, array $filters): array
+    {
+        $context = $this->workspaceContext($user);
+        $query = Curriculum::query()->where('study_program_id', $user->study_program_id);
+        $years = (clone $query)->select('year')->distinct()->orderByDesc('year')->pluck('year');
 
         if (filled($filters['search'] ?? null)) {
             $search = '%'.trim($filters['search']).'%';
@@ -127,10 +140,7 @@ class CurriculumService
         return [
             'curricula' => $query->with(['latestRevision', 'sourceCurriculum', 'monevObligation.cycle'])->withCount('documents')->orderByDesc('year')->orderByDesc('id')->paginate(15)->appends($filters),
             'years' => $years,
-            'active' => $published->count() === 1 ? $published->first() : null,
-            'unfinished' => $pending->count() === 1 ? $pending->first() : null,
-            'conflicts' => $conflicts,
-            'archivedOnly' => $years->isNotEmpty() && $published->isEmpty() && $pending->isEmpty() && $conflicts === [],
+            ...$context,
         ];
     }
 }

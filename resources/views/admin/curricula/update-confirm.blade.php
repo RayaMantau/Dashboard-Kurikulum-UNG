@@ -13,11 +13,12 @@
         </div>
     </header>
 
+    @php($sourceYear = $source->hasValidEffectiveYear() ? $source->effective_year : null)
     <section class="portal-card dashboard-section">
         <h2>Kurikulum Sumber</h2>
         <p><strong>{{ $source->name }}</strong> &middot; Versi {{ $source->version_number }}</p>
         <dl>
-            <dt>Tahun Berlaku</dt><dd>{{ $source->effective_year ?? 'Belum ditetapkan' }}</dd>
+            <dt>Tahun Berlaku</dt><dd>{{ $sourceYear ?? 'Belum ditetapkan' }}</dd>
             <dt>Tahun Perbaikan Kurikulum</dt><dd>{{ $source->year }}</dd>
             <dt>Status</dt><dd><x-internal.status-badge :status="$source->status" /></dd>
         </dl>
@@ -29,6 +30,22 @@
     <form class="portal-card" method="POST" action="{{ route('admin.curricula.update-draft.store', $source) }}" data-pending-form>
         @csrf
         @error('update') <p class="field-error" role="alert">{{ $message }}</p> @enderror
+        <div class="form-field">
+            <label for="effective_year">Tahun Berlaku (wajib)</label>
+            <input id="effective_year" name="effective_year" type="number" required step="1"
+                min="{{ \App\Models\Curriculum::EFFECTIVE_YEAR_MIN }}" max="{{ \App\Models\Curriculum::EFFECTIVE_YEAR_MAX }}"
+                value="{{ is_scalar(old('effective_year', $sourceYear)) ? old('effective_year', $sourceYear) : '' }}"
+                aria-invalid="{{ $errors->has('effective_year') ? 'true' : 'false' }}"
+                aria-describedby="update-year-help @error('effective_year') update-year-error @enderror">
+            <p id="update-year-help">
+                @if($sourceYear === null)
+                    Data historis kurikulum sumber belum memiliki Tahun Berlaku yang valid. Isi tahun untuk draft baru berdasarkan bukti akademik. Data sumber tetap tersimpan.
+                @else
+                    Tahun sumber sudah diisikan. Sesuaikan dengan bukti akademik untuk draft baru jika diperlukan.
+                @endif
+            </p>
+            @error('effective_year') <p id="update-year-error" class="field-error" role="alert">{{ $message }}</p> @enderror
+        </div>
         <div class="form-field">
             <label for="update_type">Jenis Pembaruan (wajib)</label>
             <select id="update_type" name="update_type" required aria-invalid="{{ $errors->has('update_type') ? 'true' : 'false' }}" @error('update_type') aria-describedby="update-type-error" @enderror>

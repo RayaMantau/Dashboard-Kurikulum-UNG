@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\LoginRequest;
 use App\Models\AuditLog;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,8 @@ class AuthenticatedSessionController extends Controller
     {
         try {
             $this->recordAudit($request, 'auth.logout');
+        } catch (QueryException $exception) {
+            app(\Illuminate\Contracts\Debug\ExceptionHandler::class)->report($exception);
         } finally {
             Auth::guard('web')->logout();
             $request->session()->invalidate();

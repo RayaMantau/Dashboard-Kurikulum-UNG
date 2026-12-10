@@ -1,5 +1,11 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 15F - penyempurnaan alur internal
+
+Kandidat lokal mencakup perlindungan HTML internal setelah Keluar, Tahun Berlaku wajib untuk pekerjaan akademik baru, dan navigasi Semester sesuai versi. Persyaratan verifikasi dan hasil aktual dicatat terpisah. Phase 15E tetap PARTIAL sampai PDF benar-benar dirender dalam halaman pada Android Chrome dan iOS Safari.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Phase 15D RPS dan versi kurikulum
 
 Phase 15D menambahkan lampiran RPS PDF opsional pada penempatan mata kuliah, repositori terlingkup, unduhan, audit dan penyalinan mandiri saat pembaruan. Penampil PDF masuk Phase 15E dan memerlukan persetujuan terpisah. Validasi fase ini berlaku pada lingkungan lokal terisolasi.

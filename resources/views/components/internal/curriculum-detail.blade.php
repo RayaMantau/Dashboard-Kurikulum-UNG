@@ -23,7 +23,7 @@
                         <tr><th scope="row">Alasan Pembaruan</th><td>{{ $curriculum->update_reason }}</td></tr>
                     @endif
                     <tr><th scope="row">Tahun</th><td>{{ $curriculum->year }}</td></tr>
-                    <tr><th scope="row">Tahun Berlaku</th><td>{{ $curriculum->effective_year ?? '-' }}</td></tr>
+                    <tr><th scope="row">Tahun Berlaku</th><td>{{ $curriculum->hasValidEffectiveYear() ? $curriculum->effective_year : 'Belum ditetapkan' }}</td></tr>
                     <tr><th scope="row">Total SKS</th><td>{{ number_format((float) $curriculum->total_sks, 2, ',', '.') }}</td></tr>
                     <tr><th scope="row">Jumlah Semester</th><td>{{ $curriculum->total_semesters }}</td></tr>
                     <tr><th scope="row">Diajukan</th><td>{{ $curriculum->submitted_at?->format('d/m/Y H:i') ?? 'Waktu pengajuan belum tercatat' }}</td></tr>

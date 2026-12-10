@@ -20,6 +20,9 @@
     @forelse($previousCurricula as $previous)<p>Kurikulum <strong>{{ $previous->name }}</strong> ({{ $previous->year }}) akan Diarsipkan.</p>@empty<p>Belum ada kurikulum aktif yang akan diarsipkan.</p>@endforelse
     <p>Publikasi menjadikan kurikulum ini aktif. Snapshot, dokumen privat, dan riwayat versi sebelumnya tetap disimpan.</p>
     @if(!$readiness['is_ready'])<div role="alert"><p>Kurikulum belum memenuhi prasyarat publikasi:</p><ul>@foreach($readiness['errors'] as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+    @unless($curriculum->hasValidEffectiveYear())
+        <p>Publikasi ditahan. Koordinasikan dengan pemilik proses untuk koreksi Tahun Berlaku dan pertahankan bukti persetujuan yang sudah tercatat.</p>
+    @endunless
     @if($monevObligation)
         <p><a href="{{ route('internal.monev-reports.show', [$curriculum->studyProgram, $monevObligation]) }}">Lihat bukti laporan Monev</a> &middot; {{ \App\Models\MonevReportAttempt::STATES[$monevObligation->reportState()] }}</p>
     @endif

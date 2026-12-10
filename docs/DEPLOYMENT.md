@@ -1,5 +1,11 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Persiapan verifikasi Phase 15F
+
+Pada validasi rilis yang diotorisasi, verifikasi POST Keluar dan redirect ke Beranda menggunakan akun uji tiap role. Periksa cookie, driver sesi, konfigurasi cache, terminasi HTTPS/proxy, header HTML internal, penolakan sesi lama, dan navigasi Back/Forward. Catat akar laporan produksi setelah ada bukti. Tinjau kasus Approved yang belum memiliki Tahun Berlaku melalui pemilik proses. Pertahankan data sumber dan persetujuan historis, serta gabungkan uji upgrade/pemulihan dengan kandidat Phase 14 dan Phase 15. Phase 15F tidak menambah migrasi dan hanya diotorisasi untuk pengembangan lokal.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Persiapan penampil PDF Phase 15E
 
 Kandidat Phase 15E memakai disk lokal privat yang sudah dikonfigurasi dan tidak menambah migrasi. Dalam uji rilis gabungan yang disetujui, pastikan root dokumen berada di luar document root. Periksa konfigurasi framing, CSP, cache, kompresi dan buffering pada PHP, Apache/cPanel, serta proxy jika ada. Uji streaming 10 MiB, HEAD, GET dengan Range, dan respons setelah logout. Lakukan QA pembacaan PDF di perangkat target sebelum menandatangani rilis. Phase 15E hanya diotorisasi untuk pengembangan lokal.

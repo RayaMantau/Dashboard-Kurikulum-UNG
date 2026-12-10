@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -41,7 +42,7 @@ class CurriculumMetadataTest extends TestCase
 
     private function data(?Curriculum $record = null): array
     {
-        return [...($record?->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists() ? [] : ['sk' => UploadedFile::fake()->createWithContent('sk.pdf', "%PDF-1.4\n%%EOF")]), 'ratified_at' => '2026-01-01', 'external_document_url' => 'https://example.test/kurikulum.pdf', 'name' => 'Kurikulum 2027', 'year' => 2027, 'effective_year' => null, 'total_sks' => '144.50', 'total_semesters' => 8, 'description' => 'Deskripsi kurikulum.'];
+        return [...($record?->documents()->where('document_type', Document::RATIFICATION_DECREE)->exists() ? [] : ['sk' => UploadedFile::fake()->createWithContent('sk.pdf', "%PDF-1.4\n%%EOF")]), 'ratified_at' => '2026-01-01', 'external_document_url' => 'https://example.test/kurikulum.pdf', 'name' => 'Kurikulum 2027', 'year' => 2027, 'effective_year' => 2028, 'total_sks' => '144.50', 'total_semesters' => 8, 'description' => 'Deskripsi kurikulum.'];
     }
 
     private function forged(): array
@@ -74,6 +75,7 @@ class CurriculumMetadataTest extends TestCase
         $this->assertSame($actor->id, $record->updated_by);
         $this->assertSame(CurriculumStatus::DRAFT, $record->status);
         $this->assertSame('144.50', $record->total_sks);
+        $this->assertSame([2027, 2028], [$record->year, $record->effective_year]);
         foreach (['submitted_at', 'approved_at', 'published_at', 'archived_at'] as $field) {
             $this->assertNull($record->{$field});
         }
@@ -258,13 +260,46 @@ class CurriculumMetadataTest extends TestCase
     {
         foreach ([[0, 1, '0'], [65535, 255, '999.99']] as [$year, $semesters, $sks]) {
             $this->actingAs($this->actor());
-            $this->post(route('admin.curricula.store'), [...$this->data(), 'year' => $year, 'effective_year' => $year,
+            $this->post(route('admin.curricula.store'), [...$this->data(), 'year' => $year, 'effective_year' => max(1, $year),
                 'total_semesters' => $semesters, 'total_sks' => $sks, 'description' => str_repeat('x', 10000)])
                 ->assertSessionHasNoErrors()->assertRedirect();
         }
         $this->assertDatabaseCount('curricula', 2);
         $this->actingAs($this->actor())->postJson(route('admin.curricula.store'), [...$this->data(), 'total_sks' => '1000', 'year' => -1])
             ->assertUnprocessable()->assertJsonValidationErrors(['total_sks', 'year']);
+    }
+
+    public function test_direct_service_rejects_missing_year(): void
+    {
+        $data = $this->data();
+        unset($data['effective_year']);
+
+        try {
+            app(CurriculumService::class)->saveMetadata($this->actor(), $data);
+            $this->fail('A missing effective year must be rejected.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(['Tahun Berlaku wajib diisi.'], $exception->errors()['effective_year']);
+        }
+        $this->assertDatabaseCount('curricula', 0);
+    }
+
+    #[DataProvider('statuses')]
+    public function test_legacy_metadata_is_correctable_only_in_editable_states(CurriculumStatus $status): void
+    {
+        $actor = $this->actor();
+        $record = Curriculum::factory()->create([
+            'study_program_id' => $actor->study_program_id, 'status' => $status, 'effective_year' => null,
+        ]);
+        $this->actingAs($actor)->get(route('admin.curricula.show', $record))->assertOk()->assertSee('Belum ditetapkan');
+        $response = $this->put(route('admin.curricula.update', $record), $this->data($record));
+        $editable = in_array($status, [CurriculumStatus::DRAFT, CurriculumStatus::REVISION], true);
+        if ($editable) {
+            $response->assertSessionHasNoErrors()->assertRedirect(route('admin.curricula.edit', $record));
+        } else {
+            $response->assertForbidden();
+        }
+        $this->assertSame($editable ? 2028 : null, $record->fresh()->effective_year);
+        $this->assertSame($status, $record->fresh()->status);
     }
 
     public function test_service_rechecks_actor_scope_and_ignores_untrusted_fields_directly(): void

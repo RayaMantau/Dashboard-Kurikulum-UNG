@@ -1,5 +1,11 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Navigasi Semester Phase 15F
+
+Sidebar Admin Prodi menautkan **Semester** ke GET `/admin/semester` (`admin.semesters.workspace`). Route tersebut memilih konteks dari ruang kerja Prodi dan membuka GET `/admin/kurikulum/{curriculum}/semester` (`admin.curricula.semesters.index`). Tautan versi eksplisit tetap tersedia melalui riwayat. Desktop dan drawer seluler menyorot Semester pada kedua route dan seluruh halaman pengelolaan semester versi tersebut.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Rute penampil PDF Phase 15E
 
 Pada rute bersarang, nama `study-programs.curricula.documents.viewer`, `study-programs.curricula.rps.viewer`, `internal.documents.viewer`, dan `internal.rps.viewer` membuka penampil. Sufiks URL `/content` dan nama `.content` melayani PDF inline. Sufiks `/download` tetap melayani lampiran. Beranda kembali ke Kurikulum Aktif Terbaru, Mata Kuliah dan repositori kembali ke daftar, dan tautan dari detail internal kembali ke rute detail yang sesuai dengan peran.

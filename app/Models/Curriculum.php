@@ -10,10 +10,24 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Validator;
 
 class Curriculum extends Model
 {
     use HasFactory;
+
+    public const EFFECTIVE_YEAR_MIN = 1;
+
+    public const EFFECTIVE_YEAR_MAX = 65535;
+
+    public const EFFECTIVE_YEAR_RULES = ['required', 'integer', 'between:'.self::EFFECTIVE_YEAR_MIN.','.self::EFFECTIVE_YEAR_MAX, 'regex:/\A[0-9]+\z/'];
+
+    public const EFFECTIVE_YEAR_MESSAGES = [
+        'effective_year.required' => 'Tahun Berlaku wajib diisi.',
+        'effective_year.integer' => 'Tahun Berlaku harus berupa bilangan bulat.',
+        'effective_year.between' => 'Tahun Berlaku harus antara :min dan :max.',
+        'effective_year.regex' => 'Tahun Berlaku harus ditulis dalam angka.',
+    ];
 
     protected $hidden = ['legacy_unfinished', 'unfinished_slot'];
 
@@ -72,6 +86,14 @@ class Curriculum extends Model
                 throw new DomainException('Identitas dan sumber versi kurikulum tidak dapat diubah.');
             }
         });
+    }
+
+    public function hasValidEffectiveYear(): bool
+    {
+        return Validator::make(
+            ['effective_year' => $this->getAttributes()['effective_year'] ?? null],
+            ['effective_year' => self::EFFECTIVE_YEAR_RULES],
+        )->passes();
     }
 
     public function sourceCurriculum(): BelongsTo

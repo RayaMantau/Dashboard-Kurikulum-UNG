@@ -40,14 +40,14 @@ class MonitoringRequirementsTest extends TestCase
 
     private function data(): array
     {
-        return ['name' => 'Kurikulum Baru', 'year' => 2026, 'total_sks' => 144, 'total_semesters' => 8,
+        return ['name' => 'Kurikulum Baru', 'year' => 2026, 'effective_year' => 2027, 'total_sks' => 144, 'total_semesters' => 8,
             'ratified_at' => '2026-02-28', 'external_document_url' => 'https://example.test/kurikulum.pdf',
             'sk' => UploadedFile::fake()->createWithContent('sk.pdf', "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF")];
     }
 
     public static function required(): array
     {
-        return [['ratified_at'], ['external_document_url'], ['sk']];
+        return [['ratified_at'], ['external_document_url'], ['sk'], ['effective_year']];
     }
 
     #[DataProvider('required')]

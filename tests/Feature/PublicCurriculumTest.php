@@ -151,7 +151,7 @@ class PublicCurriculumTest extends TestCase
         $curriculum = Curriculum::factory()->create(['status' => CurriculumStatus::PUBLISHED, 'description' => '<script>PAYLOAD</script>', 'effective_year' => null]);
         $program = $curriculum->studyProgram;
         $this->get(route('study-programs.curricula.show', [$program->slug, $curriculum->id]))->assertOk()
-            ->assertSee($curriculum->description)->assertDontSee($curriculum->description, false)->assertDontSee('Tahun berlaku')
+            ->assertSee($curriculum->description)->assertDontSee($curriculum->description, false)->assertSee('Tahun Berlaku')->assertSee('Belum ditetapkan')
             ->assertSee('aria-label="Breadcrumb"', false);
         $this->get(route('study-programs.curricula.index', $program->slug))->assertOk()->assertSee($curriculum->name)
             ->assertSee('Belum ada riwayat kurikulum pada halaman ini.');

@@ -22,6 +22,34 @@ class SemesterManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_workspace_ignores_client_version_and_does_not_choose_between_conflicting_drafts(): void
+    {
+        [$admin, $draft] = $this->context();
+        $active = Curriculum::factory()->create(['study_program_id' => $admin->study_program_id, 'status' => CurriculumStatus::PUBLISHED]);
+        $foreign = Curriculum::factory()->create();
+        $workspace = route('admin.semesters.workspace', ['curriculum' => $foreign->id]);
+        $this->actingAs($admin)->get($workspace)->assertRedirect($this->url('index', $draft));
+        $this->get($this->url('index', $foreign))->assertForbidden();
+
+        Curriculum::factory()->legacyUnfinished()->create(['study_program_id' => $admin->study_program_id]);
+        $this->get($workspace)->assertOk()->assertSee('Terdapat lebih dari satu versi yang belum selesai.')->assertSee('Hubungi LPMPP');
+        $this->get($this->url('index', $active))->assertOk()->assertDontSee('Tambah Semester');
+    }
+
+    public function test_workspace_empty_and_only_prodi_admin_can_open_it(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'is_active' => true, 'study_program_id' => StudyProgram::factory()]);
+        $workspace = route('admin.semesters.workspace');
+        $this->get($workspace)->assertRedirect(route('login'));
+        $this->actingAs($admin)->get($workspace)->assertOk()->assertSee('Belum ada kurikulum')->assertSee(route('admin.curricula.create'));
+        $this->assertDatabaseCount('curricula', 0);
+        foreach ([UserRole::HEAD_OF_STUDY_PROGRAM, UserRole::FACULTY_ADMIN, UserRole::UNIVERSITY_ADMIN] as $role) {
+            $user = User::factory()->create(['role' => $role, 'is_active' => true, 'study_program_id' => $admin->study_program_id]);
+            $this->actingAs($user)->get($workspace)->assertForbidden();
+            $this->get(route('dashboard'))->assertOk()->assertDontSee($workspace);
+        }
+    }
+
     private function context(): array
     {
         $user = User::factory()->create(['role' => UserRole::STUDY_PROGRAM_ADMIN, 'is_active' => true, 'study_program_id' => StudyProgram::factory()]);
@@ -90,7 +118,24 @@ class SemesterManagementTest extends TestCase
         $curriculum->update(['status' => $status]);
         $semester = Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 1]);
         $editable = in_array($status, [CurriculumStatus::DRAFT, CurriculumStatus::REVISION], true);
-        $response = $this->actingAs($user)->get($this->url('index', $curriculum))->assertOk()->assertSee($status->label());
+        $workspace = route('admin.semesters.workspace');
+        $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertSee('href="'.$workspace.'"', false)
+            ->assertSee('aria-controls="internal-sidebar"', false);
+        if ($status === CurriculumStatus::ARCHIVED) {
+            $this->get($workspace)->assertOk()->assertSee('Riwayat Arsip')->assertSee('Hubungi LPMPP')
+                ->assertSee($this->url('index', $curriculum))->assertDontSee('Buat Kurikulum Awal');
+        } else {
+            $this->get($workspace)->assertRedirect($this->url('index', $curriculum));
+        }
+        $response = $this->get($this->url('index', $curriculum))->assertOk()->assertSee($status->label())
+            ->assertSee('href="'.$workspace.'"  aria-current="page"', false);
+        match ($status) {
+            CurriculumStatus::SUBMITTED => $response->assertSee('sedang ditinjau Kaprodi'),
+            CurriculumStatus::APPROVED => $response->assertSee('menunggu publikasi oleh LPMPP'),
+            CurriculumStatus::PUBLISHED => $response->assertSee('pilih Perbarui Kurikulum'),
+            CurriculumStatus::ARCHIVED => $response->assertSee('versi arsip hanya dapat dilihat'),
+            default => null,
+        };
         if ($editable) {
             $response->assertSee('Tambah Semester');
         } else {
@@ -204,7 +249,7 @@ class SemesterManagementTest extends TestCase
         [$user, $curriculum] = $this->context();
         Semester::factory()->create(['curriculum_id' => $curriculum->id, 'semester_number' => 4]);
         Document::factory()->create(['curriculum_id' => $curriculum->id, 'document_type' => Document::RATIFICATION_DECREE]);
-        $data = ['ratified_at' => '2026-01-01', 'external_document_url' => 'https://example.test/kurikulum.pdf', 'name' => $curriculum->name, 'year' => 2027, 'total_sks' => 144, 'total_semesters' => 3];
+        $data = ['ratified_at' => '2026-01-01', 'external_document_url' => 'https://example.test/kurikulum.pdf', 'name' => $curriculum->name, 'year' => 2027, 'effective_year' => 2028, 'total_sks' => 144, 'total_semesters' => 3];
         $this->actingAs($user)->put(route('admin.curricula.update', $curriculum), $data)->assertSessionHasErrors('total_semesters');
         $this->assertSame(4, $curriculum->fresh()->total_semesters);
         $this->assertDatabaseCount('audit_logs', 0);

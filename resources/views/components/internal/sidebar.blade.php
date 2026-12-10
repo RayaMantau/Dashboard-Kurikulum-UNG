@@ -32,9 +32,10 @@
                 <li><a href="{{ route('faculty-admin.monitoring.index') }}" @if(request()->routeIs('faculty-admin.monitoring.*')) aria-current="page" @endif><x-internal.nav-icon name="monitoring" />Monitoring Kurikulum</a></li>
             @endcan
             @can('access-role', 'study_program_admin')
-                <li><a href="{{ route('admin.curricula.index') }}" @if(request()->routeIs('admin.curricula.*')) aria-current="page" @endif><x-internal.nav-icon name="curriculum" />Kurikulum</a></li>
+                <li><a href="{{ route('admin.curricula.index') }}" @if(request()->routeIs('admin.curricula.*') && !request()->routeIs('admin.curricula.semesters.*')) aria-current="page" @endif><x-internal.nav-icon name="curriculum" />Kurikulum</a></li>
             @endcan
             @can('viewAny', \App\Models\Course::class)
+                <li><a href="{{ route('admin.semesters.workspace') }}" @if(request()->routeIs('admin.semesters.workspace', 'admin.curricula.semesters.*')) aria-current="page" @endif><x-internal.nav-icon name="semester" />Semester</a></li>
                 <li><a href="{{ route('admin.courses.index') }}" @if(request()->routeIs('admin.courses.*')) aria-current="page" @endif><x-internal.nav-icon name="courses" />Mata Kuliah</a></li>
             @endcan
             @can('access-role', 'head_of_study_program')

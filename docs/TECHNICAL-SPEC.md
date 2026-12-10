@@ -1,5 +1,13 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Kontrol sesi dan workflow Phase 15F
+
+Grup `auth:web` di `routes/web.php` menerapkan `PreventProtectedHtmlCaching` ke respons `text/html`. Header HTML internal adalah `Cache-Control: private, no-store`. Streaming dan unduhan memakai header masing-masing. Saat halaman shell disimpan ke back-forward cache, kontennya dibuat inert dan disembunyikan. `pageshow.persisted` memuat ulang URL yang sama untuk menjalankan autentikasi dan otorisasi server. POST Keluar mengaudit operasi, melaporkan kegagalan database audit, mengakhiri sesi web, mengganti token CSRF, dan mengarah ke route `home`.
+
+Aturan Tahun Berlaku dipakai bersama oleh Form Request, layanan penyimpanan metadata, layanan kloning, dan pemeriksaan kesiapan. Mutasi mengikuti urutan penguncian akun, Study Program, lalu kurikulum dan data turunan sesuai kebutuhan operasi. Sumber kloning diperiksa ulang setelah dikunci, sebelum membuat versi atau menyalin file. Default workspace Semester menggunakan resolusi yang sama dengan daftar kurikulum dan menyerahkan versi terpilih ke route semester yang sudah ada.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Pengiriman PDF inline Phase 15E
 
 `PdfViewerController` menerapkan akses yang sama dengan unduhan melalui `DocumentService`, `DocumentAccess`, dan `RpsAccess`. Halaman HTML dan konten PDF adalah permintaan terpisah. Viewer memakai iframe same-origin. Konten menetapkan `application/pdf`, disposisi inline dengan nama aman, `Content-Length`, `private, no-store`, `nosniff`, `X-Frame-Options: SAMEORIGIN`, dan CSP `frame-ancestors 'self'`. HTML viewer menambahkan `frame-src 'self'`. Disk lokal privat diperiksa terhadap lokasi kanonis dan dibuka untuk streaming. HEAD mengembalikan header tanpa badan. GET yang membawa Range mengembalikan PDF penuh dengan `Accept-Ranges: none`.
@@ -104,7 +112,7 @@ model. Readiness hanya isi, tidak role/status. Empat kelompok wajib: metadata
 (nama/tahun nonzero/SKS positif/jumlah semester positif/tanggal/URL aman/SK),
 nomor semester tepat 1..total_semesters, minimal satu attachment, minimal satu
 Document curriculum. Tidak memeriksa file fisik; tidak menambah kesamaan jumlah
-SKS, effective_year, description, 8 semester atau 144 SKS. Semua empat kelompok
+SKS, deskripsi wajib, 8 semester atau 144 SKS. Phase 15F menambahkan Tahun Berlaku pada kelompok metadata. Semua empat kelompok
 berlaku. Persentase = round(passed/4*100), 0 untuk tanpa Curriculum. Angka ini
 indikator kelompok, bukan bobot akademik; siap hanya jika seluruh kelompok lulus.
 
@@ -622,7 +630,7 @@ nomor semester tepat 1..N (bukan hanya jumlah), minimal satu CurriculumCourse,
 dan minimal satu record Document. Query hanya mengambil semester_number serta
 exists() untuk attachment/dokumen. Tidak memakai relasi yang sudah dimuat sebagai
 sumber kesiapan, tidak memuat seluruh Course/Document, dan tidak memindai filesystem.
-effective_year/description tidak diwajibkan. Kesamaan jumlah SKS dan isi setiap
+Phase 15F mewajibkan effective_year untuk pengajuan, persetujuan dan publikasi. Deskripsi tetap opsional. Kesamaan jumlah SKS dan isi setiap
 semester belum menjadi syarat; itu tetap keputusan hardening terpisah.
 
 Konfirmasi menampilkan empat checklist, alasan ketidaklengkapan, serta link

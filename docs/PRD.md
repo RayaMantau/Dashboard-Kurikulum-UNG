@@ -1,5 +1,11 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Penyempurnaan alur internal Phase 15F
+
+Admin Prodi wajib memasukkan Tahun Berlaku berdasarkan bukti akademik untuk kurikulum baru, perubahan metadata Draft atau Revisi, dan draft pembaruan. Tahun Perbaikan tetap independen. Kaprodi dan LPMPP memeriksa kesiapan sebelum persetujuan dan publikasi. Tahun historis yang kosong tetap tersimpan. Menu Semester membuka versi yang sesuai dengan ruang kerja Admin Prodi. Keluar dari portal internal mengakhiri sesi dan membuka Beranda.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Penampil PDF Phase 15E
 
 Pengunjung dapat melihat PDF kurikulum yang memenuhi syarat dari Kurikulum Aktif Terbaru, detail kurikulum, dan Repositori Dokumen. Nama mata kuliah dengan RPS Publik yang tersedia membuka penampil untuk penempatan dan versi tersebut. Pengguna internal dapat melihat RPS dan PDF kurikulum dalam cakupan perannya. Penampil menyediakan aksi Buka PDF dan Unduh PDF. RPS tetap opsional.

@@ -20,7 +20,7 @@
                     @else Belum tersedia @endif
                 </dd></div>
                 <div><dt>Monev Kurikulum</dt><dd><x-monitoring-status :cycle="$cycle" /></dd></div>
-                @if($curriculum->effective_year !== null)<div><dt>Tahun berlaku</dt><dd>{{ $curriculum->effective_year }}</dd></div>@endif
+                <div><dt>Tahun Berlaku</dt><dd>{{ $curriculum->hasValidEffectiveYear() ? $curriculum->effective_year : 'Belum ditetapkan' }}</dd></div>
                 <div><dt>Total SKS</dt><dd>{{ $curriculum->total_sks }}</dd></div>
                 <div><dt>Jumlah semester</dt><dd>{{ $curriculum->total_semesters }}</dd></div>
             </dl>

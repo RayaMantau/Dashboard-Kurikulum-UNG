@@ -1,5 +1,15 @@
 # USER FLOW --- Dashboard Kurikulum UNG
 
+## Keluar, Tahun Berlaku, dan Semester
+
+Pilih **Keluar** pada menu akun untuk mengirim POST dan kembali ke Beranda. Permintaan baru ke halaman internal memerlukan sesi aktif, termasuk pemuatan ulang dari riwayat browser.
+
+Isi Tahun Berlaku di formulir metadata. Pada Perbarui Kurikulum, nilai sah dari sumber ditampilkan sebagai usulan. Jika sumber memiliki metadata historis yang tidak lengkap, masukkan tahun berdasarkan bukti untuk draft baru. Kaprodi dapat meminta revisi untuk versi Submitted yang belum memiliki tahun sah. Versi Approved tanpa tahun sah ditahan untuk keputusan pemilik proses.
+
+Buka **Semester** di sidebar Admin Prodi untuk menuju versi berjalan, atau versi aktif bila tidak ada pekerjaan berjalan. Versi Submitted, Approved, Published, dan Archived hanya dapat dilihat. Jika belum ada kurikulum, gunakan pembuatan awal. Jika ada konflik atau hanya arsip, ikuti petunjuk LPMPP dan akses riwayat sesuai lingkup.
+
+[Validasi Phase 15F](PHASE-15F-VALIDATION.md)
+
 ## Alur penampil PDF Phase 15E
 
 Dari Beranda, pilih Lihat PDF pada kolom Link File Kurikulum. Dari Mata Kuliah, pilih nama mata kuliah atau Lihat RPS. Dari repositori publik atau internal, pilih Lihat PDF. Penampil menampilkan konteks versi dan menyediakan aksi Buka PDF (tab baru), Unduh PDF, serta kembali ke asal. Filter dan halaman daftar diteruskan ke tujuan kembali. Admin Prodi, Kaprodi, dan LPMPP juga dapat membuka penampil dari detail kurikulum yang berwenang. Jika berkas hilang, pengguna melihat status PDF belum tersedia.

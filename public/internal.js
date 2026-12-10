@@ -1,3 +1,16 @@
+if (document.body.hasAttribute('data-protected-page')) {
+    window.addEventListener('pagehide', (event) => {
+        if (event.persisted) {
+            document.body.inert = true;
+            document.body.style.visibility = 'hidden';
+        }
+    });
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) window.location.reload();
+    });
+}
+
 document.querySelectorAll('[data-pending-form]').forEach((form) => {
     const button = [...form.elements].find((control) => control.matches('[data-pending-label]'));
     if (!button) return;

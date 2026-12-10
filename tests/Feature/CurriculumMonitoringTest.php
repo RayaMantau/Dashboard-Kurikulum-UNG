@@ -35,7 +35,7 @@ class CurriculumMonitoringTest extends TestCase
 
     private function metadata(): array
     {
-        return ['name' => 'Versi Perbaikan', 'year' => 2026, 'total_sks' => 144, 'total_semesters' => 8,
+        return ['name' => 'Versi Perbaikan', 'year' => 2026, 'effective_year' => 2027, 'total_sks' => 144, 'total_semesters' => 8,
             'ratified_at' => '2026-07-15', 'external_document_url' => 'https://example.test/kurikulum.pdf'];
     }
 

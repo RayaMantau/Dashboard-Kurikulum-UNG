@@ -6,15 +6,18 @@
 </div>
 @foreach([
     'year' => ['Tahun Perbaikan Kurikulum', 0, 65535, 1, true],
-    'effective_year' => ['Tahun Berlaku', $curriculum->update_type?->requiresEffectiveYear() ? 1 : 0, 65535, 1, $curriculum->update_type?->requiresEffectiveYear() ?? false],
+    'effective_year' => ['Tahun Berlaku', \App\Models\Curriculum::EFFECTIVE_YEAR_MIN, \App\Models\Curriculum::EFFECTIVE_YEAR_MAX, 1, true],
     'total_sks' => ['Total SKS', 0, 999.99, 0.01, true],
     'total_semesters' => ['Jumlah Semester', 1, 255, 1, true],
 ] as $field => [$label, $min, $max, $step, $required])
+    @php($value = old($field, $curriculum->{$field}))
     <div class="form-field">
         <label for="{{ $field }}">{{ $label }} <span>({{ $required ? 'wajib' : 'opsional' }})</span></label>
         <input id="{{ $field }}" name="{{ $field }}" type="number" min="{{ $min }}" max="{{ $max }}" step="{{ $step }}" @required($required)
-            value="{{ old($field, $curriculum->{$field}) }}"
-            aria-invalid="{{ $errors->has($field) ? 'true' : 'false' }}" @error($field) aria-describedby="{{ $field }}-error" @enderror>
+            value="{{ is_scalar($value) ? $value : '' }}"
+            aria-invalid="{{ $errors->has($field) ? 'true' : 'false' }}"
+            aria-describedby="@if($field === 'effective_year') effective-year-help @endif @error($field) {{ $field }}-error @enderror">
+        @if($field === 'effective_year')<p id="effective-year-help">Isi tahun berdasarkan bukti akademik untuk versi ini. Tahun Berlaku dapat berbeda dari Tahun Perbaikan.</p>@endif
         @error($field)<p id="{{ $field }}-error" class="field-error" role="alert">{{ $message }}</p>@enderror
     </div>
 @endforeach

@@ -18,7 +18,7 @@
                 <article class="curriculum-card">
                     <span class="public-badge">Kurikulum Aktif</span><h3>{{ $curriculum->name }}</h3>
                     <p>Tahun: {{ $curriculum->year }}</p>
-                    @if($curriculum->effective_year !== null)<p>Tahun berlaku: {{ $curriculum->effective_year }}</p>@endif
+                    <p>Tahun berlaku: {{ $curriculum->hasValidEffectiveYear() ? $curriculum->effective_year : 'Belum ditetapkan' }}</p>
                     <p>Total SKS: {{ $curriculum->total_sks }}</p><p>Jumlah semester: {{ $curriculum->total_semesters }}</p>
                 </article>
             @else

@@ -15,9 +15,7 @@
             <div><dt>Kurikulum</dt><dd>{{ $curriculum->name }}</dd></div>
             <div><dt>Versi</dt><dd>{{ $curriculum->version_number }}</dd></div>
             <div><dt>Status</dt><dd>{{ $curriculum->status->label() }}</dd></div>
-            @if($curriculum->effective_year)
-                <div><dt>Tahun Berlaku</dt><dd>{{ $curriculum->effective_year }}</dd></div>
-            @endif
+            <div><dt>Tahun Berlaku</dt><dd>{{ $curriculum->hasValidEffectiveYear() ? $curriculum->effective_year : 'Belum ditetapkan' }}</dd></div>
             @if($curriculum->year)
                 <div><dt>Tahun Perbaikan</dt><dd>{{ $curriculum->year }}</dd></div>
             @endif

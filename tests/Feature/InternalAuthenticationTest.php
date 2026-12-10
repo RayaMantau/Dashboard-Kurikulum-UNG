@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -125,11 +127,13 @@ class InternalAuthenticationTest extends TestCase
         $this->assertGuest('web');
     }
 
-    public function test_logout_invalidates_session_and_regenerates_csrf_token(): void
+    #[DataProvider('internalRoles')]
+    public function test_logout_invalidates_session_and_regenerates_csrf_token(UserRole $role): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => $role, 'is_active' => true]);
         $this->actingAs($user, 'web')->withSession(['private_value' => 'secret'])
-            ->get(route('dashboard'));
+            ->get(route('dashboard'))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        $this->get(route('notifications.index'))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
         $sessionId = session()->getId();
         $token = session()->token();
 
@@ -140,8 +144,24 @@ class InternalAuthenticationTest extends TestCase
         $this->assertNotSame($sessionId, session()->getId());
         $this->assertNotSame($token, session()->token());
         $this->assertDatabaseHas('audit_logs', ['user_id' => $user->id, 'action' => 'auth.logout']);
-        $this->get(route('home'))->assertOk()->assertSee('Masuk')->assertDontSee('Dashboard Internal');
+        $home = $this->get(route('home'))->assertOk()->assertSee('Masuk')->assertDontSee('Dashboard Internal');
+        $this->assertFalse($home->headers->hasCacheControlDirective('no-store'));
+        $this->get(route('notifications.index'))->assertRedirect(route('login'));
         $this->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_logout_clears_session_and_redirects_when_audit_write_fails(): void
+    {
+        Exceptions::fake();
+        $user = User::factory()->create(['is_active' => true]);
+        DB::unprepared("CREATE TRIGGER reject_logout_audit BEFORE INSERT ON audit_logs WHEN NEW.action = 'auth.logout' BEGIN SELECT RAISE(ABORT, 'Synthetic audit failure'); END");
+
+        $this->actingAs($user, 'web')->withSession(['private_value' => 'private'])
+            ->post(route('logout'))->assertRedirect(route('home'))->assertSessionMissing('private_value');
+
+        $this->assertGuest('web');
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        Exceptions::assertReported(QueryException::class);
     }
 
     public function test_authenticated_user_is_redirected_away_from_login(): void

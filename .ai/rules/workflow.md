@@ -59,7 +59,7 @@ Minimum validation:
 
 Phase 7F readiness UI and submission validation share
 CurriculumSubmissionService::readiness(). Metadata requirements remain nonblank
-name, nonzero year, positive total_sks and total_semesters. No effective_year or
+name, nonzero Tahun Perbaikan, valid Tahun Berlaku, positive total_sks and total_semesters. No
 description requirement. POST must recheck fresh locked state, regardless of GET
 readiness. Submission produces one audit and notifications to active same-program
 Kaprodi; it does not create a CurriculumReview row. Existing history is preserved.
@@ -73,7 +73,7 @@ Kaprodi can:
 
 Revision must include a note explaining the required changes.
 
-Phase 7G review mutations must lock and reload the actor, then Curriculum,
+Review mutations must lock and reload the actor, then Study Program, then Curriculum,
 inside the transaction before checking role/scope/activity and submitted status.
 Never authorize the final mutation using only a caller's stale model instance.
 Review, status, audit and notifications remain one database transaction.

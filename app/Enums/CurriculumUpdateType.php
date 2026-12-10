@@ -16,9 +16,4 @@ enum CurriculumUpdateType: string
             self::RECONSTRUCTION => 'Rekonstruksi Kurikulum',
         };
     }
-
-    public function requiresEffectiveYear(): bool
-    {
-        return $this !== self::REGULAR;
-    }
 }

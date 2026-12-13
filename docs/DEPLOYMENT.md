@@ -1,5 +1,9 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Phase 14H.1 — acuan rilis gabungan
+
+Status produksi **NO-GO**. Untuk kandidat gabungan gunakan [identitas, batasan dan aset](PHASE-14H-COMBINED-RELEASE-READINESS.md), [inspeksi cPanel 14H.2](PRODUCTION-PREFLIGHT-RUNBOOK.md), [urutan Phase 16](PRODUCTION-DEPLOYMENT-RUNBOOK.md) dan [backup serta pemulihan](PRODUCTION-RECOVERY-RUNBOOK.md). Prosedur ini menggantikan contoh instalasi dan cron lama untuk rilis ini. Akses produksi dan eksekusi memerlukan persetujuan terpisah.
+
 ## Persiapan kandidat gabungan Phase 15G
 
 Kandidat R1 memakai Laravel 13.46.0 dan tetap memerlukan PHP `^8.3`, tanpa tambahan ekstensi wajib pada lock produksi. Gunakan Composer 2 yang masih memperoleh pembaruan keamanan dan instal dari `composer.lock`. Verifikasi requirement dengan PHP CLI akun hosting dan periksa PHP web cPanel secara terpisah, termasuk driver PDO MySQL untuk MariaDB. Jalankan discovery dan peninjauan aset di staging terisolasi. Hasil lokal PHP 8.3.25 menjadi bukti kandidat. Konfigurasi efektif hosting tetap perlu diperiksa pada fase yang diotorisasi. [Bukti Composer R1](PHASE-15G-R1-SECURITY-REMEDIATION.md)

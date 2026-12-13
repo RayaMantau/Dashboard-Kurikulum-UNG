@@ -1,12 +1,16 @@
 # Phase 15 — Implementation Plan
 
-Phase 15A completed static review. Every phase below requires implementation authorization. Phase 14H is deferred until the combined Phase 14 and 15 candidate is ready. The [approved rules](PHASE-15-BUSINESS-RULES.md) govern scope. The [architecture review](PHASE-15A-ARCHITECTURE-REVIEW.md) supplies route, schema, access and legacy proposals.
+## Combined release handoff
+
+15A–15G are complete under local acceptance criteria. 15E and 15G retain the owner-approved Safari limitation. [Phase 14H.1](PHASE-14H-COMBINED-RELEASE-READINESS.md) carries forward all 20 Phase 15 rules. Phase 14H.2 inspection and Phase 16 deployment await separate authorization.
+
+Phase 15A completed static review. Every phase below requires implementation authorization. The [approved rules](PHASE-15-BUSINESS-RULES.md) govern scope. The [architecture review](PHASE-15A-ARCHITECTURE-REVIEW.md) supplies route, schema, access and legacy proposals.
 
 Phase 15G includes BR-15-13 through BR-15-20 and is COMPLETE WITH DOCUMENTED LIMITATION for local validation. The owner-authorized development schema upgrade provides the current integrity baseline. Validation uses synthetic disposable environments. [Phase 15G validation](PHASE-15G-VALIDATION.md) · [Combined rehearsal](PHASE-15G-UPGRADE-REHEARSAL.md)
 
 Phase 15G-R1 applies the approved Composer security updates within Laravel 13. The post-update production and full locked audits returned zero advisories. In Phase 15G-R2, the owner reported 14/14 passes on genuine Android Chrome and deferred iPhone Safari to future compatibility testing. Phase 15E is complete under the revised criteria. Genuine iOS Safari is **NOT TESTED — DEVICE UNAVAILABLE**. [Composer remediation](PHASE-15G-R1-SECURITY-REMEDIATION.md) · [Mobile acceptance and future iPhone procedure](PHASE-15G-R2-MOBILE-ACCEPTANCE.md)
 
-R2 and R3 are complete with the documented Safari limitation. R3 verified the owner-authorized 28-migration development baseline before and after isolated QA. The owner-approved Pint update cleared the development advisory and all final audits passed. Phase 14H requires separate authorization. [R3 final candidate validation](PHASE-15G-R3-FINAL-CANDIDATE-VALIDATION.md)
+R2 and R3 are complete with the documented Safari limitation. R3 verified the owner-authorized 28-migration development baseline before and after isolated QA. The owner-approved Pint update cleared the development advisory and all final audits passed. Production inspection requires separate authorization. [R3 final candidate validation](PHASE-15G-R3-FINAL-CANDIDATE-VALIDATION.md)
 
 ## Order and dependencies
 

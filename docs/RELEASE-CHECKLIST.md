@@ -1,5 +1,15 @@
 # Release checklist dan manual QA
 
+## Phase 14H.1 — keputusan rilis gabungan
+
+- [x] Identitas kandidat, dua lock, audit terkini, platform lokal, 39 aturan, inventaris aset dan integritas pengembangan diperiksa. [Catatan rilis dan gerbang keputusan](PHASE-14H-COMBINED-RELEASE-READINESS.md)
+- [x] Bukti historis regresi R3 dan rehearsal gabungan berlaku untuk implementasi yang sama. Penundaan iOS Safari disetujui pemilik.
+- [ ] Dapatkan izin 14H.2 dan bukti [preflight](PRODUCTION-PREFLIGHT-RUNBOOK.md) termasuk PHP web, kapasitas, kasus LPMPP dan cron.
+- [ ] Verifikasi SHA dan tag resmi, perubahan Git, audit ulang, izin Phase 16, jadwal, penanggung jawab dan batas waktu pemulihan.
+- [ ] Hentikan semua penulis dan buktikan [backup sepadan dan restore terisolasi](PRODUCTION-RECOVERY-RUNBOOK.md) sebelum mengganti sumber.
+- [ ] Ikuti [runbook deployment](PRODUCTION-DEPLOYMENT-RUNBOOK.md) untuk migrasi, integritas data, kedua lokasi aset, cache, izin, uji empat role dan pemulihan scheduler.
+- [ ] Catat hasil akses publik, logout, eksekusi alami 08.00 WITA, pengiriman dan deduplikasi secara terpisah. Produksi tetap **NO-GO** pada 14H.1.
+
 ## Gerbang alur internal Phase 15F
 
 - [ ] Verifikasi laporan Keluar pada produksi selama validasi yang diotorisasi, termasuk cookie/proxy efektif, sesi lama, Back/Forward dan seluruh role.
@@ -11,7 +21,7 @@
 - [x] Penerimaan Android Chrome pada perangkat fisik lulus 14/14 menurut laporan pemilik, 13 Desember 2026. [Rekam penerimaan Android](PHASE-15G-R2-MOBILE-ACCEPTANCE.md#android-chrome-acceptance)
 - [x] Tutup QA LAN R2. Aturan firewall sementara dihapus, port 8095 kosong dan baseline pengembangan pascamigrasi diverifikasi. [Bukti R2](PHASE-15G-R2-MOBILE-ACCEPTANCE.md#shutdown-and-integrity)
 - [x] Selesaikan temuan Laravel Pint melalui pembaruan terbatas ke 1.32.2. Audit Composer produksi, Composer penuh, dan npm melaporkan nol advisori setelah pembaruan. [Bukti R3](PHASE-15G-R3-FINAL-CANDIDATE-VALIDATION.md)
-- [ ] Ulangi audit produksi dan audit penuh dari lock R1 pada waktu rilis. Keduanya melaporkan nol advisori dalam validasi lokal 12 Desember 2026 WITA. Periksa requirement PHP web dan CLI serta ekstensi efektif melalui proses rilis yang diotorisasi. [Bukti Composer R1](PHASE-15G-R1-SECURITY-REMEDIATION.md)
+- [ ] Ulangi audit produksi dan audit penuh dari lock final R3 pada waktu rilis. Keduanya melaporkan nol advisori dalam validasi lokal 12 Desember 2026 WITA. Periksa requirement PHP web dan CLI serta ekstensi efektif melalui proses rilis yang diotorisasi. [Bukti Composer R1](PHASE-15G-R1-SECURITY-REMEDIATION.md)
 - [ ] Verifikasi akses dokumen langsung, perubahan klasifikasi, penarikan, retensi RPS dan koreksi tahun pada kandidat yang sama.
 - [ ] Pastikan backup memuat seluruh disk privat, termasuk bukti RPS draft yang dilepas, dan verifikasi restore berpasangan dengan database.
 - [ ] Periksa kapasitas, inventaris kasus historis dan berkas hilang, pengaturan web-PHP/proxy, aset manifest dan rencana pemulihan sebelum cutover. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
@@ -44,7 +54,7 @@ Sebelum rilis gabungan, ulangi upgrade dan pemulihan dari tag produksi pada sali
 - [ ] Tinjau daftar privat pengecualian backfill dan bukti keberadaan berkas.
 - [ ] Tentukan persetujuan klasifikasi riwayat dan proses penghentian akses darurat dengan audit sebelum cutover.
 - [ ] Uji pemulihan database, dokumen privat, klasifikasi dan pengamanan unduhan pada staging yang disetujui.
-- [ ] Ulangi pemeriksaan advisory npm pada Phase 15G dan jalankan Phase 14H setelah kandidat gabungan disetujui.
+- [x] Audit npm pada 14H.1 melaporkan nol advisori.
 
 [Validasi Phase 15C](PHASE-15C-VALIDATION.md)
 

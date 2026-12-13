@@ -1,5 +1,9 @@
 # Phase 14 — Implementation Plan
 
+## 14H.1 — local preparation complete
+
+14A–14G are complete. The [combined freeze and handoff](PHASE-14H-COMBINED-RELEASE-READINESS.md) carries forward all 19 Phase 14 rules. Phase 14H.2 awaits owner-assisted inspection authorization, including anchor, reminder, upload and scheduler evidence. Phase 16 remains NO-GO.
+
 Phase 14A supplies the architecture review. Local implementation is authorized through Phase 14E. Use the approved [Phase 14 business rules](PHASE-14-BUSINESS-RULES.md) for year semantics, minor cycle carry-forward, report timing, evidence and report access. Preserve the production release lineage from `v1.3.0-workflow` at `95445d5`. [Architecture review](PHASE-14A-ARCHITECTURE-REVIEW.md)
 
 ## Order and dependencies

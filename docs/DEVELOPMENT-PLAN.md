@@ -1,12 +1,16 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 14H.1 — persiapan lokal selesai
+
+[Persiapan rilis gabungan](PHASE-14H-COMBINED-RELEASE-READINESS.md) mencakup catatan rilis, inspeksi, deployment dan pemulihan. Phase 14A–14G dan 15A–15G selesai sesuai penerimaan lokal. Phase 15E dan 15G berstatus COMPLETE WITH DOCUMENTED LIMITATION. Phase 14H.2 menunggu izin inspeksi pemilik. Phase 16 memerlukan keputusan terpisah.
+
 ## Phase 15G - integrasi dan validasi
 
-Aturan BR-15-13 sampai BR-15-20 berlaku pada kandidat lokal. Validasi memakai basis data sekali pakai, berkas sintetis, dan baseline SQLite pengembangan pascamigrasi yang dicatat oleh pemilik. Phase 15G dan Phase 15E tetap PARTIAL selama penerimaan perangkat asli belum terpenuhi. Phase 14H memerlukan otorisasi terpisah. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
+Aturan BR-15-13 sampai BR-15-20 berlaku pada kandidat lokal. Validasi memakai basis data sekali pakai, berkas sintetis, dan baseline SQLite pengembangan pascamigrasi yang dicatat oleh pemilik. Penerimaan perangkat mengikuti keputusan R2 dan R3. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
 
 ## Phase 15F - penyempurnaan alur internal
 
-Kandidat lokal mencakup perlindungan HTML internal setelah Keluar, Tahun Berlaku wajib untuk pekerjaan akademik baru, dan navigasi Semester sesuai versi. Persyaratan verifikasi dan hasil aktual dicatat terpisah. Phase 15E tetap PARTIAL sampai PDF benar-benar dirender dalam halaman pada Android Chrome dan iOS Safari.
+Kandidat lokal mencakup perlindungan HTML internal setelah Keluar, Tahun Berlaku wajib untuk pekerjaan akademik baru, dan navigasi Semester sesuai versi. Persyaratan verifikasi dan hasil aktual dicatat terpisah. Android Chrome lulus 14/14 menurut pemilik. iOS Safari belum diuji karena perangkat tidak tersedia.
 
 [Validasi Phase 15F](PHASE-15F-VALIDATION.md)
 

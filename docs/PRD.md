@@ -1,5 +1,9 @@
 # PRD --- Dashboard Kurikulum UNG
 
+## Perlindungan bukti historis Phase 15G
+
+LPMPP dapat menarik akses publik PDF kurikulum atau RPS dengan alasan dan audit. Versi, berkas asli, persetujuan, dan bukti Monev dipertahankan. Pengganti yang diperbaiki mengikuti alur pembaruan dan review akademik. LPMPP dapat memutuskan klasifikasi historis yang belum pasti dan mengembalikan versi Approved lama yang memenuhi syarat untuk koreksi Tahun Berlaku. PDF kurikulum boleh tetap Internal, RPS opsional, dan berkas RPS draft yang diganti atau dilepas disimpan privat. [Aturan bisnis Phase 15](PHASE-15-BUSINESS-RULES.md)
+
 ## Penyempurnaan alur internal Phase 15F
 
 Admin Prodi wajib memasukkan Tahun Berlaku berdasarkan bukti akademik untuk kurikulum baru, perubahan metadata Draft atau Revisi, dan draft pembaruan. Tahun Perbaikan tetap independen. Kaprodi dan LPMPP memeriksa kesiapan sebelum persetujuan dan publikasi. Tahun historis yang kosong tetap tersimpan. Menu Semester membuka versi yang sesuai dengan ruang kerja Admin Prodi. Keluar dari portal internal mengakhiri sesi dan membuka Beranda.

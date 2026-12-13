@@ -27,6 +27,7 @@ use App\Http\Controllers\PublicStudyProgramController;
 use App\Http\Controllers\RpsController;
 use App\Http\Controllers\UniversityAdmin\CurriculumPublicationController;
 use App\Http\Controllers\UniversityAdmin\FacultyController;
+use App\Http\Controllers\UniversityAdmin\HistoricalDocumentController;
 use App\Http\Controllers\UniversityAdmin\StudyProgramController;
 use App\Http\Controllers\UniversityAdmin\UserController;
 use App\Http\Middleware\PreventProtectedHtmlCaching;
@@ -95,6 +96,10 @@ Route::middleware([PreventProtectedHtmlCaching::class, 'auth:web', 'can:access-i
         Route::get('/publikasi-kurikulum', [CurriculumPublicationController::class, 'index'])->name('publications.index');
         Route::get('/publikasi-kurikulum/{curriculum}', [CurriculumPublicationController::class, 'show'])->can('view', 'curriculum')->name('publications.show');
         Route::post('/publikasi-kurikulum/{curriculum}/publish', [CurriculumPublicationController::class, 'store'])->can('publish', 'curriculum')->name('publications.store');
+        Route::post('/publikasi-kurikulum/{curriculum}/koreksi-tahun-berlaku', [CurriculumPublicationController::class, 'returnForEffectiveYear'])->name('publications.correct-year');
+        Route::post('/publikasi-kurikulum/{curriculum}/dokumen/{document}/tarik', [HistoricalDocumentController::class, 'withdraw'])->name('historical-documents.withdraw');
+        Route::post('/publikasi-kurikulum/{curriculum}/dokumen/{document}/klasifikasi', [HistoricalDocumentController::class, 'classify'])->name('historical-documents.classify');
+        Route::post('/publikasi-kurikulum/{curriculum}/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/tarik', [HistoricalDocumentController::class, 'withdrawRps'])->name('historical-rps.withdraw');
         Route::get('/publikasi-kurikulum/{curriculum}/dokumen/{document}/download', [CurriculumPublicationController::class, 'download'])->can('view', 'curriculum')->name('publications.documents.download');
         Route::get('/pengguna', [UserController::class, 'index'])->can('viewAny', User::class)->name('users.index');
         Route::get('/pengguna/tambah', [UserController::class, 'create'])->can('create', User::class)->name('users.create');

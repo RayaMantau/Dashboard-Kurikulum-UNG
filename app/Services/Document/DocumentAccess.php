@@ -22,7 +22,7 @@ class DocumentAccess
 
     public static function publicPdfs(Builder $query): Builder
     {
-        return self::ownedPaths($query)->where('document_type', Document::CURRICULUM)
+        return HistoricalDocumentService::unrestricted(self::ownedPaths($query))->where('documents.document_type', Document::CURRICULUM)
             ->whereIn('visibility', [DocumentVisibility::PUBLIC->value, DocumentVisibility::LEGACY_PUBLIC->value])
             ->whereNotExists(fn (QueryBuilder $other) => $other->selectRaw('1')->from('documents as other_documents')
                 ->whereColumn('other_documents.file_path', 'documents.file_path')->whereColumn('other_documents.id', '<>', 'documents.id'))

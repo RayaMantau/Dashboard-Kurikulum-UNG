@@ -1,6 +1,6 @@
 # Phase 15E — Integrated PDF Viewer
 
-**Status: PARTIAL.** The local implementation, guarded HTTP, desktop rendering and regression pass. Genuine iOS Safari and Android Chrome in-page rendering remain unverified.
+**Status: COMPLETE WITH DOCUMENTED LIMITATION.** Local implementation, guarded HTTP, desktop rendering and regression passed. The owner reported 14/14 passes on physical Android Chrome. Genuine iOS Safari is **NOT TESTED — DEVICE UNAVAILABLE** and is deferred under the owner-approved acceptance criteria. [Mobile acceptance record](PHASE-15E-MOBILE-VALIDATION.md)
 
 ## Viewer and authorization
 
@@ -50,7 +50,7 @@ Desktop Chrome 159.0.8154.58 rendered the synthetic current curriculum PDF, 10 M
 
 Chrome layout checks at 360, 1024 and 1440 px measured a 698 px iframe content height in a 1000 px viewport and no page-level horizontal overflow for the public viewer and the internal Admin Prodi viewer. The native plugin can scroll the document inside the iframe at narrow widths. Keyboard Tab reached Buka PDF with a solid focus outline. The open fallback created a new same-origin PDF tab. The browser download fallback produced a 10,485,760-byte attachment with the source hash. These screen-width tests used desktop browser binaries.
 
-Genuine iOS Safari and Android Chrome environments were unavailable. If either fails in target-device QA, record the exact build, device, input PDF, network result, and in-page observation. Self-hosted PDF.js would require owner approval for a pinned dependency and its security maintenance, audited same-origin Vite worker and asset delivery, scoped worker/frame CSP, memory and Range evaluation for large PDFs, and accessibility and device retesting.
+The physical Android result is recorded in R2. Future iPhone Safari testing should record the exact build, device, input PDF, network result, and in-page observation. If a genuine-device failure is reproduced, assess PDF.js under BR-15-18 before making a viewer change. [Mobile acceptance record](PHASE-15E-MOBILE-VALIDATION.md)
 
 ## Local QA
 
@@ -79,4 +79,4 @@ Read-only immutable SQLite inspection before and after validation matched SHA-25
 
 ## Release and next phase
 
-Production access, migration, and deployment are outside Phase 15E authorization. Phase 14H remains deferred. Before combined release, verify effective cPanel/PHP streaming limits, response headers and compression/buffering, target mobile rendering, and the existing Optional Multiplex advisory in Phase 15G. Phase 15F requires separate approval for logout refinement, mandatory Tahun Berlaku, and Semester navigation. Retain the verified fresh-request PDF session checks for the logout investigation.
+Production access, migration, and deployment are outside Phase 15E authorization. Phase 14H remains deferred. Before combined release, verify effective cPanel/PHP streaming limits, response headers and compression/buffering, and current dependency audit results under the applicable authorization. The owner-approved mobile acceptance criteria for this candidate are satisfied. Genuine iPhone Safari stays in the compatibility backlog. Retain the verified fresh-request PDF session checks for the logout investigation.

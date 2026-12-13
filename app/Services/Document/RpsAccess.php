@@ -39,7 +39,7 @@ class RpsAccess
 
     public static function publicDocuments(Builder $query): Builder
     {
-        return self::owned($query)->where('rps_documents.visibility', DocumentVisibility::PUBLIC)
+        return HistoricalDocumentService::unrestricted(self::owned($query))->where('rps_documents.visibility', DocumentVisibility::PUBLIC)
             ->whereHas('assignment', fn (Builder $assignments) => $assignments->where('is_active', true)
                 ->whereHas('curriculum', DocumentAccess::publicCurricula(...)));
     }

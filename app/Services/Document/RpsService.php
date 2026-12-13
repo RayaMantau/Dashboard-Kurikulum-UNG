@@ -52,10 +52,17 @@ class RpsService
                     throw ValidationException::withMessages(['file' => 'RPS sudah tersedia. Muat ulang halaman untuk menggantinya.']);
                 }
 
+                $hash = hash_file('sha256', $file->getPathname());
+                if ($hash === false) {
+                    throw ValidationException::withMessages(['file' => 'Berkas PDF tidak dapat dibaca.']);
+                }
+                if ($visibility === DocumentVisibility::PUBLIC) {
+                    HistoricalDocumentService::assertNewPublicContent($assignment->curriculum->study_program_id, $hash);
+                }
                 $path = $this->store($assignment, $stream, $size, 'file', 'RPS gagal disimpan. Silakan coba kembali.');
                 $previous = $current?->getAttributes();
                 $current?->delete();
-                $document = $assignment->rpsDocument()->create([
+                $document = $assignment->rpsDocument()->make([
                     'visibility' => $visibility,
                     'file_path' => $path,
                     'file_name' => $this->documents->safeFilename($file->getClientOriginalName()),
@@ -63,6 +70,7 @@ class RpsService
                     'file_size' => $size,
                     'uploaded_by' => $actor->id,
                 ]);
+                $document->forceFill(['content_sha256' => $hash])->save();
 
                 $this->audit($actor, $assignment, $document, $current ? 'rps.replaced' : 'rps.uploaded', $previous,
                     $document->getAttributes() + ['replaced_rps_id' => $current?->id]);
@@ -78,6 +86,9 @@ class RpsService
     {
         $this->requireVisibility($visibility);
         $this->mutate($actor, $curriculum, $assignment, $target, function (User $actor, CurriculumCourse $assignment, RpsDocument $document) use ($visibility): void {
+            if ($visibility === DocumentVisibility::PUBLIC) {
+                HistoricalDocumentService::assertPublicClassification($document);
+            }
             if ($document->visibility !== $visibility) {
                 $old = $document->visibility->value;
                 $document->update(['visibility' => $visibility]);
@@ -112,9 +123,16 @@ class RpsService
             if ($document->curriculum_course_id !== $source->id || $curriculum->source_curriculum_id !== $source->curriculum_id
                 || $source->course_id !== $destination->course_id
                 || ! RpsAccess::owned(RpsDocument::query())->whereKey($document->id)->exists()
-                || ! RpsAccess::validForWrite(CurriculumCourse::query())->whereKey($destination->id)->exists()
-                || ! RpsAccess::available($document)) {
+                || ! RpsAccess::validForWrite(CurriculumCourse::query())->whereKey($destination->id)->exists()) {
                 throw new RuntimeException('Invalid source or destination for RPS copy.');
+            }
+            if (! HistoricalDocumentService::unrestricted(RpsDocument::query())->whereKey($document->id)->exists()) {
+                $this->audit($actor, $source, $document, 'rps.withdrawn_copy_omitted', null, ['draft_curriculum_id' => $curriculum->id]);
+
+                return;
+            }
+            if (! RpsAccess::available($document)) {
+                throw new RuntimeException('Source RPS PDF is unavailable.');
             }
             $stream = Storage::disk('documents')->readStream($document->file_path);
             if (! $this->validPdf($stream, $document->file_size)) {
@@ -132,9 +150,13 @@ class RpsService
             }
         }
 
-        $copy = $destination->rpsDocument()->create($document->only(['visibility', 'file_name', 'file_type', 'file_size']) + [
+        $copy = $destination->rpsDocument()->make($document->only(['visibility', 'file_name', 'file_type', 'file_size']) + [
             'file_path' => $path, 'uploaded_by' => $actor->id,
         ]);
+        $copy->forceFill([
+            'copied_from_id' => $document->id, 'copy_root_id' => $document->copy_root_id ?? $document->id,
+            'content_sha256' => $this->documents->pdfSha256($path),
+        ])->save();
         $this->audit($actor, $destination, $copy, 'rps.cloned', null, [
             'source_rps_id' => $document->id, 'source_assignment_id' => $source->id,
             'source_curriculum_id' => $source->curriculum_id, 'file_path' => $path,
@@ -150,6 +172,7 @@ class RpsService
             abort_unless($program->is_active && $faculty->is_active, 403);
             $curriculum = $program->curricula()->lockForUpdate()->findOrFail($curriculum->id);
             $assignment = $curriculum->curriculumCourses()->lockForUpdate()->findOrFail($assignment->id);
+            $assignment->setRelation('curriculum', $curriculum);
             $actor->setRelation('studyProgram', $actor->study_program_id === $program->id ? $program : null);
             $this->authorize($actor, $curriculum, $assignment, $target);
             $current = $assignment->rpsDocument()->lockForUpdate()->first();

@@ -1,5 +1,9 @@
 # TECHNICAL-SPEC --- Dashboard Kurikulum UNG
 
+## Otorisasi dokumen Phase 15G
+
+`HistoricalDocumentService` mengecualikan bukti penarikan dari query publik sebelum penelusuran, pemilihan dan paginasi. Proyeksi tersebut juga menjadi dasar otorisasi setiap permintaan viewer, inline dan unduhan. Relasi tipe dan ID, akar salinan, dan kecocokan byte dalam Prodi membatasi bukti yang sudah ditarik. Hash mendeteksi kecocokan byte. Review akademik memeriksa isi pengganti. Aksi menarik, klasifikasi dan koreksi tahun memvalidasi akun aktif, mengunci Prodi dan menguji ulang kondisi. Koreksi mengosongkan `approved_at` serta menyimpan review dan kaitan Monev. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
+
 ## Kontrol sesi dan workflow Phase 15F
 
 Grup `auth:web` di `routes/web.php` menerapkan `PreventProtectedHtmlCaching` ke respons `text/html`. Header HTML internal adalah `Cache-Control: private, no-store`. Streaming dan unduhan memakai header masing-masing. Saat halaman shell disimpan ke back-forward cache, kontennya dibuat inert dan disembunyikan. `pageshow.persisted` memuat ulang URL yang sama untuk menjalankan autentikasi dan otorisasi server. POST Keluar mengaudit operasi, melaporkan kegagalan database audit, mengakhiri sesi web, mengganti token CSRF, dan mengarah ke route `home`.
@@ -16,7 +20,7 @@ Aturan Tahun Berlaku dipakai bersama oleh Form Request, layanan penyimpanan meta
 
 ## Penyimpanan dan akses RPS
 
-RPS memakai disk privat `documents` dan jalur yang dihasilkan server `rps/{curriculum_course_id}/{uuid}.pdf`. `RpsAccess` memakai cakupan versi Phase 15C. Repositori menggabungkan proyeksi terotorisasi di SQL sebelum pencarian dan paginasi. `RpsService` mengunci akun, Prodi, kurikulum dan penempatan, serta memeriksa status dan lingkup saat transaksi. Penggantian memakai ID dan jalur baru, dan penghapusan penempatan melepas RPS secara eksplisit. Bukti draft lama disimpan privat dengan rujukan audit sambil menunggu keputusan retensi. Cloning menyalin berkas melalui pemetaan penempatan dan membersihkan berkas baru pada rollback. Endpoint mengirim PDF sebagai lampiran dengan `private, no-store`, `nosniff`, HEAD tanpa isi, dan respons GET penuh untuk Range yang diizinkan.
+RPS memakai disk privat `documents` dan jalur yang dihasilkan server `rps/{curriculum_course_id}/{uuid}.pdf`. `RpsAccess` memakai cakupan versi Phase 15C. Repositori menggabungkan proyeksi terotorisasi di SQL sebelum pencarian dan paginasi. `RpsService` mengunci akun, Prodi, kurikulum dan penempatan, serta memeriksa status dan lingkup saat transaksi. Penggantian memakai ID dan jalur baru, dan penghapusan penempatan melepas RPS secara eksplisit. BR-15-16 mewajibkan penyimpanan privat bukti draft lama dengan rujukan audit. Cloning menyalin berkas melalui pemetaan penempatan dan membersihkan berkas baru pada rollback. Endpoint mengirim PDF sebagai lampiran dengan `private, no-store`, `nosniff`, HEAD tanpa isi, dan respons GET penuh untuk Range yang diizinkan.
 
 [Validasi Phase 15D](PHASE-15D-VALIDATION.md)
 

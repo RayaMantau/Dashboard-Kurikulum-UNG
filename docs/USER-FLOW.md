@@ -4,7 +4,9 @@
 
 Pilih **Keluar** pada menu akun untuk mengirim POST dan kembali ke Beranda. Permintaan baru ke halaman internal memerlukan sesi aktif, termasuk pemuatan ulang dari riwayat browser.
 
-Isi Tahun Berlaku di formulir metadata. Pada Perbarui Kurikulum, nilai sah dari sumber ditampilkan sebagai usulan. Jika sumber memiliki metadata historis yang tidak lengkap, masukkan tahun berdasarkan bukti untuk draft baru. Kaprodi dapat meminta revisi untuk versi Submitted yang belum memiliki tahun sah. Versi Approved tanpa tahun sah ditahan untuk keputusan pemilik proses.
+Isi Tahun Berlaku di formulir metadata. Pada Perbarui Kurikulum, nilai sah dari sumber ditampilkan sebagai usulan. Jika sumber memiliki metadata historis yang tidak lengkap, masukkan tahun berdasarkan bukti untuk draft baru. Kaprodi dapat meminta revisi untuk versi Submitted yang belum memiliki tahun sah. LPMPP mengembalikan versi Approved lama yang memenuhi syarat ke Revisi dengan alasan dan konfirmasi. Admin Prodi memperbaiki tahun berdasarkan bukti, mengajukan ulang, lalu Kaprodi melakukan review baru.
+
+Dari Repositori Dokumen internal, LPMPP membuka **Periksa Akses Publik** untuk memeriksa klasifikasi historis yang masih ambigu atau menarik akses PDF yang memenuhi syarat. Catat alasan dan centang konfirmasi. Versi dan unduhan internal yang terotorisasi tetap tersedia. Pengganti yang diperbaiki mengikuti alur perbarui, ajukan, review, dan publikasi.
 
 Buka **Semester** di sidebar Admin Prodi untuk menuju versi berjalan, atau versi aktif bila tidak ada pekerjaan berjalan. Versi Submitted, Approved, Published, dan Archived hanya dapat dilihat. Jika belum ada kurikulum, gunakan pembuatan awal. Jika ada konflik atau hanya arsip, ikuti petunjuk LPMPP dan akses riwayat sesuai lingkup.
 

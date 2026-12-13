@@ -72,6 +72,13 @@ class DocumentService
                     $replacement = Document::query()->lockForUpdate()->findOrFail($replacement->id);
                     $this->authorizeClassification($actor, $curriculum, $replacement);
                 }
+                $hash = $documentType === Document::CURRICULUM ? hash_file('sha256', $file->getPathname()) : null;
+                if ($hash === false) {
+                    throw ValidationException::withMessages(['file' => 'Berkas PDF tidak dapat dibaca.']);
+                }
+                if ($visibility === DocumentVisibility::PUBLIC && $hash !== null) {
+                    HistoricalDocumentService::assertNewPublicContent($curriculum->study_program_id, $hash);
+                }
                 $path = 'curricula/'.$curriculum->id.'/documents/'.Str::uuid().'.pdf';
                 DB::afterRollBack($cleanup);
                 try {
@@ -94,7 +101,7 @@ class DocumentService
                     'file_size' => $file->getSize(),
                     'uploaded_by' => $actor->id,
                 ]);
-                $document->forceFill(['visibility' => $visibility])->save();
+                $document->forceFill(['visibility' => $visibility, 'content_sha256' => $hash])->save();
                 $this->audit($actor, $document, 'document.created', null, Arr::only($document->getAttributes(), self::AUDIT_FIELDS));
                 if ($replacement !== null) {
                     $this->deleteLocked($actor, $replacement, replacing: true);
@@ -125,6 +132,9 @@ class DocumentService
             $curriculum = Curriculum::query()->lockForUpdate()->findOrFail($curriculum->id);
             $document = Document::query()->lockForUpdate()->findOrFail($document->id);
             $this->authorizeClassification($actor, $curriculum, $document);
+            if ($visibility === DocumentVisibility::PUBLIC) {
+                HistoricalDocumentService::assertPublicClassification($document);
+            }
             if ($document->visibility !== $visibility) {
                 $previous = $document->visibility?->value;
                 $document->forceFill(['visibility' => $visibility])->save();
@@ -138,6 +148,11 @@ class DocumentService
         $this->authorize($actor, $source, $document);
         $this->authorize($actor, $draft, null, true);
         abort_unless($draft->source_curriculum_id === $source->id && $document->document_type === Document::CURRICULUM, 403);
+        if (! HistoricalDocumentService::unrestricted(Document::query())->whereKey($document->id)->exists()) {
+            $this->audit($actor, $document, 'document.withdrawn_copy_omitted', null, ['draft_curriculum_id' => $draft->id]);
+
+            return;
+        }
 
         $disk = Storage::disk('documents');
         $path = 'curricula/'.$draft->id.'/documents/'.Str::uuid().'.pdf';
@@ -168,6 +183,8 @@ class DocumentService
         $copy = $draft->documents()->make($document->only(['document_type', 'title', 'file_name', 'file_type', 'file_size']));
         $copy->forceFill([
             'file_path' => $path, 'uploaded_by' => $actor->id, 'copied_for_update' => true,
+            'copied_from_id' => $document->id, 'copy_root_id' => $document->copy_root_id ?? $document->id,
+            'content_sha256' => $this->pdfSha256($path),
             'visibility' => $document->visibility === DocumentVisibility::LEGACY_PUBLIC ? null : $document->visibility,
         ])->save();
     }
@@ -252,6 +269,26 @@ class DocumentService
         fclose($stream);
 
         return true;
+    }
+
+    public function pdfSha256(string $path, bool $requireSignature = false): ?string
+    {
+        $stream = $this->openPdf($path);
+        if (! is_resource($stream)) {
+            return null;
+        }
+
+        try {
+            if ($requireSignature && (preg_match('/\A%PDF-\d\.\d[\r\n]/', (string) fread($stream, 9)) !== 1 || ! rewind($stream))) {
+                return null;
+            }
+            $hash = hash_init('sha256');
+            $read = hash_update_stream($hash, $stream);
+
+            return $read === fstat($stream)['size'] ? hash_final($hash) : null;
+        } finally {
+            fclose($stream);
+        }
     }
 
     public function streamFile(string $path, string $filename, bool $inline = false, ?int $expectedSize = null): StreamedResponse

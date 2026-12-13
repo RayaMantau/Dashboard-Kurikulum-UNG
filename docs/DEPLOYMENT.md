@@ -1,5 +1,17 @@
 # Deployment — Dashboard Kurikulum UNG
 
+## Persiapan kandidat gabungan Phase 15G
+
+Kandidat R1 memakai Laravel 13.46.0 dan tetap memerlukan PHP `^8.3`, tanpa tambahan ekstensi wajib pada lock produksi. Gunakan Composer 2 yang masih memperoleh pembaruan keamanan dan instal dari `composer.lock`. Verifikasi requirement dengan PHP CLI akun hosting dan periksa PHP web cPanel secara terpisah, termasuk driver PDO MySQL untuk MariaDB. Jalankan discovery dan peninjauan aset di staging terisolasi. Hasil lokal PHP 8.3.25 menjadi bukti kandidat. Konfigurasi efektif hosting tetap perlu diperiksa pada fase yang diotorisasi. [Bukti Composer R1](PHASE-15G-R1-SECURITY-REMEDIATION.md)
+
+Cadangkan seluruh disk dokumen privat termasuk RPS draft yang telah dilepas. Takar pertumbuhan berdasarkan ukuran dan jumlah penggantian, ruang temporer untuk unggah, kapasitas backup, dan hasil restore. Gunakan inventaris path, ukuran, dan checksum. Pemulihan dokumen historis mengikuti verifikasi bukti asli dan lingkup akses. [Prosedur verifikasi](PHASE-15G-VALIDATION.md#recovering-a-missing-historical-file)
+
+Pada Phase 14H yang diotorisasi, ukur batas pada PHP web untuk domain. Pertimbangkan `upload_max_filesize=10M`, `post_max_size=72M` untuk payload Monev 60 MiB ditambah multipart, dan `max_file_uploads` sekurangnya 6. Cocokkan batas proxy dan web server dengan ukuran permintaan tersebut. Ukur kebutuhan memori untuk konfigurasi aktual, gunakan `memory_limit` di atas batas POST, dan ukur `max_input_time` serta `max_execution_time` pada unggahan sintetis dari koneksi lambat. Periksa kapasitas, hak tulis, dan isolasi direktori temporer. Batas aplikasi tetap 10 MiB per PDF dan maksimal lima lampiran Monev selain berkas utama. [PHP upload limits](https://www.php.net/manual/en/features.file-upload.common-pitfalls.php) · [cPanel MultiPHP INI Editor](https://docs.cpanel.net/cpanel/software/multiphp-ini-editor-for-cpanel/)
+
+Siapkan hanya aset yang dimiliki rilis pada staging. Cocokkan hash dan setiap referensi manifest Vite dan manifest font, lalu pertahankan aset hash lama selama cutover diperlukan. Pertahankan `index.php` produksi yang dikustomisasi, `.htaccess`, `.user.ini`, handler PHP dan pemisahan aplikasi Laravel dari `public_html`. Uji route dan status aset dari entry point hosting yang akan digunakan. [Rehearsal gabungan](PHASE-15G-UPGRADE-REHEARSAL.md)
+
+Rehearsal aset lokal R3 memverifikasi kedua manifest, sembilan aset ber-hash, penolakan saat aset hilang, dan preservasi berkas konfigurasi hosting sintetis. Pemeriksaan efektif PHP web, batas proxy, kapasitas, dan pemulihan produksi tetap menjadi bagian dari Phase 14H yang terpisah. [Bukti kandidat R3](PHASE-15G-R3-FINAL-CANDIDATE-VALIDATION.md)
+
 ## Persiapan verifikasi Phase 15F
 
 Pada validasi rilis yang diotorisasi, verifikasi POST Keluar dan redirect ke Beranda menggunakan akun uji tiap role. Periksa cookie, driver sesi, konfigurasi cache, terminasi HTTPS/proxy, header HTML internal, penolakan sesi lama, dan navigasi Back/Forward. Catat akar laporan produksi setelah ada bukti. Tinjau kasus Approved yang belum memiliki Tahun Berlaku melalui pemilik proses. Pertahankan data sumber dan persetujuan historis, serta gabungkan uji upgrade/pemulihan dengan kandidat Phase 14 dan Phase 15. Phase 15F tidak menambah migrasi dan hanya diotorisasi untuk pengembangan lokal.

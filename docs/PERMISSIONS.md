@@ -2,7 +2,9 @@
 
 ## Lingkup Semester dan Tahun Berlaku
 
-Semester tersedia melalui sidebar Admin Prodi. Route versi memeriksa kepemilikan Prodi. Perubahan semester dan Tahun Berlaku hanya diizinkan untuk Draft dan Revisi. Kaprodi dapat meminta revisi untuk versi Submitted. LPMPP memeriksa Tahun Berlaku saat publikasi. Versi Approved lama yang tidak memenuhi aturan memerlukan keputusan pemilik proses. Akses halaman dan berkas internal tetap memerlukan autentikasi dan otorisasi pada setiap permintaan.
+Semester tersedia melalui sidebar Admin Prodi. Route versi memeriksa kepemilikan Prodi. Perubahan semester dan Tahun Berlaku hanya diizinkan untuk Draft dan Revisi. Kaprodi dapat meminta revisi untuk versi Submitted. LPMPP dapat mengembalikan Approved historis yang memenuhi syarat ke Revisi untuk koreksi Tahun Berlaku dengan alasan, konfirmasi dan audit. Akses halaman dan berkas internal tetap memerlukan autentikasi dan otorisasi pada setiap permintaan.
+
+Hanya LPMPP dengan akun Admin Universitas aktif dapat menarik akses publik PDF kurikulum atau RPS, atau memutuskan klasifikasi PDF kurikulum historis yang ambigu. Aksi memeriksa kepemilikan versi dan penempatan, status dan organisasi. Hak mengedit data akademik tetap pada alur Admin Prodi dan Kaprodi. SK dan bukti Monev tetap privat. [Aturan bisnis Phase 15](PHASE-15-BUSINESS-RULES.md)
 
 [Validasi Phase 15F](PHASE-15F-VALIDATION.md)
 

@@ -1,5 +1,9 @@
 # DEVELOPMENT-PLAN --- Dashboard Kurikulum UNG
 
+## Phase 15G - integrasi dan validasi
+
+Aturan BR-15-13 sampai BR-15-20 berlaku pada kandidat lokal. Validasi memakai basis data sekali pakai, berkas sintetis, dan baseline SQLite pengembangan pascamigrasi yang dicatat oleh pemilik. Phase 15G dan Phase 15E tetap PARTIAL selama penerimaan perangkat asli belum terpenuhi. Phase 14H memerlukan otorisasi terpisah. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
+
 ## Phase 15F - penyempurnaan alur internal
 
 Kandidat lokal mencakup perlindungan HTML internal setelah Keluar, Tahun Berlaku wajib untuk pekerjaan akademik baru, dan navigasi Semester sesuai versi. Persyaratan verifikasi dan hasil aktual dicatat terpisah. Phase 15E tetap PARTIAL sampai PDF benar-benar dirender dalam halaman pada Android Chrome dan iOS Safari.

@@ -9,6 +9,7 @@ use App\Models\RpsDocument;
 use App\Models\StudyProgram;
 use App\Services\Document\DocumentAccess;
 use App\Services\Document\DocumentService;
+use App\Services\Document\HistoricalDocumentService;
 use App\Services\Document\RpsAccess;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -86,7 +87,7 @@ class DocumentRepositoryController extends Controller
                 ->orderByDesc('curricula.year')->orderByDesc('curricula.version_number')
                 ->orderByDesc('entries.id')->orderBy('entries.document_type')
                 ->paginate(15)->appends($filters);
-            $this->checkRpsAvailability($documents);
+            $this->checkAvailability($documents);
         }
 
         return response()->view('public.documents', compact('faculties', 'options', 'facultyId', 'programId', 'filters', 'errors', 'documents'),
@@ -116,7 +117,8 @@ class DocumentRepositoryController extends Controller
                 ->when($search !== '', fn (QueryBuilder $query) => $query->where(fn (QueryBuilder $match) => $this->searchEntries($match, $this->searchPattern($search))))
                 ->orderByDesc('entries.id')->orderBy('entries.document_type')->paginate(15)
                 ->appends(array_filter(['q' => $search, 'type' => $type], fn (string $value): bool => $value !== ''));
-            $this->checkRpsAvailability($documents);
+            $this->checkAvailability($documents);
+            $this->markWithdrawnDocuments($documents);
         }
 
         return response()->view('internal.documents', compact('documents', 'search', 'type', 'filterErrors'), $filterErrors->isEmpty() ? 200 : 422)
@@ -132,7 +134,7 @@ class DocumentRepositoryController extends Controller
         } else {
             $documents->addSelect('documents.title', 'documents.visibility');
         }
-        $documents->selectRaw('NULL AS assignment_id, NULL AS course_code, NULL AS rps_path, NULL AS rps_size');
+        $documents->selectRaw('NULL AS assignment_id, NULL AS course_code, documents.file_path AS private_path, NULL AS rps_size');
         $rps->join('curriculum_courses', 'curriculum_courses.id', '=', 'rps_documents.curriculum_course_id')
             ->select(['rps_documents.id', 'curriculum_courses.curriculum_id'])
             ->selectRaw('? AS document_type', [RpsDocument::TYPE])
@@ -142,7 +144,7 @@ class DocumentRepositoryController extends Controller
         } else {
             $rps->addSelect('rps_documents.visibility');
         }
-        $rps->addSelect('curriculum_courses.id as assignment_id', 'curriculum_courses.course_code', 'rps_documents.file_path as rps_path', 'rps_documents.file_size as rps_size');
+        $rps->addSelect('curriculum_courses.id as assignment_id', 'curriculum_courses.course_code', 'rps_documents.file_path as private_path', 'rps_documents.file_size as rps_size');
 
         return DB::query()->fromSub($documents->toBase()->unionAll($rps->toBase()), 'entries')
             ->join('curricula', 'curricula.id', '=', 'entries.curriculum_id');
@@ -156,15 +158,33 @@ class DocumentRepositoryController extends Controller
                 'study_programs.slug', 'study_programs.name as program_name', 'faculties.name as faculty_name']);
     }
 
-    private function checkRpsAvailability(LengthAwarePaginator $documents): void
+    private function checkAvailability(LengthAwarePaginator $documents): void
     {
+        $service = app(DocumentService::class);
         foreach ($documents as $entry) {
             if ($entry->document_type === RpsDocument::TYPE) {
-                $document = new RpsDocument(['file_path' => $entry->rps_path, 'file_size' => $entry->rps_size]);
+                $document = new RpsDocument(['file_path' => $entry->private_path, 'file_size' => $entry->rps_size]);
                 $document->curriculum_course_id = $entry->assignment_id;
                 $entry->rps_available = RpsAccess::available($document);
+            } elseif ($entry->document_type === Document::CURRICULUM) {
+                $entry->pdf_available = $service->canReadPdf($entry->private_path);
             }
-            unset($entry->rps_path, $entry->rps_size);
+            unset($entry->private_path, $entry->rps_size);
+        }
+    }
+
+    private function markWithdrawnDocuments(LengthAwarePaginator $documents): void
+    {
+        $byType = $documents->getCollection()->groupBy('document_type');
+        foreach ([Document::CURRICULUM => Document::query(), RpsDocument::TYPE => RpsDocument::query()] as $type => $query) {
+            $entries = $byType->get($type);
+            if ($entries === null) {
+                continue;
+            }
+            $unrestricted = HistoricalDocumentService::unrestricted($query)->whereKey($entries->pluck('id')->all())->pluck('id')->flip();
+            foreach ($entries as $entry) {
+                $entry->withdrawn = ! $unrestricted->has($entry->id);
+            }
         }
     }
 

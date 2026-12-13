@@ -3,21 +3,34 @@
 ## Gerbang alur internal Phase 15F
 
 - [ ] Verifikasi laporan Keluar pada produksi selama validasi yang diotorisasi, termasuk cookie/proxy efektif, sesi lama, Back/Forward dan seluruh role.
-- [ ] Dapatkan keputusan pemilik proses untuk kurikulum Approved lama yang belum mempunyai Tahun Berlaku sah.
-- [ ] Pertahankan gerbang rendering PDF dalam halaman pada perangkat asli Android Chrome dan iOS Safari.
+- [ ] Inventaris versi Approved lama tanpa Tahun Berlaku sah. Gunakan aksi LPMPP terbatas pada kasus yang memenuhi syarat dan pertahankan persetujuan historis.
 - [ ] Lakukan uji upgrade/pemulihan gabungan, smoke test seluruh role, dan verifikasi bukti scheduler produksi pada tahap yang diotorisasi.
+
+## Gerbang kandidat Phase 15G
+
+- [x] Penerimaan Android Chrome pada perangkat fisik lulus 14/14 menurut laporan pemilik, 13 Desember 2026. [Rekam penerimaan Android](PHASE-15G-R2-MOBILE-ACCEPTANCE.md#android-chrome-acceptance)
+- [x] Tutup QA LAN R2. Aturan firewall sementara dihapus, port 8095 kosong dan baseline pengembangan pascamigrasi diverifikasi. [Bukti R2](PHASE-15G-R2-MOBILE-ACCEPTANCE.md#shutdown-and-integrity)
+- [x] Selesaikan temuan Laravel Pint melalui pembaruan terbatas ke 1.32.2. Audit Composer produksi, Composer penuh, dan npm melaporkan nol advisori setelah pembaruan. [Bukti R3](PHASE-15G-R3-FINAL-CANDIDATE-VALIDATION.md)
+- [ ] Ulangi audit produksi dan audit penuh dari lock R1 pada waktu rilis. Keduanya melaporkan nol advisori dalam validasi lokal 12 Desember 2026 WITA. Periksa requirement PHP web dan CLI serta ekstensi efektif melalui proses rilis yang diotorisasi. [Bukti Composer R1](PHASE-15G-R1-SECURITY-REMEDIATION.md)
+- [ ] Verifikasi akses dokumen langsung, perubahan klasifikasi, penarikan, retensi RPS dan koreksi tahun pada kandidat yang sama.
+- [ ] Pastikan backup memuat seluruh disk privat, termasuk bukti RPS draft yang dilepas, dan verifikasi restore berpasangan dengan database.
+- [ ] Periksa kapasitas, inventaris kasus historis dan berkas hilang, pengaturan web-PHP/proxy, aset manifest dan rencana pemulihan sebelum cutover. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
 
 [Validasi Phase 15F](PHASE-15F-VALIDATION.md)
 
 ## Gerbang penampil PDF Phase 15E
 
-- [ ] Konfirmasi rendering dalam halaman pada browser dan perangkat target, termasuk Android dan iOS.
+- [x] Rendering PDF dalam halaman lulus pada desktop Chrome, desktop Firefox, dan Android Chrome fisik sesuai kriteria penerimaan yang disetujui pemilik. [Bukti Phase 15E](PHASE-15E-MOBILE-VALIDATION.md)
 - [ ] Verifikasi fallback keyboard dan unduhan, serta respons berkas hilang dan akses setelah logout.
 - [ ] Verifikasi header efektif di hosting yang disetujui, khususnya framing same-origin, cache privat, HEAD, dan streaming RPS 10 MiB.
 - [ ] Tinjau keamanan PDF unggahan dan perbarui bukti PDF.js hanya jika alternatif tersebut diotorisasi dan diperlukan.
 - [ ] Dapatkan persetujuan terpisah untuk akses, migrasi, dan deployment produksi.
 
 [Validasi Phase 15E](PHASE-15E-VALIDATION.md)
+
+## Uji kompatibilitas lanjutan
+
+- [ ] Uji Safari pada iPhone fisik. Status **NOT TESTED — DEVICE UNAVAILABLE**. Pemilik menangguhkan pengujian untuk kandidat ini dan kompatibilitas Safari masih belum terverifikasi. [Prosedur iPhone](PHASE-15G-R2-MOBILE-ACCEPTANCE.md#iphone-safari-acceptance)
 
 ## Gerbang RPS Phase 15D
 

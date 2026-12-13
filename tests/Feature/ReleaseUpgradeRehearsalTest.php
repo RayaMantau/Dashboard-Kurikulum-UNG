@@ -28,8 +28,9 @@ class ReleaseUpgradeRehearsalTest extends TestCase
         $this->assertSame([...$oldCurriculum, 'ratified_at' => null, 'external_document_url' => null], (array) DB::table('curricula')->find($curriculum->id));
         $this->assertSame([...$oldDocument, 'document_type' => 'curriculum'], (array) DB::table('documents')->find($document->id));
         $this->assertTrue(Schema::hasColumn('curriculum_courses', 'course_name'));
-        $this->assertSame(27, DB::table('migrations')->count());
+        $this->assertSame(28, DB::table('migrations')->count());
         $this->assertTrue(Schema::hasIndex('rps_documents', ['curriculum_course_id'], 'unique'));
+        $this->assertTrue(Schema::hasIndex('document_withdrawals', ['document_type', 'document_id'], 'unique'));
         $this->assertSame([], DB::select('PRAGMA foreign_key_check'));
     }
 }

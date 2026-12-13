@@ -1,5 +1,11 @@
 # DATABASE --- Dashboard Kurikulum UNG
 
+## Bukti dokumen Phase 15G
+
+Kandidat berisi 28 migrasi dan 30 tabel aplikasi. Migrasi `2026_12_11_075408_add_historical_document_restrictions` menambah `content_sha256`, `copied_from_id`, dan `copy_root_id` yang nullable pada `documents` dan `rps_documents`. Riwayat lama dipertahankan. Salinan baru menyimpan sumber dan akar penyalinan. Saat penarikan, hash dapat mencatat kecocokan byte berkas lama yang dapat dibaca pada Prodi yang sama.
+
+`document_withdrawals` menyimpan tipe dan ID dokumen yang unik, Prodi, kurikulum, penempatan mata kuliah bila berlaku, pelaku, alasan, waktu, akar salinan dan digest bila tersedia. FK restriktif melindungi referensi Prodi, kurikulum, penempatan dan pelaku. Tipe dokumen menentukan tabel target. Layanan memeriksa referensi target dan semua relasi di dalam transaksi. Keputusan klasifikasi yang terbatas disimpan sebagai perubahan dari visibilitas null ke Public atau Internal dengan audit, sementara penarikan mempertahankan intent asli. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
+
 ## Tahun Berlaku Phase 15F
 
 Kolom `curricula.effective_year` tetap berupa unsigned small integer yang nullable. Aplikasi mewajibkan bilangan bulat 1 hingga 65.535 untuk simpan metadata dan draft baru, serta memeriksa ulang nilai persisten sebelum submit, approve, dan publish. Tahun Perbaikan dan tanggal acuan Monev independen. Data historis, termasuk null, dipertahankan. Kandidat terdiri dari 27 migrasi dan 29 tabel. Constraint tambahan memerlukan remediasi historis berizin dan verifikasi lintas engine.

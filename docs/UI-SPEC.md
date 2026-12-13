@@ -1,5 +1,9 @@
 # UI-SPEC --- Dashboard Kurikulum UNG
 
+## Pemeriksaan dokumen historis dan koreksi tahun
+
+Bagian **Akses Publik Dokumen** pada detail publikasi LPMPP menampilkan tindakan per dokumen atau penempatan. Setiap form memiliki alasan, kotak konfirmasi, dan tombol dengan tindakan spesifik. Repositori internal membedakan penarikan akses dari klasifikasi akademik. Repositori dan viewer menampilkan **PDF belum tersedia** ketika berkas hilang. Detail akademik menampilkan metadata dan mengarahkan pembaca ke viewer terotorisasi. Versi Approved dengan tahun tidak sah menampilkan form **Kembalikan ke Revisi** dan publikasi tetap ditahan sampai review baru. [Validasi Phase 15G](PHASE-15G-VALIDATION.md)
+
 ## Tahun Berlaku dan Semester Phase 15F
 
 Label Tahun Berlaku ditandai wajib dan pesan kesalahan terhubung dengan kontrol formulir. Rekaman lama yang belum memiliki tahun sah ditampilkan sebagai Belum ditetapkan dalam detail dan viewer. Konfirmasi kloning menampilkan bantuan untuk tahun sumber yang kosong. Sidebar dan drawer menggunakan ikon kalender untuk Semester. Breadcrumb menautkan ruang kerja serta menampilkan versi yang sedang dilihat, dengan tindakan edit hanya untuk status yang mengizinkannya.

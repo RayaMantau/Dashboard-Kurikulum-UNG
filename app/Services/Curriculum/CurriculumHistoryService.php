@@ -17,6 +17,7 @@ class CurriculumHistoryService
         'curriculum.update_draft_created' => 'Draft pembaruan kurikulum dibuat',
         'curriculum.submitted' => 'Kurikulum diajukan untuk review',
         'curriculum.revision_requested' => 'Kaprodi meminta revisi',
+        'curriculum.legacy_year_revision_requested' => 'LPMPP meminta koreksi Tahun Berlaku',
         'curriculum.approved' => 'Kurikulum disetujui',
         'curriculum.published' => 'Kurikulum dipublikasikan',
         'curriculum.archived' => 'Kurikulum diarsipkan',

@@ -4,14 +4,18 @@ namespace App\Http\Controllers\UniversityAdmin;
 
 use App\Enums\CurriculumStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ConfirmHistoricalActionRequest;
 use App\Http\Requests\InternalMonitoringRequest;
 use App\Models\Curriculum;
 use App\Models\Document;
 use App\Models\Faculty;
+use App\Models\RpsDocument;
 use App\Services\Curriculum\CurriculumPublicationService;
 use App\Services\Curriculum\CurriculumSubmissionService;
 use App\Services\Curriculum\MonevPublicationEvidence;
+use App\Services\Document\DocumentAccess;
 use App\Services\Document\DocumentService;
+use App\Services\Document\HistoricalDocumentService;
 use App\Services\Document\RpsAccess;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
@@ -71,9 +75,21 @@ class CurriculumPublicationController extends Controller
             'readiness' => $submission->readiness($curriculum),
             'monevBlocker' => $monevBlocker,
             'monevObligation' => $monevObligation,
+            'publicDocuments' => DocumentAccess::publicPdfs($curriculum->documents()->getQuery())->get(['id', 'title']),
+            'legacyDocuments' => HistoricalDocumentService::legacyCandidates($curriculum->documents()->getQuery())->get(['id', 'title']),
+            'publicRps' => RpsAccess::publicDocuments(RpsDocument::query())
+                ->whereHas('assignment', fn (Builder $query) => $query->where('curriculum_id', $curriculum->id))
+                ->with('assignment:id,course_code,course_name')->get(['id', 'curriculum_course_id']),
             'previousCurricula' => Curriculum::query()->where('study_program_id', $curriculum->study_program_id)
                 ->where('status', CurriculumStatus::PUBLISHED)->orderBy('id')->get(),
         ]);
+    }
+
+    public function returnForEffectiveYear(ConfirmHistoricalActionRequest $request, Curriculum $curriculum, CurriculumPublicationService $service): RedirectResponse
+    {
+        $service->returnForEffectiveYear($request->user(), $curriculum, $request->validated('reason'));
+
+        return to_route('university-admin.publications.show', $curriculum)->with('success', 'Kurikulum dikembalikan ke Revisi untuk koreksi Tahun Berlaku.');
     }
 
     public function store(Request $request, Curriculum $curriculum, CurriculumPublicationService $service): RedirectResponse

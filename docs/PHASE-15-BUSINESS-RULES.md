@@ -33,11 +33,19 @@ The stakeholder approved R15-01 through R15-10 and BR-15-01 through BR-15-12. Ph
 | BR-15-10 | Previously published archived curriculum PDFs and RPS may appear publicly when visibility and academic scope permit. Unpublished historical drafts remain internal. |
 | BR-15-11 | The approved RPS upload limit is 10 MB. The proposed implementation uses the Monev convention of 10 MiB, 10,485,760 bytes or 10,240 KiB. Verify effective hosting limits before release. |
 | BR-15-12 | Creating an update draft copies eligible RPS to the corresponding cloned assignments. Independent ownership or an equivalently safe immutable design must protect historical files from draft replacement or deletion. |
+| BR-15-13 | Active LPMPP University Admin may withdraw public access to an ordinary curriculum PDF or RPS with a mandatory reason and audit record. Preserve the original document and bytes, curriculum publication, academic history, reviews, Monev cycles and verification evidence. |
+| BR-15-14 | A withdrawn document stays restricted. A corrected replacement follows the authorized update, Kaprodi review and LPMPP publication workflow. |
+| BR-15-15 | Ambiguous historical ordinary curriculum documents stay internal pending LPMPP examination. A limited Public or Internal decision requires a reason and audit evidence. Explicit classifications and withdrawn evidence are outside this action. |
+| BR-15-16 | Retain all replaced and removed committed draft RPS bytes privately. Cleanup may remove unreferenced temporary files owned by a failed operation. |
+| BR-15-17 | Active LPMPP University Admin may return an eligible Approved legacy curriculum without a valid Tahun Berlaku to Revision with a reason and audit evidence. Admin Prodi corrects the year and Kaprodi reviews the resubmission before publication. |
+| BR-15-18 | Self-hosted PDF.js may be implemented after genuine target mobile testing demonstrates that native in-page viewing fails, subject to dependency security and compatibility assessment. |
+| BR-15-19 | Preserve metadata for missing historical PDFs and show a safe unavailable state. Recovery requires verified bytes of the exact original document. Use the authorized update workflow if exact restoration is unavailable. |
+| BR-15-20 | Existing local-document readiness requirements apply. A valid ordinary PDF may remain Internal, and RPS remains optional. |
 
 ## Boundaries for implementation
 
 - Ordinary curriculum PDFs and RPS can qualify for public delivery. SK and Monev primary files and attachments remain internal. Review notes, verification notes, revocations, resolutions and audit history are confidential records outside the public document projection.
 - Tahun Berlaku and Tahun Perbaikan are separate academic values. Preserve legitimate same-year versions and use recorded evidence for historical corrections. Dates and either year field cannot substitute for each other or reschedule Monev.
 - Semester access follows the version. Admin Prodi edits authorized Draft or Revision work. Submitted, Approved, Published and Archived versions are read-only where existing scope permits. Conflicts and archived-only history retain Phase 14 handling.
-- The public route strategy, migration compatibility value, RPS schema, native viewer, primary PDF selection, cache behavior and staged year enforcement are technical proposals. Decisions about confirming legacy classifications, retrospective academic corrections, emergency document restriction or new publication gates belong to the owner where they change approved policy.
+- BR-15-13 through BR-15-20 govern the approved Phase 15G exceptions and retention policy. Changes outside those exceptions require owner approval.
 - All 19 [Phase 14 business rules](PHASE-14-BUSINESS-RULES.md) remain effective. R15-09 adds the uniform year requirement anticipated by BR-14-11 while keeping its academic meaning. BR-15-11 covers RPS, while BR-14-08 and BR-14-19 continue to govern Monev uploads. Verified-report publication, Minor completion, reconstruction rollover, historical retention and restricted recovery remain in force.

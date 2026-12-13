@@ -48,7 +48,11 @@
                                     <td>{{ $document->faculty_name }}<br>{{ $document->program_name }}</td>
                                     <td>Versi {{ $document->version_number }} &middot; {{ $document->year }}<br><x-internal.status-badge :status="\App\Enums\CurriculumStatus::from($document->curriculum_status)" /></td>
                                     <td>
-                                        {{ $document->document_type === \App\Models\Document::RATIFICATION_DECREE ? 'SK Pengesahan (internal)' : ((\App\Enums\DocumentVisibility::tryFrom($document->visibility ?? ''))?->label() ?? 'Internal - perlu klasifikasi') }}
+                                        @if($document->withdrawn ?? false)
+                                            Internal &mdash; akses publik ditarik
+                                        @else
+                                            {{ $document->document_type === \App\Models\Document::RATIFICATION_DECREE ? 'SK Pengesahan (internal)' : ((\App\Enums\DocumentVisibility::tryFrom($document->visibility ?? ''))?->label() ?? 'Internal - perlu klasifikasi') }}
+                                        @endif
                                     </td>
                                     <td>
                                         @if($document->document_type === \App\Models\RpsDocument::TYPE)
@@ -58,12 +62,19 @@
                                             @else
                                                 RPS belum tersedia
                                             @endif
+                                        @elseif($document->document_type === \App\Models\Document::CURRICULUM && !$document->pdf_available)
+                                            PDF belum tersedia
                                         @else
                                             @if($document->document_type === \App\Models\Document::CURRICULUM)
                                                 <a href="{{ route('internal.documents.viewer', [$document->curriculum_id, $document->id, ...$viewerContext]) }}">Lihat PDF</a><br>
                                             @endif
                                             <a href="{{ route('internal.documents.download', [$document->curriculum_id, $document->id]) }}">Unduh PDF</a>
                                         @endif
+                                        @can('access-role', 'university_admin')
+                                            @if(!($document->withdrawn ?? false) && $document->document_type !== \App\Models\Document::RATIFICATION_DECREE && $document->visibility !== 'internal' && in_array($document->curriculum_status, ['published', 'archived'], true))
+                                                <br><a href="{{ route('university-admin.publications.show', $document->curriculum_id) }}#akses-dokumen">Periksa Akses Publik</a>
+                                            @endif
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach

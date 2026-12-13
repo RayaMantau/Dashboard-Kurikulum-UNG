@@ -1,5 +1,16 @@
 # SITEMAP --- Dashboard Kurikulum UNG
 
+## Aksi LPMPP Phase 15G
+
+Repositori internal menghubungkan LPMPP ke bagian Akses Publik Dokumen pada detail publikasi versi. Path berikut memakai awalan `/university-admin/publikasi-kurikulum/{curriculum}` dan metode POST.
+
+| Path | Aksi |
+| --- | --- |
+| `/dokumen/{document}/tarik` | Tarik akses publik PDF kurikulum |
+| `/dokumen/{document}/klasifikasi` | Catat keputusan klasifikasi historis |
+| `/mata-kuliah/{curriculumCourse}/rps/{rpsDocument}/tarik` | Tarik akses publik RPS |
+| `/koreksi-tahun-berlaku` | Kembalikan Approved lama ke Revisi |
+
 ## Navigasi Semester Phase 15F
 
 Sidebar Admin Prodi menautkan **Semester** ke GET `/admin/semester` (`admin.semesters.workspace`). Route tersebut memilih konteks dari ruang kerja Prodi dan membuka GET `/admin/kurikulum/{curriculum}/semester` (`admin.curricula.semesters.index`). Tautan versi eksplisit tetap tersedia melalui riwayat. Desktop dan drawer seluler menyorot Semester pada kedua route dan seluruh halaman pengelolaan semester versi tersebut.

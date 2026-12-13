@@ -2,6 +2,12 @@
 
 Phase 15A completed static review. Every phase below requires implementation authorization. Phase 14H is deferred until the combined Phase 14 and 15 candidate is ready. The [approved rules](PHASE-15-BUSINESS-RULES.md) govern scope. The [architecture review](PHASE-15A-ARCHITECTURE-REVIEW.md) supplies route, schema, access and legacy proposals.
 
+Phase 15G includes BR-15-13 through BR-15-20 and is COMPLETE WITH DOCUMENTED LIMITATION for local validation. The owner-authorized development schema upgrade provides the current integrity baseline. Validation uses synthetic disposable environments. [Phase 15G validation](PHASE-15G-VALIDATION.md) · [Combined rehearsal](PHASE-15G-UPGRADE-REHEARSAL.md)
+
+Phase 15G-R1 applies the approved Composer security updates within Laravel 13. The post-update production and full locked audits returned zero advisories. In Phase 15G-R2, the owner reported 14/14 passes on genuine Android Chrome and deferred iPhone Safari to future compatibility testing. Phase 15E is complete under the revised criteria. Genuine iOS Safari is **NOT TESTED — DEVICE UNAVAILABLE**. [Composer remediation](PHASE-15G-R1-SECURITY-REMEDIATION.md) · [Mobile acceptance and future iPhone procedure](PHASE-15G-R2-MOBILE-ACCEPTANCE.md)
+
+R2 and R3 are complete with the documented Safari limitation. R3 verified the owner-authorized 28-migration development baseline before and after isolated QA. The owner-approved Pint update cleared the development advisory and all final audits passed. Phase 14H requires separate authorization. [R3 final candidate validation](PHASE-15G-R3-FINAL-CANDIDATE-VALIDATION.md)
+
 ## Order and dependencies
 
 | Phase | Depends on | Output and exit check |
@@ -55,7 +61,7 @@ The local candidate implements native same-origin viewing and preserves attachme
 
 ## 15F · Internal Workflow Refinement
 
-Phase 15F COMPLETE untuk pengembangan lokal. Hasil implementasi dan bukti lokal dicatat di [Validasi Phase 15F](PHASE-15F-VALIDATION.md). Phase 15E tetap PARTIAL. Phase 15G membutuhkan persetujuan terpisah.
+Phase 15F COMPLETE untuk pengembangan lokal. Hasil implementasi dan bukti lokal dicatat pada laporan validasi. Phase 15E COMPLETE WITH DOCUMENTED LIMITATION sesuai kriteria penerimaan yang disetujui pemilik. Phase 15G membutuhkan persetujuan terpisah untuk tahap rilis. [Validasi Phase 15F](PHASE-15F-VALIDATION.md)
 
 **Logout.** Use existing guarded browser and console tools for diagnosis. Capture actual POST, token handling, redirect chain, old/new session behavior, a fresh protected request, response cache headers and browser history restoration separately. Keep current endpoint contract. Add no-store and restored-page revalidation where evidence warrants. Run targeted authentication and authorization suites, then browser Back/Forward, multiple tabs, private PDFs and 419/login redirection. Include a failure path for audit and make any redirect correction consistent with the existing audit policy. Record production questions for the separately authorized release review.
 
